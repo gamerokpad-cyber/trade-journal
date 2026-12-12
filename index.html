@@ -1271,6 +1271,7 @@ body {
           <input type="file" accept=".csv,text/csv,text/plain,application/csv,application/vnd.ms-excel" style="display:none" onchange="importCSV(event)"/>
         </label>
         <button class="btn-export" onclick="exportCSV()">📤 EXPORT</button>
+        <button class="btn-export" type="button" onclick="snapCalendar()">📸 แคปปฏิทิน</button>
       </div>
     </div>
   </div>
@@ -2986,6 +2987,69 @@ function renderJournalLog(entries) {
       ${r.note ? `<div class="log-note">${escHtml(r.note)}</div>` : ''}
     </button>`;
   }).join('') + (shown.length > 100 ? `<div class="no-data">แสดง 100 จาก ${shown.length} รายการ</div>` : '');
+}
+
+// ── SAVE THE CALENDAR AS A PICTURE ──
+// Drawn from the cells on screen, so it needs no library and works offline.
+function calendarCanvas() {
+  const dark = document.body.classList.contains('dark');
+  const c = dark
+    ? {bg:'#0f0f12', cell:'#17181d', line:'#2a2b33', ink:'#e0d8c8', faint:'#7d7a74', win:'#12261b', loss:'#2a1416'}
+    : {bg:'#f4f0e8', cell:'#fcfaf5', line:'#c4ccda', ink:'#1A2235', faint:'#7b8496', win:'#e6f0ea', loss:'#f6e4e6'};
+  const cols = showWeekend ? 7 : 5;
+  const cells = [...document.querySelectorAll('#calendar .day-cell')];
+  const W = 170, H = 130, G = 8, PAD = 24, TOP = 112;
+  const rows = Math.ceil(cells.length / cols);
+  const width = PAD*2 + cols*W + (cols-1)*G;
+  const height = TOP + rows*(H+G) - G + PAD;
+  const cv = document.createElement('canvas');
+  cv.width = width*2; cv.height = height*2;
+  const g = cv.getContext('2d');
+  g.scale(2, 2);
+  g.textAlign = 'center';
+  g.fillStyle = c.bg; g.fillRect(0, 0, width, height);
+  const text = (s, x, y, size, color, weight) => {
+    g.font = `${weight || 400} ${size}px 'DM Mono', monospace`;
+    g.fillStyle = color; g.fillText(s, x, y, W - 10);
+  };
+  g.font = "34px 'Bebas Neue', sans-serif"; g.fillStyle = c.ink;
+  g.fillText(`${MONTHS[curMonth].toUpperCase()} ${curYear}`, width/2, 52);
+  const days = showWeekend ? ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'] : ['Mon','Tue','Wed','Thu','Fri'];
+  days.forEach((d, i) => text(d, PAD + i*(W+G) + W/2, 92, 14, c.faint));
+  cells.forEach((el, i) => {
+    if (el.classList.contains('empty')) return;
+    const x = PAD + (i % cols)*(W+G), y = TOP + Math.floor(i / cols)*(H+G);
+    const win = el.classList.contains('profit'), loss = el.classList.contains('loss');
+    const accent = win ? clrProfit() : loss ? clrLoss() : c.line;
+    g.fillStyle = win ? c.win : loss ? c.loss : c.cell;
+    g.fillRect(x, y, W, H);
+    g.strokeStyle = accent; g.lineWidth = win || loss ? 2 : 1; g.strokeRect(x, y, W, H);
+    const read = sel => el.querySelector(sel)?.textContent.trim() || '';
+    let ty = y + 24;
+    text(read('.day-num'), x + W/2, ty, 14, c.faint);
+    const lines = [['.day-pnl', 20, accent, 700], ['.day-trade-count', 12, c.ink], ['.day-pairs', 12, c.faint], ['.day-icons', 16, c.ink]];
+    lines.forEach(([sel, size, color, weight]) => {
+      const s = read(sel);
+      if (s) { ty += size + 8; text(s, x + W/2, ty, size, color, weight); }
+    });
+  });
+  return cv;
+}
+function snapCalendar() {
+  haptic('light');
+  const name = `tradelog-${curYear}-${String(curMonth+1).padStart(2,'0')}.png`;
+  const url = calendarCanvas().toDataURL('image/png');
+  const download = () => { const a = document.createElement('a'); a.href = url; a.download = name; a.click(); };
+  // phones: open the share sheet so the picture can go to the gallery or a chat
+  if (/Android|iPhone|iPad/i.test(navigator.userAgent) && navigator.canShare) {
+    const bytes = Uint8Array.from(atob(url.split(',')[1]), ch => ch.charCodeAt(0));
+    const file = new File([bytes], name, {type:'image/png'});
+    if (navigator.canShare({files:[file]})) {
+      navigator.share({files:[file]}).catch(e => { if (e.name !== 'AbortError') download(); });
+      return;
+    }
+  }
+  download();
 }
 
 // ── CSV ──
