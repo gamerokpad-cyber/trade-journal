@@ -1550,7 +1550,12 @@ function addTechnique(name) {
   const arr = getTechniques(); if (arr.includes(t)) return;
   arr.push(t); saveTechniques(arr); renderTradeRows();
 }
+function addTechniqueFromInput() {
+  const inp = document.querySelector('.tech-add-inp');
+  if (inp) addTechnique(inp.value);
+}
 function toggleTechEditMode() {
+  if (techEditMode) addTechniqueFromInput(); // keep text typed but not yet added
   techEditMode = !techEditMode; renderTradeRows();
   if (techEditMode) setTimeout(()=>{ document.querySelector('.tech-add-inp')?.focus(); },50);
 }
@@ -2585,7 +2590,7 @@ function renderTradeRows() {
             ? `<div style="display:flex;align-items:center;border-radius:20px;border:1px solid var(--ink-ghost);background:transparent;overflow:hidden"><span style="padding:5px 8px 5px 12px;color:var(--ink-faint);font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px">${tag}</span><button type="button" onclick="deleteTechnique('${tag}')" style="padding:2px 8px 2px 2px;border:none;background:transparent;color:var(--ink-ghost);font-size:12px;cursor:pointer;line-height:1" title="ลบ">×</button></div>`
             : `<button type="button" onclick="toggleTradeTag(${i},'${tag}')" style="padding:5px 14px;border-radius:20px;border:1px solid ${sel?'var(--gold)':'var(--ink-ghost)'};background:${sel?'var(--gold-pale)':'transparent'};color:${sel?'var(--navy)':'var(--ink-faint)'};font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;cursor:pointer;font-weight:${sel?'700':'400'}">${tag}</button>`
           }).join('')}
-          ${techEditMode ? `<input class="tech-add-inp" type="text" placeholder="+ เพิ่ม…" onkeydown="if(event.key==='Enter'){addTechnique(this.value);this.value='';event.preventDefault();}" style="border:1px dashed var(--gold);border-radius:20px;background:transparent;color:var(--ink);font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;padding:5px 12px;width:90px;outline:none"/>` : ''}
+          ${techEditMode ? `<input class="tech-add-inp" type="text" placeholder="+ เพิ่ม…" onkeydown="if(event.key==='Enter'){addTechnique(this.value);this.value='';event.preventDefault();}" style="border:1px dashed var(--gold);border-radius:20px;background:transparent;color:var(--ink);font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;padding:5px 12px;width:90px;outline:none"/><button type="button" onclick="addTechniqueFromInput()" title="เพิ่มเทคนิค" style="border:1px solid var(--gold);border-radius:20px;background:var(--gold-pale);color:var(--navy);font-family:'DM Mono',monospace;font-size:12px;padding:4px 12px;cursor:pointer">+</button>` : ''}
         </div>
       </div>
       <div class="trade-row-fields" style="margin-top:8px">
