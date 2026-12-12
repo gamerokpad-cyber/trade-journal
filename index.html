@@ -1377,7 +1377,6 @@ body {
         <div id="drawdown-section"></div>
       </div>
     </div>
-  </div>
     <div class="analysis-grid">
       <div class="analysis-card full">
         <div class="analysis-title">บันทึกย้อนหลัง</div>
@@ -1390,6 +1389,7 @@ body {
         <div id="log-list"></div>
       </div>
     </div>
+  </div>
 
 </div><!-- /wrap -->
 
@@ -2157,6 +2157,7 @@ function renderCalendar() {
     }
   }
   renderWeekSummary();
+  if (document.getElementById("tab-analysis").classList.contains("active")) renderAnalysis();
   updateStats();
   updateBalanceDisplay();
   updateDailyHpBar();
