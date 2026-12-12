@@ -1075,6 +1075,11 @@ body {
   transform: translateY(-6px);
 }
 #tab-calendar { padding-bottom: 76px; } /* room so the + button never covers the last row */
+.edit-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.edit-chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--ink-ghost); border-radius: 20px; padding: 5px 6px 5px 12px; font-family: 'DM Mono', monospace; font-size: 11px; color: var(--ink); }
+.edit-chip button { border: none; background: transparent; color: var(--loss); font-size: 15px; line-height: 1; cursor: pointer; padding: 0 6px; }
+.edit-inp { border: 1px dashed var(--gold); border-radius: 20px; background: transparent; color: var(--ink); font-family: 'DM Mono', monospace; font-size: 12px; padding: 6px 12px; width: 130px; outline: none; }
+.edit-plus { border: 1px solid var(--gold); border-radius: 20px; background: var(--gold-pale); color: var(--navy); font-size: 13px; padding: 4px 14px; cursor: pointer; }
 .fab-add { position: fixed; right: 16px; bottom: calc(78px + env(safe-area-inset-bottom)); z-index: 60; width: 56px; height: 56px; border-radius: 50%; border: none; background: var(--gold); color: #1A2235; font-size: 30px; line-height: 1; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,0.3); }
 .row-summary { display: flex; width: 100%; gap: 8px; align-items: center; background: none; border: none; cursor: pointer; text-align: left; color: var(--ink); font-family: 'DM Mono', monospace; font-size: 12px; padding: 2px 0; }
 #week-summary, .log-item { font-family: 'DM Mono', monospace; }
@@ -1383,7 +1388,7 @@ body {
         <div class="analysis-title">บันทึกย้อนหลัง</div>
         <div class="log-filters">
           <select id="log-emo" onchange="renderJournalLog()">
-            <option value="">ทุกอารมณ์</option><option value="calm">😌 Calm</option><option value="confident">💪 Confident</option><option value="fomo">😰 FOMO</option><option value="revenge">😤 Revenge</option><option value="fear">😨 Fear</option><option value="greedy">🤑 Greedy</option>
+            <option value="">ทุกอารมณ์</option>
           </select>
           <select id="log-pair" onchange="renderJournalLog()"><option value="">ทุกคู่</option></select>
         </div>
@@ -2186,7 +2191,7 @@ function renderDayCell(cal, d, key, todayStr, isWeekend) {
   let html = `<div class="day-num${isToday?" is-today":""}">${d}</div>`;
   if (hasPnl) {
     const tradeCount = t.tradeList ? t.tradeList.filter(r=>r.pnl!==null).length : 1;
-    html += `<div class="day-pnl" style="color:${pnl>=0?clrProfit():clrLoss()}">$${fmt(pnl)}</div>`;
+    html += `<div class="day-pnl" style="color:${pnl>=0?clrProfit():clrLoss()}">${pnl<0?"-":"+"}$${fmtMoney(Math.abs(pnl))}</div>`;
     html += `<div class="day-trade-count">${tradeCount} ${tradeCount===1?'trade':'trades'}</div>`;
     if (t.pairs) {
       const pairList = t.pairs.split(",").map(p=>p.trim()).filter(Boolean);
@@ -2362,8 +2367,7 @@ function renderEmotionAnalysis(entries) {
   });
   const eKeys = Object.keys(emoMap);
   if (!eKeys.length) { el.innerHTML = `<div class="no-data">NO EMOTION DATA</div>`; return; }
-  const EMO_NAMES = {calm:"CALM",confident:"CONFIDENT",fomo:"FOMO",revenge:"REVENGE",fear:"FEAR",greedy:"GREEDY"};
-  const order = ["calm","confident","fomo","revenge","fear","greedy"].filter(e=>emoMap[e]);
+  const order = Object.keys(emoMap).filter(e=>EMO_MAP[e]);
   el.innerHTML = `<div class="emo-rows">${order.map(emo=>{
     const d = emoMap[emo];
     const wr = Math.round(d.wins/d.total*100);
@@ -2371,7 +2375,7 @@ function renderEmotionAnalysis(entries) {
     return `<div class="emo-row">
       <div class="emo-icon">${EMO_MAP[emo]}</div>
       <div class="emo-stat">
-        <div class="emo-name">${EMO_NAMES[emo]||emo} · ${d.total} trades · <b style="color:${d.pnl>=0?clrProfit():clrLoss()}">${fmt(d.pnl)}</b> (เฉลี่ย ${fmt(d.pnl/d.total)})</div>
+        <div class="emo-name">${escHtml((EMO_LABELS[emo]||emo).toUpperCase())} · ${d.total} trades · <b style="color:${d.pnl>=0?clrProfit():clrLoss()}">${fmt(d.pnl)}</b> (เฉลี่ย ${fmt(d.pnl/d.total)})</div>
         <div class="emo-bar-bg"><div class="emo-bar-fill" style="width:${wr}%;background:${color}50;border-right:2px solid ${color}"></div></div>
       </div>
       <div class="emo-wr" style="color:${color}">${wr}%</div>
@@ -2559,14 +2563,14 @@ function renderTradeRows() {
       container.appendChild(c);
       return;
     }
-    const isCustom = row.isCustomMode || (row.pair && !PRESET_PAIRS.slice(0,-1).map(p=>p.val).includes(row.pair));
+    const isCustom = row.isCustomMode || (row.pair && !getPairs().map(p=>p.val).includes(row.pair));
     const selVal = isCustom ? "__custom__" : (row.pair||"");
     const pnlClass = row.wl==="win" ? "win" : row.wl==="loss" ? "loss" : "";
     const div = document.createElement("div");
     if(div) div.className = "trade-row";
 
     // Build pair pills HTML
-    const pillsHTML = PRESET_PAIRS.map(p => {
+    const pillsHTML = presetPairs().map(p => {
       const isSelected = (p.val==="__custom__" && isCustom) || (p.val!=="__custom__" && p.val===row.pair);
       return `<button class="pair-pill${p.val==="__custom__"?" custom-pill":""}${isSelected?" selected":""}" onclick="onPairPill(${i},'${p.val}')" type="button">
         <span class="pair-pill-name">${p.label}</span>
@@ -2579,8 +2583,8 @@ function renderTradeRows() {
         <span class="trade-row-num" style="cursor:pointer;padding:4px 0" onclick="toggleRow(${i})">TRADE ${i+1}${tradeRows.length>1?" ▴":""}</span>
         <button type="button" class="trade-row-remove" onclick="removeTradeRow(${i})" title="Remove trade">✕</button>
       </div>
-      <div class="trf-label" style="margin-bottom:6px">PAIR</div>
-      <div class="pair-grid">${pillsHTML}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><div class="trf-label">PAIR</div>${editButton(pairEditMode, 'togglePairEdit')}</div>
+      ${pairEditMode ? pairEditor() : `<div class="pair-grid">${pillsHTML}</div>`}
       ${isCustom || selVal==="__custom__" ? `<input class="custom-pair-inp" id="pair-custom-${i}" value="${isCustom?escHtml(row.pair):""}" placeholder="เช่น USDCAD, NASDAQ…" oninput="onCustomPair(${i})"/>` : `<div id="pair-custom-wrap-${i}"></div>`}
       <div class="trade-row-fields" style="margin-top:10px">
         <div>
@@ -2637,8 +2641,8 @@ function renderTradeRows() {
       <div class="comm-tag" style="text-align:right">= Gross − Commission</div>
       ` : ""}
       <div style="margin-top:10px">
-        <div class="trf-label" style="margin-bottom:6px">EMOTION</div>
-        <div class="emotions-grid">${Object.keys(EMO_MAP).map(e => `<button type="button" class="emo-btn${row.emotion===e?" active":""}" onclick="setRowEmo(${i},'${e}')">${EMO_MAP[e]}<span>${EMO_LABELS[e]}</span></button>`).join("")}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><div class="trf-label">EMOTION</div>${editButton(emoEditMode, 'toggleEmoEdit')}</div>
+        ${emotionButtons(i, row)}
       </div>
       <div style="margin-top:10px">
         <div class="trf-label" style="margin-bottom:6px">NOTES</div>
@@ -2733,6 +2737,7 @@ function onPnlInput(i) {
 function openModal(d, key) {
   haptic('light');
   techEditMode = false;
+  pairEditMode = false; emoEditMode = false;
   selectedKey = key;
   const t = trades[key]||{};
   { const _mt = document.getElementById("modal-title"); if(_mt) _mt.textContent = `${MONTHS[curMonth]} ${d}, ${curYear}`; }
@@ -2965,6 +2970,9 @@ function renderJournalLog(entries) {
   const list = document.getElementById('log-list');
   if (!list) return;
   const emo = document.getElementById('log-emo').value;
+  const emoSel = document.getElementById('log-emo');
+  emoSel.innerHTML = `<option value="">ทุกอารมณ์</option>` + getEmotions().map(e => `<option value="${escHtml(e.id)}">${escHtml(e.icon + ' ' + e.name)}</option>`).join('');
+  emoSel.value = emo;
   const pairSel = document.getElementById('log-pair');
   const items = [];
   [...logEntriesCache].reverse().forEach(([key, v]) => {
@@ -3051,6 +3059,94 @@ function snapCalendar() {
   }
   download();
 }
+
+// ── EDITABLE PAIRS AND EMOTIONS ──
+const PAIRS_KEY = 'tradelog-pairs';
+const EMOTIONS_KEY = 'tradelog-emotions';
+let pairEditMode = false, emoEditMode = false;
+const cleanText = s => String(s || '').replace(/[<>&"'\\]/g, '').trim();
+function readList(key, fallback) {
+  try { const a = JSON.parse(localStorage.getItem(key)); if (Array.isArray(a)) return a; } catch {}
+  return fallback.map(x => ({...x}));
+}
+function storeList(key, list, field) {
+  localStorage.setItem(key, JSON.stringify(list));
+  markMeta(field); cloudSave();
+}
+
+function getPairs() { return readList(PAIRS_KEY, PRESET_PAIRS.slice(0, -1)); }
+function presetPairs() { return [...getPairs(), PRESET_PAIRS[PRESET_PAIRS.length - 1]]; }
+function addPair() {
+  const inp = document.querySelector('.pair-add-inp');
+  const val = cleanText(inp && inp.value).toUpperCase();
+  if (!val) return;
+  const list = getPairs();
+  if (!list.some(p => p.val === val)) storeList(PAIRS_KEY, [...list, {val, label: val, sub: 'Custom'}], 'pairs');
+  renderTradeRows();
+}
+function deletePair(val) {
+  storeList(PAIRS_KEY, getPairs().filter(p => p.val !== val), 'pairs');
+  renderTradeRows();
+}
+function togglePairEdit() {
+  if (pairEditMode) addPair(); // keep text typed but not yet added
+  pairEditMode = !pairEditMode;
+  renderTradeRows();
+}
+
+// Deleted emotions are only hidden, so days already recorded with them still show.
+function getEmotions() {
+  return readList(EMOTIONS_KEY, Object.keys(EMO_LABELS).filter(id => !id.startsWith('e_'))
+    .map(id => ({id, icon: EMO_MAP[id], name: EMO_LABELS[id]})));
+}
+function applyEmotions() {
+  getEmotions().forEach(e => { EMO_MAP[e.id] = cleanText(e.icon); EMO_LABELS[e.id] = cleanText(e.name); });
+}
+function addEmotion() {
+  const nameInp = document.querySelector('.emo-add-name');
+  const name = cleanText(nameInp && nameInp.value);
+  if (!name) return;
+  const icon = cleanText(document.querySelector('.emo-add-icon').value) || '🙂';
+  const list = getEmotions();
+  const old = list.find(e => e.name.toLowerCase() === name.toLowerCase());
+  if (old) { old.hidden = false; old.icon = icon; }
+  else list.push({id: 'e_' + Date.now(), icon, name});
+  storeList(EMOTIONS_KEY, list, 'emotions');
+  applyEmotions();
+  renderTradeRows();
+}
+function deleteEmotion(id) {
+  const list = getEmotions();
+  list.forEach(e => { if (e.id === id) e.hidden = true; });
+  storeList(EMOTIONS_KEY, list, 'emotions');
+  renderTradeRows();
+}
+function toggleEmoEdit() {
+  if (emoEditMode) addEmotion();
+  emoEditMode = !emoEditMode;
+  renderTradeRows();
+}
+
+function editButton(on, fn) {
+  return `<button type="button" onclick="${fn}()" style="background:transparent;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1px;cursor:pointer;padding:2px 6px;border-radius:4px;color:${on?'var(--gold)':'var(--ink-faint)'};border:1px solid ${on?'var(--gold)':'var(--ink-ghost)'}">${on?'✓ เสร็จ':'✏️ แก้ไข'}</button>`;
+}
+const onEnter = fn => `onkeydown="if(event.key==='Enter'){event.preventDefault();${fn}();}"`;
+function pairEditor() {
+  return `<div class="edit-chips">${getPairs().map(p => `<span class="edit-chip">${escHtml(p.label)}<button type="button" onclick="deletePair(${jsArg(p.val)})" title="ลบ">×</button></span>`).join('')}
+    <input class="pair-add-inp edit-inp" placeholder="+ คู่เงิน…" maxlength="12" ${onEnter('addPair')}/>
+    <button type="button" class="edit-plus" onclick="addPair()">+</button></div>`;
+}
+function emotionButtons(i, row) {
+  if (emoEditMode) {
+    return `<div class="edit-chips">${getEmotions().filter(e => !e.hidden).map(e => `<span class="edit-chip">${escHtml(e.icon)} ${escHtml(e.name)}<button type="button" onclick="deleteEmotion(${jsArg(e.id)})" title="ลบ">×</button></span>`).join('')}
+      <input class="emo-add-icon edit-inp" placeholder="🙂" maxlength="4" style="width:54px"/>
+      <input class="emo-add-name edit-inp" placeholder="+ ชื่ออารมณ์…" maxlength="14" ${onEnter('addEmotion')}/>
+      <button type="button" class="edit-plus" onclick="addEmotion()">+</button></div>`;
+  }
+  const list = getEmotions().filter(e => !e.hidden || e.id === row.emotion);
+  return `<div class="emotions-grid">${list.map(e => `<button type="button" class="emo-btn${row.emotion===e.id?' active':''}" onclick="setRowEmo(${i},${jsArg(e.id)})">${escHtml(e.icon)}<span>${escHtml(e.name)}</span></button>`).join('')}</div>`;
+}
+applyEmotions();
 
 // ── CSV ──
 function exportCSV() {
@@ -3343,6 +3439,10 @@ async function syncMeta() {
     }
     if (m.techniques && !p.meta.techniques) localStorage.setItem(TECHNIQUE_KEY, JSON.stringify(m.techniques));
     else if (!m.techniques) upload = true;
+    if (m.pairs && !p.meta.pairs) localStorage.setItem(PAIRS_KEY, JSON.stringify(m.pairs));
+    else if (!m.pairs) upload = true;
+    if (m.emotions && !p.meta.emotions) { localStorage.setItem(EMOTIONS_KEY, JSON.stringify(m.emotions)); applyEmotions(); }
+    else if (!m.emotions) upload = true;
     if (firstSync && !p.meta.active && m.activeJournalId) activeJournalId = m.activeJournalId;
   }
   if (!journals.find(j => j.id === activeJournalId)) activeJournalId = journals[0].id;
@@ -3355,7 +3455,7 @@ async function syncMeta() {
     const sent = getPending().meta;
     await setDoc(ref, {
       journals, activeJournalId, traderName: nameEl.value,
-      showWeekend, commRate, techniques: getTechniques(), updatedAt: Date.now()
+      showWeekend, commRate, techniques: getTechniques(), pairs: getPairs(), emotions: getEmotions(), updatedAt: Date.now()
     });
     const now = getPending(); dropSent(now.meta, sent); setPending(now);
   }
