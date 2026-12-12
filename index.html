@@ -624,10 +624,13 @@ body {
 
 /* Trade rows */
 .trades-section { margin-bottom: 14px; position: relative; z-index: 1; }
-#trade-rows {
-  max-height: 300px; overflow-y: auto; padding-right: 4px;
-  scrollbar-width: thin; scrollbar-color: var(--ink-ghost) transparent;
+#trade-rows { padding-right: 4px; }
+.trade-note {
+  width: 100%; resize: vertical; background: var(--bg); color: var(--ink);
+  border: 1px solid var(--ink-ghost); border-radius: 6px; padding: 9px 12px;
+  font-family: 'DM Mono', monospace; font-size: 13px; outline: none;
 }
+.trade-note:focus { border-color: var(--gold); }
 #trade-rows::-webkit-scrollbar { width: 4px; }
 #trade-rows::-webkit-scrollbar-track { background: transparent; }
 #trade-rows::-webkit-scrollbar-thumb { background: var(--ink-ghost); border-radius: 4px; }
@@ -1429,24 +1432,6 @@ body {
       <button type="button" class="add-trade-btn" onclick="addTradeRow()">+ ADD TRADE</button>
     </div>
 
-    <div class="field">
-      <label>EMOTION</label>
-      <div class="emotions-grid">
-        <button class="emo-btn" onclick="selectEmo(this,'calm')">😌<span>Calm</span></button>
-        <button class="emo-btn" onclick="selectEmo(this,'confident')">💪<span>Confident</span></button>
-        <button class="emo-btn" onclick="selectEmo(this,'fomo')">😰<span>FOMO</span></button>
-        <button class="emo-btn" onclick="selectEmo(this,'revenge')">😤<span>Revenge</span></button>
-        <button class="emo-btn" onclick="selectEmo(this,'fear')">😨<span>Fear</span></button>
-        <button class="emo-btn" onclick="selectEmo(this,'greedy')">🤑<span>Greedy</span></button>
-      </div>
-    </div>
-
-
-    <div class="field">
-      <label>NOTES</label>
-      <textarea id="inp-note" rows="3" placeholder="Strategy, lessons, what went wrong..."></textarea>
-    </div>
-
     <div class="modal-actions">
       <div class="btn-group" style="width:100%;justify-content:flex-end">
         <button type="button" class="btn btn-ghost" onclick="closeModal()">CANCEL</button>
@@ -2190,8 +2175,7 @@ function renderDayCell(cal, d, key, todayStr, isWeekend) {
       html += `<div class="day-pairs">${pairDisplay}</div>`;
     }
 
-    const icons = [];
-    if (t.emotion) icons.push(EMO_MAP[t.emotion]||"");
+    const icons = dayEmotions(t).map(e=>EMO_MAP[e]||"");
     if (t.note) icons.push("📝");
     if (icons.length) html += `<div class="day-icons">${icons.join("")}</div>`;
     html += `<div class="pnl-bar" style="background:${pnl>=0?"rgba(45,106,79,0.4)":"rgba(155,35,53,0.35)"}"></div>`;
@@ -2207,8 +2191,7 @@ function renderDayCell(cal, d, key, todayStr, isWeekend) {
       html += `<div class="day-pairs">${pairDisplay2}</div>`;
     }
 
-    const icons = [];
-    if (t.emotion) icons.push(EMO_MAP[t.emotion]||"");
+    const icons = dayEmotions(t).map(e=>EMO_MAP[e]||"");
     if (t.note) icons.push("📝");
     if (icons.length) html += `<div class="day-icons">${icons.join("")}</div>`;
   }
@@ -2344,13 +2327,17 @@ function renderPairBreakdown(entries) {
 function renderEmotionAnalysis(entries) {
   const el = document.getElementById("emotion-analysis");
   const emoMap = {};
+  const add = (emo, pnl) => {
+    if (!emo) return;
+    if (!emoMap[emo]) emoMap[emo]={wins:0,total:0,pnl:0};
+    emoMap[emo].total++;
+    if (pnl>0) emoMap[emo].wins++;
+    emoMap[emo].pnl += pnl;
+  };
   entries.forEach(([,v])=>{
-    if (!v.emotion) return;
-    if (!emoMap[v.emotion]) emoMap[v.emotion]={wins:0,total:0,pnl:0};
-    const dayPnl = getDayPnl(v);
-    emoMap[v.emotion].total++;
-    if (dayPnl>0) emoMap[v.emotion].wins++;
-    emoMap[v.emotion].pnl += dayPnl;
+    // Per trade; older days without per-trade data count once per day
+    if (hasRowJournal(v.tradeList)) v.tradeList.forEach(r => add(r.emotion, r.netPnl ?? r.pnl ?? 0));
+    else add(v.emotion, getDayPnl(v));
   });
   const eKeys = Object.keys(emoMap);
   if (!eKeys.length) { el.innerHTML = `<div class="no-data">NO EMOTION DATA</div>`; return; }
@@ -2363,7 +2350,7 @@ function renderEmotionAnalysis(entries) {
     return `<div class="emo-row">
       <div class="emo-icon">${EMO_MAP[emo]}</div>
       <div class="emo-stat">
-        <div class="emo-name">${EMO_NAMES[emo]||emo} · ${d.total} days</div>
+        <div class="emo-name">${EMO_NAMES[emo]||emo} · ${d.total} trades</div>
         <div class="emo-bar-bg"><div class="emo-bar-fill" style="width:${wr}%;background:${color}50;border-right:2px solid ${color}"></div></div>
       </div>
       <div class="emo-wr" style="color:${color}">${wr}%</div>
@@ -2621,6 +2608,14 @@ function renderTradeRows() {
       </div>
       <div class="comm-tag" style="text-align:right">= Gross − Commission</div>
       ` : ""}
+      <div style="margin-top:10px">
+        <div class="trf-label" style="margin-bottom:6px">EMOTION</div>
+        <div class="emotions-grid">${Object.keys(EMO_MAP).map(e => `<button type="button" class="emo-btn${row.emotion===e?" active":""}" onclick="setRowEmo(${i},'${e}')">${EMO_MAP[e]}<span>${EMO_LABELS[e]}</span></button>`).join("")}</div>
+      </div>
+      <div style="margin-top:10px">
+        <div class="trf-label" style="margin-bottom:6px">NOTES</div>
+        <textarea class="trade-note" id="note-${i}" rows="2" placeholder="Strategy, lessons, what went wrong..." oninput="onNoteInput(${i})">${escHtml(row.note)}</textarea>
+      </div>
       </div>`;
     container.appendChild(div);
   });
@@ -2649,13 +2644,13 @@ function toggleTradeTag(i, tag) {
 }
 
 function addTradeRow() {
-  tradeRows.push({pair:"",pnl:null,wl:"",tags:[]});
+  tradeRows.push({pair:"",pnl:null,wl:"",tags:[],emotion:"",note:""});
   renderTradeRows();
-  document.getElementById("trade-rows").scrollTop = 99999;
+  document.getElementById("trade-rows").lastElementChild.scrollIntoView({block:"start", behavior:"smooth"});
 }
 function removeTradeRow(i) {
   if (tradeRows.length === 1) {
-    tradeRows[0] = {pair:"", pnl:null, wl:"", tags:[]};
+    tradeRows[0] = {pair:"", pnl:null, wl:"", tags:[], emotion:"", note:""};
   } else {
     tradeRows.splice(i, 1);
   }
@@ -2707,14 +2702,13 @@ function openModal(d, key) {
   selectedKey = key;
   const t = trades[key]||{};
   { const _mt = document.getElementById("modal-title"); if(_mt) _mt.textContent = `${MONTHS[curMonth]} ${d}, ${curYear}`; }
-  document.getElementById("inp-note").value = t.note||"";
   if (t.tradeList&&t.tradeList.length>0) tradeRows=t.tradeList.map(r=>({...r, tags: r.tags||[]}));
   else if (t.pnl!==null&&t.pnl!==undefined&&t.pnl!=="") tradeRows=[{pair:t.pairs||"",pnl:Number(t.pnl),wl:Number(t.pnl)>=0?"win":"loss",tags:[]}];
   else tradeRows=[{pair:"",pnl:null,wl:"",tags:[]}];
-  renderTradeRows();
+  // Older days stored one emotion/note for the whole day: move them to the first trade
+  if (!hasRowJournal(tradeRows)) { tradeRows[0].emotion = t.emotion||""; tradeRows[0].note = t.note||""; }
   selectedTags = [];
-  selectedEmo = t.emotion||"";
-  document.querySelectorAll(".emo-btn").forEach(btn=>btn.classList.toggle("active",btn.getAttribute("onclick").includes(`'${selectedEmo}'`)&&selectedEmo!==""));
+  renderTradeRows();
   document.getElementById("overlay").classList.add("show");
 }
 
@@ -2741,10 +2735,21 @@ document.addEventListener("DOMContentLoaded",()=>{
   const cti = document.getElementById("custom-tag-input");
   if(cti) cti.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addCustomTag();}});
 });
-function selectEmo(btn, emo) {
-  document.querySelectorAll(".emo-btn").forEach(b=>b.classList.remove("active"));
-  if(selectedEmo===emo)selectedEmo="";
-  else{selectedEmo=emo;btn.classList.add("active");}
+const EMO_LABELS = {calm:"Calm",confident:"Confident",fomo:"FOMO",revenge:"Revenge",fear:"Fear",greedy:"Greedy"};
+function escHtml(s) { return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function hasRowJournal(list) { return (list||[]).some(r => "emotion" in r || "note" in r); }
+// Distinct emotions of a day, whether stored per trade or (older data) per day
+function dayEmotions(t) {
+  if (hasRowJournal(t.tradeList)) return [...new Set(t.tradeList.map(r=>r.emotion).filter(Boolean))];
+  return t.emotion ? [t.emotion] : [];
+}
+function setRowEmo(i, emo) {
+  tradeRows[i].emotion = tradeRows[i].emotion===emo ? "" : emo;
+  renderTradeRows();
+}
+function onNoteInput(i) {
+  const el = document.getElementById(`note-${i}`);
+  if (el) tradeRows[i].note = el.value;
 }
 
 function saveTrade() {
@@ -2755,18 +2760,22 @@ function saveTrade() {
     const cmi=document.getElementById(`comm-${i}`); if(cmi)row.commission=cmi.value===""?null:Number(cmi.value);
     row.netPnl = calcNetPnl(row);
     if (!row.tags) row.tags = [];
+    row.emotion = row.emotion || "";
+    row.note = (row.note || "").trim();
   });
-  const note=document.getElementById("inp-note").value.trim();
+  // Day-level copies, used by the calendar and CSV
+  const note=tradeRows.map(r=>r.note).filter(Boolean).join(" / ");
+  const dayEmo=tradeRows.map(r=>r.emotion).find(Boolean)||"";
   const validRows=tradeRows.filter(r=>r.pnl!==null||r.pair||(r.tags&&r.tags.length>0));
   const totalPnl=validRows.reduce((s,r)=>s+(r.netPnl!==null&&r.netPnl!==undefined?r.netPnl:(r.pnl||0)),0);
   const allPairs=[...new Set(validRows.map(r=>r.pair).filter(Boolean))].join(", ");
   // Collect tags from all trade rows + selectedTags
   const allRowTags=[...new Set(tradeRows.flatMap(r=>r.tags||[]))];
   const mergedTags=[...new Set([...allRowTags,...selectedTags])];
-  if(!validRows.length&&!note&&!selectedEmo&&!mergedTags.length){
+  if(!validRows.length&&!note&&!dayEmo&&!mergedTags.length){
     delete trades[selectedKey];
   } else {
-    trades[selectedKey]={pnl:validRows.length?totalPnl:null,pairs:allPairs,tradeList:tradeRows.map(r=>({...r})),note,tags:mergedTags,emotion:selectedEmo};
+    trades[selectedKey]={pnl:validRows.length?totalPnl:null,pairs:allPairs,tradeList:tradeRows.map(r=>({...r})),note,tags:mergedTags,emotion:dayEmo};
   }
   save(); haptic('success'); renderCalendar(); updateDailyHpBar(selectedKey); closeModal();
 }
@@ -2824,11 +2833,11 @@ function changeMonth(dir) {
 
 // ── CSV ──
 function exportCSV() {
-  const rows=[["Date","Total P&L (Net)","Pairs","Tags","Emotion","Notes","Trade #","Trade Pair","Gross P&L","Commission","Lot","Net P&L","Trade W/L"]];
+  const rows=[["Date","Total P&L (Net)","Pairs","Tags","Emotion","Notes","Trade #","Trade Pair","Gross P&L","Commission","Lot","Net P&L","Trade W/L","Trade Emotion","Trade Note","RR","Trade Tags"]];
   Object.entries(trades).sort(([a],[b])=>a.localeCompare(b)).forEach(([k,v])=>{
     const tags=(v.tags||[]).join("|"),emotion=v.emotion||"",note=(v.note||"").replace(/\n/g," "),pairs=v.pairs||"",totalPnl=v.pnl??"";
     const list=v.tradeList&&v.tradeList.length>0?v.tradeList:null;
-    if(list){list.forEach((tr,idx)=>rows.push([k,idx===0?totalPnl:"",idx===0?pairs:"",idx===0?tags:"",idx===0?emotion:"",idx===0?note:"",idx+1,tr.pair||"",tr.pnl??"",tr.commission??"",tr.lot??"",tr.netPnl??tr.pnl??"",tr.wl||""]));}
+    if(list){list.forEach((tr,idx)=>rows.push([k,idx===0?totalPnl:"",idx===0?pairs:"",idx===0?tags:"",idx===0?emotion:"",idx===0?note:"",idx+1,tr.pair||"",tr.pnl??"",tr.commission??"",tr.lot??"",tr.netPnl??tr.pnl??"",tr.wl||"",tr.emotion||"",(tr.note||"").replace(/\n/g," "),tr.rr??"",(tr.tags||[]).join("|")]));}
     else rows.push([k,totalPnl,pairs,tags,emotion,note,1,pairs,totalPnl,"","",totalPnl,totalPnl!==""?(Number(totalPnl)>=0?"win":"loss"):""]);
   });
   const csv=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",")).join("\n");
@@ -2864,14 +2873,17 @@ function importCSV(e) {
         if(!dateMap[date])dateMap[date]={meta:null,tradeList:[]};
         if(hasTradeDetail){
           // CSV columns: Date, Total P&L (Net), Pairs, Tags, Emotion, Notes, Trade #, Trade Pair, Gross P&L, Commission, Lot, Net P&L, Trade W/L
-          const[,totalPnl,pairs,tags,emotion,note,tradeNum,tradePair,tradePnl,tradeComm,tradeLot,tradeNetPnl,tradeWL]=cols;
+          const[,totalPnl,pairs,tags,emotion,note,tradeNum,tradePair,tradePnl,tradeComm,tradeLot,tradeNetPnl,tradeWL,tradeEmo,tradeNote,tradeRR,tradeTags]=cols;
           if(!dateMap[date].meta&&totalPnl!=="")dateMap[date].meta={totalPnl,pairs,tags,emotion,note};
-          if(tradePair||tradePnl){
+          if(tradePair||tradePnl||tradeEmo||tradeNote||tradeTags){
             const grossPnl=tradePnl!==""&&tradePnl!=null?Number(tradePnl):null;
             const comm=tradeComm!==""&&tradeComm!=null?Number(tradeComm):null;
             const lot=tradeLot!==""&&tradeLot!=null?Number(tradeLot):null;
             const netPnl=tradeNetPnl!==""&&tradeNetPnl!=null?Number(tradeNetPnl):(grossPnl!==null&&comm!==null?grossPnl-comm:grossPnl);
-            dateMap[date].tradeList.push({pair:tradePair||"",pnl:grossPnl,commission:comm,lot:lot,netPnl:netPnl,wl:tradeWL||""});
+            dateMap[date].tradeList.push({pair:tradePair||"",pnl:grossPnl,commission:comm,lot:lot,netPnl:netPnl,wl:tradeWL||"",
+              // columns are absent in files exported by older versions
+              ...(tradeEmo!==undefined?{emotion:tradeEmo,note:tradeNote||""}:{}),
+              rr:tradeRR?Number(tradeRR):null,tags:tradeTags?tradeTags.split("|").filter(t=>t):[]});
           }
         }else{const[,pnl,pairs,tags,emotion,note]=cols;dateMap[date].meta={totalPnl:pnl,pairs,tags,emotion,note};}
       }
