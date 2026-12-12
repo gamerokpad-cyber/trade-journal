@@ -1127,8 +1127,8 @@ body {
       👤 ลองใช้โดยไม่สมัคร
     </button>
     <div id="anon-warning" style="display:none;margin-top:10px;padding:10px 14px;background:rgba(184,151,90,0.1);border:1px solid rgba(184,151,90,0.4);border-radius:10px;text-align:left;">
-      <div style="font-size:11px;color:var(--gold);letter-spacing:1px;margin-bottom:6px;">⚠️ ข้อมูลจะหายถ้าปิดแอป</div>
-      <div style="font-size:10px;color:var(--ink-faint);letter-spacing:0.5px;line-height:1.7;margin-bottom:10px;">โหมดทดลองไม่บันทึกข้อมูลบน Cloud<br>ถ้าปิดหรือ refresh หน้า ข้อมูลทั้งหมดจะหายทันที</div>
+      <div style="font-size:11px;color:var(--gold);letter-spacing:1px;margin-bottom:6px;">⚠️ ข้อมูลผูกกับเครื่องนี้เท่านั้น</div>
+      <div style="font-size:10px;color:var(--ink-faint);letter-spacing:0.5px;line-height:1.7;margin-bottom:10px;">โหมดทดลองเปิดดูจากเครื่องอื่นไม่ได้<br>ถ้าออกจากระบบ หรือล้างข้อมูลเบราว์เซอร์ จะเข้าถึงข้อมูลเดิมไม่ได้อีก</div>
       <div style="display:flex;gap:8px;">
         <button onclick="fbSignInAnonymous()" style="flex:1;padding:9px;border-radius:8px;background:var(--gold);border:none;color:var(--navy);font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;font-weight:700;cursor:pointer;">เข้าใจแล้ว ดำเนินการต่อ</button>
         <button onclick="document.getElementById('anon-warning').style.display='none'" style="flex:1;padding:9px;border-radius:8px;background:transparent;border:1px solid var(--ink-ghost);color:var(--ink-faint);font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;cursor:pointer;">ยกเลิก</button>
@@ -1528,7 +1528,7 @@ const DEFAULT_TECHNIQUES = ['SMC','FVG','Day Trade','Scalping'];
 function getTechniques() {
   try { const s = localStorage.getItem(TECHNIQUE_KEY); return s ? JSON.parse(s) : [...DEFAULT_TECHNIQUES]; } catch { return [...DEFAULT_TECHNIQUES]; }
 }
-function saveTechniques(arr) { localStorage.setItem(TECHNIQUE_KEY, JSON.stringify(arr)); }
+function saveTechniques(arr) { localStorage.setItem(TECHNIQUE_KEY, JSON.stringify(arr)); markMeta('techniques'); cloudSave(); }
 let techEditMode = false;
 function addTechnique(name) {
   const t = name.trim(); if (!t) return;
@@ -1624,6 +1624,9 @@ function showStorageError(context) {
 }
 
 function save() {
+  const before = readJournal(activeJournalId).trades;
+  markDays(activeJournalId, [...new Set([...Object.keys(before), ...Object.keys(trades)])]
+    .filter(k => JSON.stringify(before[k]) !== JSON.stringify(trades[k])));
   try {
     localStorage.setItem(journalStorageKey(activeJournalId), JSON.stringify(trades));
   } catch(e) {
@@ -1633,6 +1636,7 @@ function save() {
   }
 }
 function saveCapital() {
+  markCapital(activeJournalId);
   try {
     localStorage.setItem(getJournalCapitalKey(activeJournalId), String(capital));
   } catch(e) {
@@ -1642,6 +1646,7 @@ function saveCapital() {
   }
 }
 function saveTraderName() {
+  markMeta('settings');
   try {
     localStorage.setItem(TRADER_KEY, document.getElementById("inp-trader-name").value);
   } catch(e) {
@@ -1677,8 +1682,9 @@ function switchJournal(id) {
   updateDailyHpBar();
   closeJM();
   haptic('success');
-  // Try cloud load for this journal if online (non-blocking)
-  if (window.fbUser && navigator.onLine) cloudLoadJournal(id).catch(() => {});
+  // Upload anything still pending and fetch this journal (non-blocking)
+  markMeta('active');
+  if (window.fbUser) syncAll();
 }
 
 // ── JOURNAL STRIP RENDER ──
@@ -1688,7 +1694,7 @@ function renderJournalStrip() {
   journals.forEach(j => {
     const chip = document.createElement("button");
     if(chip) chip.className = "journal-chip" + (j.id === activeJournalId ? " active" : "");
-    chip.innerHTML = `<span class="journal-chip-dot"></span>${j.name}`;
+    chip.innerHTML = `<span class="journal-chip-dot"></span>${escHtml(j.name)}`;
     chip.onclick = () => { if (j.id !== activeJournalId) switchJournal(j.id); };
     strip.appendChild(chip);
   });
@@ -1720,7 +1726,7 @@ function renderJMList() {
     if(item) item.className = "jm-item" + (isActive ? " active-journal" : "");
     item.innerHTML = `
       <span style="font-size:14px">${isActive ? "📖" : "📒"}</span>
-      <input class="jm-item-name" value="${j.name}" maxlength="30"
+      <input class="jm-item-name" value="${escHtml(j.name)}" maxlength="30"
              onchange="jmRenameJournal('${j.id}', this.value)"/>
       ${!isActive ? `<button class="jm-item-select" onclick="switchJournal('${j.id}')">SWITCH</button>` : `<span style="font-size:9px;color:var(--gold);letter-spacing:1px;padding:0 8px">ACTIVE</span>`}
       ${journals.length > 1 ? `<button class="jm-item-delete" onclick="jmDeleteJournal('${j.id}')" title="Delete journal">✕</button>` : ""}
@@ -1733,7 +1739,7 @@ function jmRenameJournal(id, newName) {
   const name = newName.trim();
   if (!name) return;
   const j = journals.find(j => j.id === id);
-  if (j) { j.name = name; saveJournalsMeta(); renderJournalStrip(); }
+  if (j) { j.name = name; markMeta('renamed', id); saveJournalsMeta(); renderJournalStrip(); cloudSave(); }
 }
 
 function jmAddJournal() {
@@ -1742,6 +1748,7 @@ function jmAddJournal() {
   if (!name) { inp.focus(); return; }
   const id = "j_" + Date.now();
   journals.push({id, name});
+  markMeta('added', id);
   saveJournalsMeta();
   inp.value = "";
   switchJournal(id);
@@ -1756,7 +1763,9 @@ function jmDeleteJournal(id) {
   try { localStorage.removeItem(journalStorageKey(id)); } catch {}
   try { localStorage.removeItem(getJournalCapitalKey(id)); } catch {}
   journals = journals.filter(j => j.id !== id);
+  markMeta('deleted', id);
   saveJournalsMeta();
+  cloudSave();
   if (activeJournalId === id) {
     switchJournal(journals[0].id);
   } else {
@@ -1771,6 +1780,7 @@ function toggleWeekend() {
   localStorage.setItem(WEEKEND_KEY, showWeekend?"1":"0");
   document.getElementById("btn-weekend").classList.toggle("active", showWeekend);
   renderCalendar();
+  markMeta('settings'); cloudSave();
 }
 
 // ── FORMAT ──
@@ -2025,6 +2035,7 @@ function saveCommRate() {
   try { localStorage.setItem(COMM_RATE_KEY, String(commRate)); } catch {}
   updateCommBadge();
   renderTradeRows(); // refresh trade rows to show/hide comm fields
+  markMeta('settings'); cloudSave();
 }
 function updateCommBadge() {
   const badge = document.getElementById("comm-rate-badge");
@@ -2044,7 +2055,8 @@ function updateCommBadge() {
 function calcNetPnl(row) {
   // Net P&L = Gross P&L - Commission (commission is always a cost, always subtracted)
   if (row.pnl === null || row.pnl === undefined) return null;
-  const comm = row.commission !== null && row.commission !== undefined ? Math.abs(Number(row.commission)) : 0;
+  const noComm = (row.pair || '').toUpperCase() === 'XAUUSD'; // spread-only, field is hidden
+  const comm = !noComm && row.commission !== null && row.commission !== undefined ? Math.abs(Number(row.commission)) : 0;
   return Number(row.pnl) - comm;
 }
 
@@ -2172,7 +2184,7 @@ function renderDayCell(cal, d, key, todayStr, isWeekend) {
     if (t.pairs) {
       const pairList = t.pairs.split(",").map(p=>p.trim()).filter(Boolean);
       const pairDisplay = pairList.length > 1 ? `${pairList.length} pairs` : pairList[0];
-      html += `<div class="day-pairs">${pairDisplay}</div>`;
+      html += `<div class="day-pairs">${escHtml(pairDisplay)}</div>`;
     }
 
     const icons = dayEmotions(t).map(e=>EMO_MAP[e]||"");
@@ -2188,7 +2200,7 @@ function renderDayCell(cal, d, key, todayStr, isWeekend) {
     if (rawPairs) {
       const pairList2 = rawPairs.split(",").map(p=>p.trim()).filter(Boolean);
       const pairDisplay2 = pairList2.length > 1 ? `${pairList2.length} pairs` : pairList2[0];
-      html += `<div class="day-pairs">${pairDisplay2}</div>`;
+      html += `<div class="day-pairs">${escHtml(pairDisplay2)}</div>`;
     }
 
     const icons = dayEmotions(t).map(e=>EMO_MAP[e]||"");
@@ -2316,7 +2328,7 @@ function renderPairBreakdown(entries) {
     const colorBg = d.pnl>=0?"rgba(45,106,79,0.2)":"rgba(155,35,53,0.15)";
     const wr = d.count>0?Math.round(d.wins/d.count*100):0;
     return `<div class="pair-row">
-      <div class="pair-name">${pair}</div>
+      <div class="pair-name">${escHtml(pair)}</div>
       <div class="pair-bar-bg"><div class="pair-bar-fill" style="width:${pct}%;background:${colorBg};border-right:2px solid ${color}60"></div></div>
       <div class="pair-pnl" style="color:${color}">${fmt(d.pnl)}</div>
       <div class="pair-count">${wr}% WR</div>
@@ -2405,7 +2417,7 @@ function renderTagWinRate(entries) {
     const pnlColor = d.pnl >= 0 ? clrProfit() : clrLoss();
     const wlStr = total > 0 ? `${d.wins}W ${d.losses}L` : `${d.total} trades`;
     return `<div class="tag-wr-row">
-      <div class="tag-wr-name">${tag}</div>
+      <div class="tag-wr-name">${escHtml(tag)}</div>
       <div class="tag-wr-bar-bg">
         <div class="tag-wr-bar-fill" style="width:${wr||0}%;background:${colorBg};border-right:2px solid ${color}80"></div>
       </div>
@@ -2553,7 +2565,7 @@ function renderTradeRows() {
       </div>
       <div class="trf-label" style="margin-bottom:6px">PAIR</div>
       <div class="pair-grid">${pillsHTML}</div>
-      ${isCustom || selVal==="__custom__" ? `<input class="custom-pair-inp" id="pair-custom-${i}" value="${isCustom?row.pair:""}" placeholder="เช่น USDCAD, NASDAQ…" oninput="onCustomPair(${i})"/>` : `<div id="pair-custom-wrap-${i}"></div>`}
+      ${isCustom || selVal==="__custom__" ? `<input class="custom-pair-inp" id="pair-custom-${i}" value="${isCustom?escHtml(row.pair):""}" placeholder="เช่น USDCAD, NASDAQ…" oninput="onCustomPair(${i})"/>` : `<div id="pair-custom-wrap-${i}"></div>`}
       <div class="trade-row-fields" style="margin-top:10px">
         <div>
           <div class="trf-label">WIN / LOSS</div>
@@ -2574,8 +2586,8 @@ function renderTradeRows() {
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
           ${getTechniques().map(tag => { const sel=(row.tags||[]).includes(tag); return techEditMode
-            ? `<div style="display:flex;align-items:center;border-radius:20px;border:1px solid var(--ink-ghost);background:transparent;overflow:hidden"><span style="padding:5px 8px 5px 12px;color:var(--ink-faint);font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px">${tag}</span><button type="button" onclick="deleteTechnique('${tag}')" style="padding:2px 8px 2px 2px;border:none;background:transparent;color:var(--ink-ghost);font-size:12px;cursor:pointer;line-height:1" title="ลบ">×</button></div>`
-            : `<button type="button" onclick="toggleTradeTag(${i},'${tag}')" style="padding:5px 14px;border-radius:20px;border:1px solid ${sel?'var(--gold)':'var(--ink-ghost)'};background:${sel?'var(--gold-pale)':'transparent'};color:${sel?'var(--navy)':'var(--ink-faint)'};font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;cursor:pointer;font-weight:${sel?'700':'400'}">${tag}</button>`
+            ? `<div style="display:flex;align-items:center;border-radius:20px;border:1px solid var(--ink-ghost);background:transparent;overflow:hidden"><span style="padding:5px 8px 5px 12px;color:var(--ink-faint);font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px">${escHtml(tag)}</span><button type="button" onclick="deleteTechnique(${jsArg(tag)})" style="padding:2px 8px 2px 2px;border:none;background:transparent;color:var(--ink-ghost);font-size:12px;cursor:pointer;line-height:1" title="ลบ">×</button></div>`
+            : `<button type="button" onclick="toggleTradeTag(${i},${jsArg(tag)})" style="padding:5px 14px;border-radius:20px;border:1px solid ${sel?'var(--gold)':'var(--ink-ghost)'};background:${sel?'var(--gold-pale)':'transparent'};color:${sel?'var(--navy)':'var(--ink-faint)'};font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;cursor:pointer;font-weight:${sel?'700':'400'}">${escHtml(tag)}</button>`
           }).join('')}
           ${techEditMode ? `<input class="tech-add-inp" type="text" placeholder="+ เพิ่ม…" onkeydown="if(event.key==='Enter'){addTechnique(this.value);this.value='';event.preventDefault();}" style="border:1px dashed var(--gold);border-radius:20px;background:transparent;color:var(--ink);font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;padding:5px 12px;width:90px;outline:none"/><button type="button" onclick="addTechniqueFromInput()" title="เพิ่มเทคนิค" style="border:1px solid var(--gold);border-radius:20px;background:var(--gold-pale);color:var(--navy);font-family:'DM Mono',monospace;font-size:12px;padding:4px 12px;cursor:pointer">+</button>` : ''}
         </div>
@@ -2631,6 +2643,8 @@ function onPairPill(i, val) {
   } else {
     tradeRows[i].pair = val;
     tradeRows[i].isCustomMode = false;
+    if (val === 'XAUUSD') tradeRows[i].commission = null;
+    tradeRows[i].netPnl = calcNetPnl(tradeRows[i]);
     renderTradeRows();
   }
 }
@@ -2736,7 +2750,8 @@ document.addEventListener("DOMContentLoaded",()=>{
   if(cti) cti.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addCustomTag();}});
 });
 const EMO_LABELS = {calm:"Calm",confident:"Confident",fomo:"FOMO",revenge:"Revenge",fear:"Fear",greedy:"Greedy"};
-function escHtml(s) { return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function escHtml(s) { return String(s||"").replace(/&/g,"&amp;").replace(/'/g,"&#39;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function jsArg(s) { return escHtml(JSON.stringify(String(s))); } // safe argument for inline onclick
 function hasRowJournal(list) { return (list||[]).some(r => "emotion" in r || "note" in r); }
 // Distinct emotions of a day, whether stored per trade or (older data) per day
 function dayEmotions(t) {
@@ -2957,22 +2972,9 @@ renderCalendar();
   }, { passive: true });
 })();
 
-// ── SERVICE WORKER (inline, for offline font fallback) ──
+// ── SERVICE WORKER (offline use) ──
 if ('serviceWorker' in navigator) {
-  const swCode = `
-    const CACHE = 'tj-v1';
-    self.addEventListener('install', e => {
-      e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html'])).catch(()=>{}));
-    });
-    self.addEventListener('fetch', e => {
-      e.respondWith(
-        fetch(e.request).catch(() => caches.match(e.request))
-      );
-    });
-  `;
-  const blob = new Blob([swCode], {type: 'application/javascript'});
-  const swUrl = URL.createObjectURL(blob);
-  navigator.serviceWorker.register(swUrl).catch(() => {});
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
 
 // ── FIREBASE SYNC ──
@@ -3023,9 +3025,11 @@ function fbSignInAnonymous() {
 
 
 
-function fbSignOut() {
+async function fbSignOut() {
   if (!confirm('ออกจากระบบ?\n\nข้อมูลจะยังอยู่บนคลาวด์')) return;
   const { auth, signOut } = window._fb;
+  clearTimeout(fbSyncTimer);
+  await Promise.race([syncAll(), new Promise(r => setTimeout(r, 4000))]);
   signOut(auth);
 }
 
@@ -3036,119 +3040,200 @@ function setSyncStatus(state, text) {
   span.textContent = text;
 }
 
+// ── CLOUD SYNC ──
+// Every local change is recorded in PENDING_KEY until the cloud has accepted it.
+// Syncing reads the cloud copy, applies only the pending changes on top, and writes
+// the result back, so offline edits and edits from other devices are both kept.
+const PENDING_KEY = 'tj-pending';
+const OWNER_KEY = 'tj-owner';
+let syncChain = Promise.resolve();
+let firstSync = true;
+
+function getPending() {
+  let p = {};
+  try { p = JSON.parse(localStorage.getItem(PENDING_KEY)) || {}; } catch {}
+  p.journals = p.journals || {};
+  p.meta = Object.assign({added:{}, deleted:{}, renamed:{}}, p.meta || {});
+  return p;
+}
+function setPending(p) { try { localStorage.setItem(PENDING_KEY, JSON.stringify(p)); } catch {} }
+function stamp() { return Date.now() + Math.random(); }
+function markMeta(field, id) {
+  const p = getPending();
+  if (id) p.meta[field][id] = stamp(); else p.meta[field] = stamp();
+  if (field === 'deleted') { delete p.meta.added[id]; delete p.meta.renamed[id]; delete p.journals[id]; }
+  setPending(p);
+}
+function markDays(id, keys) {
+  if (!keys.length) return;
+  const p = getPending();
+  const j = p.journals[id] = p.journals[id] || {days:{}};
+  keys.forEach(k => j.days[k] = stamp());
+  setPending(p);
+}
+function markCapital(id) {
+  const p = getPending();
+  const j = p.journals[id] = p.journals[id] || {days:{}};
+  j.capital = stamp();
+  setPending(p);
+}
+// remove only what was uploaded; anything changed during the upload stays pending
+function dropSent(current, sent) {
+  Object.keys(sent).forEach(k => {
+    if (sent[k] && typeof sent[k] === 'object') { if (current[k]) dropSent(current[k], sent[k]); }
+    else if (current[k] === sent[k]) delete current[k];
+  });
+}
+
+function readJournal(id) {
+  let t = {};
+  try { t = JSON.parse(localStorage.getItem(journalStorageKey(id))) || {}; } catch {}
+  return { trades: t, capital: Number(localStorage.getItem(getJournalCapitalKey(id))) || 0 };
+}
+function showActiveJournal() {
+  const d = readJournal(activeJournalId);
+  trades = d.trades; capital = d.capital;
+  const calInp = document.getElementById('cal-inp-capital');
+  if (calInp && document.activeElement !== calInp) calInp.value = capital > 0 ? capital : '';
+  const mainInp = document.getElementById('inp-capital');
+  if (mainInp && document.activeElement !== mainInp) mainInp.value = capital > 0 ? capital : '';
+  renderCalendar();
+}
+
+async function syncMeta() {
+  const { db, doc, getDoc, setDoc } = window._fb;
+  const ref = doc(db, 'users', fbUser.uid, 'meta', 'journals');
+  const snap = await getDoc(ref);
+  const p = getPending();
+  const m = snap.exists() ? snap.data() : null;
+  const nameEl = document.getElementById('inp-trader-name');
+  let upload = Object.keys(p.meta).some(k => typeof p.meta[k] === 'object' ? Object.keys(p.meta[k]).length : p.meta[k]);
+
+  if (!m) {
+    // first time for this account: upload everything on this device
+    upload = true;
+    journals.forEach(j => markCapital(j.id));
+  } else {
+    if (m.journals && m.journals.length) {
+      const list = m.journals.filter(j => !p.meta.deleted[j.id]).map(j => {
+        const local = journals.find(x => x.id === j.id);
+        return p.meta.renamed[j.id] && local ? local : j;
+      });
+      journals.forEach(j => { if (p.meta.added[j.id] && !list.find(x => x.id === j.id)) list.push(j); });
+      if (list.length) journals = list;
+    }
+    if (!p.meta.settings) {
+      showWeekend = !!m.showWeekend;
+      commRate = m.commRate || 0;
+      if (m.traderName !== undefined && document.activeElement !== nameEl) {
+        nameEl.value = m.traderName;
+        localStorage.setItem(TRADER_KEY, m.traderName);
+      }
+      localStorage.setItem(WEEKEND_KEY, showWeekend ? '1' : '0');
+      localStorage.setItem(COMM_RATE_KEY, String(commRate));
+      const ci = document.getElementById('inp-comm-rate');
+      if (ci && document.activeElement !== ci) ci.value = commRate > 0 ? commRate : '';
+      updateCommBadge();
+    }
+    if (m.techniques && !p.meta.techniques) localStorage.setItem(TECHNIQUE_KEY, JSON.stringify(m.techniques));
+    else if (!m.techniques) upload = true;
+    if (firstSync && !p.meta.active && m.activeJournalId) activeJournalId = m.activeJournalId;
+  }
+  if (!journals.find(j => j.id === activeJournalId)) activeJournalId = journals[0].id;
+  saveJournalsMeta();
+  localStorage.setItem(ACTIVE_JOURNAL_KEY, activeJournalId);
+  renderJournalStrip();
+  showActiveJournal();
+
+  if (upload) {
+    const sent = getPending().meta;
+    await setDoc(ref, {
+      journals, activeJournalId, traderName: nameEl.value,
+      showWeekend, commRate, techniques: getTechniques(), updatedAt: Date.now()
+    });
+    const now = getPending(); dropSent(now.meta, sent); setPending(now);
+  }
+}
+
+async function syncJournal(id) {
+  const { db, doc, getDoc, setDoc } = window._fb;
+  const ref = doc(db, 'users', fbUser.uid, 'journals', id);
+  const snap = await getDoc(ref);
+  if (!journals.find(j => j.id === id)) return;
+  const local = readJournal(id);
+  const sent = getPending().journals[id];
+  let result = local;
+  if (snap.exists()) {
+    const c = snap.data();
+    const merged = Object.assign({}, c.trades || {});
+    Object.keys((sent && sent.days) || {}).forEach(k => {
+      if (local.trades[k]) merged[k] = local.trades[k]; else delete merged[k];
+    });
+    result = { trades: merged, capital: (sent && sent.capital) || c.capital === undefined ? local.capital : c.capital };
+    localStorage.setItem(journalStorageKey(id), JSON.stringify(result.trades));
+    localStorage.setItem(getJournalCapitalKey(id), String(result.capital));
+    if (id === activeJournalId) showActiveJournal();
+    if (!sent) return;
+  } else if (!sent && !Object.keys(local.trades).length && !local.capital) {
+    return;
+  }
+  await setDoc(ref, { trades: result.trades, capital: result.capital, updatedAt: Date.now() });
+  const now = getPending();
+  if (sent && now.journals[id]) {
+    dropSent(now.journals[id], sent);
+    const j = now.journals[id];
+    if (!j.capital && !Object.keys(j.days || {}).length) delete now.journals[id];
+    setPending(now);
+  }
+}
+
+function syncAll() {
+  syncChain = syncChain.then(async () => {
+    if (!fbUser) return;
+    try {
+      setSyncStatus('syncing', 'SYNCING...');
+      await syncMeta();
+      await syncJournal(activeJournalId);
+      for (const id of Object.keys(getPending().journals)) await syncJournal(id);
+      firstSync = false;
+      setSyncStatus('synced', 'SYNCED ✓');
+    } catch (e) {
+      setSyncStatus('error', navigator.onLine ? 'SYNC ERROR' : 'OFFLINE · SAVED ON DEVICE');
+      console.error('Sync error:', e);
+    }
+  });
+  return syncChain;
+}
+
 // ── CLOUD SAVE (debounced 2s) ──
 function cloudSave() {
   if (!fbUser) return;
   clearTimeout(fbSyncTimer);
   setSyncStatus('syncing', 'SAVING...');
-  fbSyncTimer = setTimeout(async () => {
-    try {
-      const { db, doc, setDoc, collection } = window._fb;
-      const uid = fbUser.uid;
-      // Save journals meta
-      await setDoc(doc(db, 'users', uid, 'meta', 'journals'), {
-        journals, activeJournalId,
-        traderName: document.getElementById('inp-trader-name').value,
-        showWeekend, commRate, updatedAt: Date.now()
-      });
-      // Save active journal trades (capital เก็บที่นี่ที่เดียว)
-      await setDoc(doc(db, 'users', uid, 'journals', activeJournalId), {
-        trades, capital, updatedAt: Date.now()
-      });
-      setSyncStatus('synced', 'SYNCED ✓');
-    } catch(e) {
-      setSyncStatus('error', 'SYNC ERROR');
-      console.error('Cloud save error:', e);
-    }
-  }, 2000);
+  fbSyncTimer = setTimeout(syncAll, 2000);
 }
+window.addEventListener('online', () => { if (fbUser) syncAll(); });
 
-// ── CLOUD LOAD SINGLE JOURNAL (for offline-safe journal switch) ──
-async function cloudLoadJournal(id) {
-  const { db, doc, getDoc } = window._fb;
-  setSyncStatus('syncing', 'LOADING...');
-  const snap = await getDoc(doc(db, 'users', window.fbUser.uid, 'journals', id));
-  if (snap.exists()) {
-    const j = snap.data();
-    // Only update if this journal is still active
-    if (id !== activeJournalId) return;
-    trades = j.trades || {};
-    if (j.capital !== undefined) capital = j.capital;
-    localStorage.setItem(journalStorageKey(id), JSON.stringify(trades));
-    localStorage.setItem(getJournalCapitalKey(id), String(capital));
-    const calInp = document.getElementById('cal-inp-capital');
-    if (calInp) calInp.value = capital > 0 ? capital : '';
-    const mainInp = document.getElementById('inp-capital');
-    if (mainInp) mainInp.value = capital > 0 ? capital : '';
-    renderCalendar();
-    updateBalanceDisplay();
-    updateDailyHpBar();
-  }
-  setSyncStatus('synced', 'SYNCED ✓');
-}
-
-// ── CLOUD LOAD ──
-async function cloudLoad(uid) {
-  try {
-    const { db, doc, getDoc } = window._fb;
-    setSyncStatus('syncing', 'LOADING...');
-
-    // Load meta
-    const metaSnap = await getDoc(doc(db, 'users', uid, 'meta', 'journals'));
-    if (metaSnap.exists()) {
-      const m = metaSnap.data();
-      if (m.journals && m.journals.length) {
-        journals = m.journals;
-        activeJournalId = m.activeJournalId || journals[0].id;
-        // capital ไม่อ่านจาก meta แล้ว — อ่านจาก journal แทน (แม่นกว่า)
-        showWeekend = m.showWeekend || false;
-        commRate = m.commRate || 0;
-        if (m.traderName) {
-          document.getElementById('inp-trader-name').value = m.traderName;
-          localStorage.setItem(TRADER_KEY, m.traderName);
-        }
-        // Also cache locally
-        saveJournalsMeta();
-        localStorage.setItem(ACTIVE_JOURNAL_KEY, activeJournalId);
-        localStorage.setItem(WEEKEND_KEY, showWeekend ? '1' : '0');
-        if (commRate > 0) {
-          localStorage.setItem(COMM_RATE_KEY, String(commRate));
-          const ci = document.getElementById('inp-comm-rate');
-          if (ci) ci.value = commRate;
-        }
-      }
-    }
-
-    // Load active journal trades
-    const journalSnap = await getDoc(doc(db, 'users', uid, 'journals', activeJournalId));
-    if (journalSnap.exists()) {
-      const j = journalSnap.data();
-      trades  = j.trades  || {};
-      // journal capital takes precedence over meta capital
-      if (j.capital !== undefined) capital = j.capital;
-      localStorage.setItem(journalStorageKey(activeJournalId), JSON.stringify(trades));
-      localStorage.setItem(getJournalCapitalKey(activeJournalId), String(capital));
-    }
-
-    // Sync capital inputs
-    const calInp = document.getElementById('cal-inp-capital');
-    if (calInp) calInp.value = capital > 0 ? capital : '';
-    const mainInp = document.getElementById('inp-capital');
-    if (mainInp) mainInp.value = capital > 0 ? capital : '';
-
-    updateCommBadge();
-    renderJournalStrip();
-    renderCalendar();
-    updateBalanceDisplay();
-    updateDailyHpBar();
-    setSyncStatus('synced', 'SYNCED ✓');
-  } catch(e) {
-    setSyncStatus('error', 'LOAD ERROR');
-    console.error('Cloud load error:', e);
-    // Fall back to local data already loaded
-    renderJournalStrip();
-    renderCalendar();
-  }
+// ── ONE DEVICE, SEVERAL ACCOUNTS ──
+// Park the previous account's local data and bring back this account's, if any.
+function switchOwner(user) {
+  const prev = localStorage.getItem(OWNER_KEY) || '';
+  const [prevUid, prevType] = prev.split('|');
+  if (prevUid === user.uid) return false;
+  localStorage.setItem(OWNER_KEY, user.uid + '|' + (user.isAnonymous ? 'guest' : 'user'));
+  if (!prevUid) return false;                 // data made before this feature
+  if (prevType === 'guest') { localStorage.removeItem(PENDING_KEY); return false; } // guest data moves to the account
+  const mine = k => /^(trading-|tradelog-|tj-pending)/.test(k) && k !== DARK_KEY;
+  const old = Object.keys(localStorage).filter(mine).map(k => [k, localStorage.getItem(k)]);
+  old.forEach(([k]) => localStorage.removeItem(k));
+  old.forEach(([k, v]) => localStorage.setItem(`stash:${prevUid}:${k}`, v));
+  const pre = `stash:${user.uid}:`;
+  Object.keys(localStorage).filter(k => k.startsWith(pre)).forEach(k => {
+    const v = localStorage.getItem(k);
+    localStorage.removeItem(k);
+    localStorage.setItem(k.slice(pre.length), v);
+  });
+  return true;
 }
 
 // ── AUTH STATE LISTENER ──
@@ -3174,7 +3259,9 @@ function initFirebaseAuth() {
       }
       { const _un = document.getElementById('fb-user-name'); if(_un) _un.textContent = user.isAnonymous ? 'GUEST' : (user.displayName || user.email || '').toUpperCase(); }
       // Load data from cloud
-      await cloudLoad(user.uid);
+      if (switchOwner(user)) { location.reload(); return; }
+      firstSync = true;
+      await syncAll();
     } else {
       fbUser = null;
       document.getElementById('fb-login-screen').classList.add('show');
@@ -3201,8 +3288,6 @@ const _origSaveCapital = saveCapital;
 window.saveCapital = function() { _origSaveCapital(); cloudSave(); };
 const _origSaveTraderName = saveTraderName;
 window.saveTraderName = function() { _origSaveTraderName(); cloudSave(); };
-const _origSaveJournalsMeta = saveJournalsMeta;
-window.saveJournalsMeta = function() { _origSaveJournalsMeta(); cloudSave(); };
 </script>
 </body>
 </html>
