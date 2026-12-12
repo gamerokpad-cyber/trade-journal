@@ -2574,7 +2574,7 @@ function renderTradeRows() {
       const isSelected = (p.val==="__custom__" && isCustom) || (p.val!=="__custom__" && p.val===row.pair);
       return `<button class="pair-pill${p.val==="__custom__"?" custom-pill":""}${isSelected?" selected":""}" onclick="onPairPill(${i},'${p.val}')" type="button">
         <span class="pair-pill-name">${p.label}</span>
-        <span class="pair-pill-sub">${p.sub}</span>
+        <span class="pair-pill-sub">${p.sub === 'Custom' ? pairKind(p.val) : p.sub}</span>
       </button>`;
     }).join("");
 
@@ -3075,7 +3075,18 @@ function storeList(key, list, field) {
 }
 
 function getPairs() { return readList(PAIRS_KEY, PRESET_PAIRS.slice(0, -1)); }
-function presetPairs() { return [...getPairs(), PRESET_PAIRS[PRESET_PAIRS.length - 1]]; }
+function presetPairs() { return getPairs(); } // new pairs are added with the edit button
+// Label for pairs the user added, guessed from the name
+function pairKind(v) {
+  const s = v.replace(/[^A-Z0-9]/g, '');
+  if (/^(BTC|ETH|SOL|XRP|BNB|DOGE|ADA|AVAX|LINK|LTC|DOT|TRX|SHIB|PEPE|SUI|TON)|(USDT|USDC)$/.test(s)) return 'Crypto';
+  if (/^(XAU|GOLD)/.test(s)) return 'Gold';
+  if (/^(XAG|SILVER)/.test(s)) return 'Silver';
+  if (/OIL|^(WTI|BRENT)/.test(s)) return 'Oil';
+  if (/^(NAS|US30|US500|USTEC|SPX|NDX|DJ|GER|DE40|UK100|JP225|HK50)/.test(s)) return 'Index';
+  if (/^(USD|EUR|GBP|JPY|AUD|NZD|CAD|CHF|SGD|THB|CNH){2}$/.test(s)) return 'Forex';
+  return 'Custom';
+}
 function addPair() {
   const inp = document.querySelector('.pair-add-inp');
   const val = cleanText(inp && inp.value).toUpperCase();
