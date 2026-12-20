@@ -52,7 +52,7 @@
 <!-- Preconnect fonts -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Bebas+Neue&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Bebas+Neue&family=Noto+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* ── CSS VARIABLES: Warm Ivory × Deep Navy × Champagne Gold ── */
 :root {
@@ -174,7 +174,7 @@ body.dark .stat-label { color: rgba(255,255,255,0.3); letter-spacing: 2.5px; }
 body.dark .stat-value { color: #f0ead8; }
 body.dark .analysis-card { background: rgba(255,255,255,0.03); border-color: rgba(255,255,255,0.07); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
 body.dark .trade-row.main-trade { border-color: var(--gold); background: var(--gold-pale); }
-body.dark .analysis-title { color: rgba(255,255,255,0.25); letter-spacing: 3px; }
+body.dark .analysis-title { color: var(--ink); }
 body.dark .capital-bar { background: linear-gradient(135deg, rgba(26,26,46,0.9) 0%, rgba(18,18,28,0.95) 100%); backdrop-filter: blur(20px); border: 1px solid rgba(200,169,110,0.15); box-shadow: 0 0 40px rgba(200,169,110,0.05), inset 0 1px 0 rgba(255,255,255,0.05); }
 body.dark .dd-stat { background: rgba(255,255,255,0.03); border-color: rgba(255,255,255,0.07); }
 body.dark .dd-stat-label { color: rgba(255,255,255,0.25); }
@@ -198,7 +198,7 @@ body {
   min-height: 100vh; min-height: 100dvh;
   background: var(--bg);
   color: var(--ink);
-  font-family: 'DM Mono', monospace;
+  font-family: 'DM Mono', 'Noto Sans Thai', monospace;
   padding-top: env(safe-area-inset-top);
   padding-left: env(safe-area-inset-left);
   padding-right: env(safe-area-inset-right);
@@ -689,7 +689,17 @@ body {
   box-shadow: var(--shadow);
 }
 .analysis-card.full { grid-column: 1 / -1; }
-.analysis-title { font-size: 11px; color: var(--ink-faint); letter-spacing: 1.5px; margin-bottom: 16px; }
+.analysis-title { font-size: 18px; font-weight: 600; color: var(--ink); margin-bottom: 16px; }
+.analysis-title small { display:block; font-size: 12px; font-weight: 400; color: var(--ink-faint); margin-top: 3px; letter-spacing: 0; text-transform: none; }
+.a-sec { display:flex; align-items:center; gap:12px; margin: 30px 0 14px; }
+.a-sec b { font-family:'Bebas Neue','Noto Sans Thai',sans-serif; font-weight:400; font-size:30px; letter-spacing:2px; color: var(--gold); }
+.a-sec i { flex:1; height:1px; background: linear-gradient(90deg,var(--gold),transparent); opacity:.4; }
+body.lang-th .stat-label, body.lang-th .dd-stat-label, body.lang-th .tag-wr-meta, body.lang-th .pair-count, body.lang-th .analysis-title small { letter-spacing: 0; font-family:'Noto Sans Thai','DM Mono',sans-serif; }
+body.lang-th .stat-label { font-size: 12px; } body.lang-th .dd-stat-label { font-size: 11px; }
+.lang-sw { margin-left:auto; display:flex; gap:0; }
+.lang-sw button { background: var(--bg-card); border:1px solid var(--ink-ghost); color: var(--ink-faint); padding:5px 10px; cursor:pointer; font-family:'DM Mono',monospace; font-size:10px; letter-spacing:1px; }
+.lang-sw button:first-child { border-radius:5px 0 0 5px; } .lang-sw button:last-child { border-radius:0 5px 5px 0; border-left:0; }
+.lang-sw button.active { border-color: var(--gold); color: var(--navy); background: var(--gold-pale); font-weight:600; }
 .chart-canvas-wrap { position: relative; width: 100%; }
 
 /* Bar chart */
@@ -815,7 +825,7 @@ body {
 .dd-stat-val { font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 1px; }
 
 /* Analysis period */
-.analysis-period { display: flex; gap: 6px; margin-bottom: 18px; }
+.analysis-period { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
 .period-btn {
   background: var(--bg-card); border: 1px solid var(--ink-ghost); color: var(--ink-faint);
   padding: 5px 12px; border-radius: 5px; cursor: pointer;
@@ -1311,54 +1321,56 @@ body {
       <div class="max-loss-value" id="max-loss-value">—</div>
     </div>
 
-    <!-- Monthly Stats -->
+    <div class="a-sec"><b data-i18n="sec1">1 · OVERVIEW</b><i></i></div>
     <div class="analysis-summary">
-      <div class="stat-card"><div class="stat-label">MONTH P&L</div><div class="stat-value" id="stat-pnl">—</div></div>
-      <div class="stat-card"><div class="stat-label">WIN RATE</div><div class="stat-value" id="stat-wr" style="color:var(--gold)">—</div></div>
-      <div class="stat-card"><div class="stat-label">TRADE DAYS</div><div class="stat-value" id="stat-days">—</div></div>
-      <div class="stat-card"><div class="stat-label">W / L</div><div class="stat-value" id="stat-wl">—</div></div>
+      <div class="stat-card"><div class="stat-label" data-i18n="l_pnl">MONTH P&L</div><div class="stat-value" id="stat-pnl">—</div></div>
+      <div class="stat-card"><div class="stat-label" data-i18n="l_wr">WIN RATE</div><div class="stat-value" id="stat-wr" style="color:var(--gold)">—</div></div>
+      <div class="stat-card"><div class="stat-label" data-i18n="l_days">TRADE DAYS</div><div class="stat-value" id="stat-days">—</div></div>
+      <div class="stat-card"><div class="stat-label" data-i18n="l_wl">W / L</div><div class="stat-value" id="stat-wl">—</div></div>
     </div>
     <div class="analysis-summary-row2">
       <div class="stat-card" id="pf-card">
-        <div class="stat-label">PROFIT FACTOR</div>
+        <div class="stat-label" data-i18n="l_pf">PROFIT FACTOR</div>
         <div class="stat-value" id="stat-pf">—</div>
         <div class="stat-sub" id="stat-pf-sub"></div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">AVG WIN</div>
+        <div class="stat-label" data-i18n="l_aw">AVG WIN</div>
         <div class="stat-value" id="stat-avg-win">—</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">AVG LOSS</div>
+        <div class="stat-label" data-i18n="l_al">AVG LOSS</div>
         <div class="stat-value" id="stat-avg-loss">—</div>
       </div>
     </div>
 
     <div class="analysis-period">
-      <button class="period-btn active" onclick="setAnalysisPeriod('month',this)">THIS MONTH</button>
-      <button class="period-btn" onclick="setAnalysisPeriod('3m',this)">3 MONTHS</button>
-      <button class="period-btn" onclick="setAnalysisPeriod('6m',this)">6 MONTHS</button>
-      <button class="period-btn" onclick="setAnalysisPeriod('all',this)">ALL TIME</button>
+      <button class="period-btn active" onclick="setAnalysisPeriod('month',this)" data-i18n="p_month">THIS MONTH</button>
+      <button class="period-btn" onclick="setAnalysisPeriod('3m',this)" data-i18n="p_3m">3 MONTHS</button>
+      <button class="period-btn" onclick="setAnalysisPeriod('6m',this)" data-i18n="p_6m">6 MONTHS</button>
+      <button class="period-btn" onclick="setAnalysisPeriod('all',this)" data-i18n="p_all">ALL TIME</button>
+      <div class="lang-sw"><button id="lang-th" onclick="setLang('th')">TH</button><button id="lang-en" onclick="setLang('en')">EN</button></div>
     </div>
 
     <!-- Row 1: P&L Curve + Daily Bar -->
     <div class="analysis-grid">
       <div class="analysis-card full">
-        <div class="analysis-title">CUMULATIVE P&L CURVE</div>
+        <div class="analysis-title"><span data-i18n="t_curve"></span><small data-i18n="s_curve"></small></div>
         <div class="chart-canvas-wrap" id="pnl-curve-wrap"></div>
       </div>
     </div>
 
+    <div class="a-sec"><b data-i18n="sec2">2 · WHAT WORKS</b><i></i></div>
     <div class="analysis-grid">
       <!-- Pair Breakdown -->
       <div class="analysis-card">
-        <div class="analysis-title">P&L BY PAIR</div>
+        <div class="analysis-title"><span data-i18n="t_pair"></span><small data-i18n="s_pair"></small></div>
         <div id="pair-breakdown"></div>
       </div>
 
       <!-- Emotion vs Result -->
       <div class="analysis-card">
-        <div class="analysis-title">EMOTION → WIN RATE</div>
+        <div class="analysis-title"><span data-i18n="t_emo"></span><small data-i18n="s_emo"></small></div>
         <div id="emotion-analysis"></div>
       </div>
     </div>
@@ -1366,28 +1378,31 @@ body {
     <div class="analysis-grid">
       <!-- Tag / Strategy Win Rate -->
       <div class="analysis-card full">
-        <div class="analysis-title">WIN RATE BY STRATEGY</div>
+        <div class="analysis-title"><span data-i18n="t_tag"></span><small data-i18n="s_tag"></small></div>
         <div id="tag-winrate"></div>
       </div>
     </div>
 
+    <div class="a-sec"><b data-i18n="sec3">3 · RR</b><i></i></div>
     <div class="analysis-grid">
       <div class="analysis-card full">
-        <div class="analysis-title">RR SUMMARY</div>
+        <div class="analysis-title"><span data-i18n="t_rr"></span><small data-i18n="s_rr"></small></div>
         <div id="rr-summary"></div>
       </div>
     </div>
 
+    <div class="a-sec"><b data-i18n="sec4">4 · RISK</b><i></i></div>
     <div class="analysis-grid">
       <!-- Drawdown / Streaks -->
       <div class="analysis-card full">
-        <div class="analysis-title">DRAWDOWN & STREAKS</div>
+        <div class="analysis-title"><span data-i18n="t_dd"></span><small data-i18n="s_dd"></small></div>
         <div id="drawdown-section"></div>
       </div>
     </div>
+    <div class="a-sec"><b data-i18n="sec5">5 · REVIEW</b><i></i></div>
     <div class="analysis-grid">
       <div class="analysis-card full">
-        <div class="analysis-title">บันทึกย้อนหลัง</div>
+        <div class="analysis-title"><span data-i18n="t_log"></span><small data-i18n="s_log"></small></div>
         <div class="log-filters">
           <select id="log-emo" onchange="renderJournalLog()">
             <option value="">ทุกอารมณ์</option>
@@ -2271,13 +2286,73 @@ function getAnalysisEntries() {
   return entries.filter(([k])=>k>=cutStr);
 }
 
+// ── LANGUAGE (TH / EN) for the ANALYSIS page ──
+const I18N = {
+  th: {
+    sec1:"1 · ภาพรวม", sec2:"2 · เก่งตรงไหน", sec3:"3 · อัตราคุ้มเสี่ยง (RR)", sec4:"4 · ความเสี่ยง", sec5:"5 · ย้อนดู",
+    p_month:"เดือนนี้", p_3m:"3 เดือน", p_6m:"6 เดือน", p_all:"ทั้งหมด",
+    l_pnl:"กำไรเดือนนี้", l_wr:"ชนะกี่ %", l_days:"วันที่เทรด", l_wl:"ชนะ / แพ้",
+    l_pf:"กำไร ÷ ขาดทุน (PF)", l_aw:"กำไรเฉลี่ยต่อไม้ชนะ", l_al:"ขาดทุนเฉลี่ยต่อไม้แพ้",
+    t_curve:"กำไรสะสม", s_curve:"เส้นขึ้น = กำลังกำไร เส้นลง = กำลังขาดทุน",
+    t_pair:"คู่เงินไหนทำเงิน", s_pair:"แท่งยาว = กำไร/ขาดทุนมาก · ตัวเลขขวา = ชนะกี่ %",
+    t_emo:"อารมณ์ไหนทำให้ชนะ", s_emo:"ดูว่าอารมณ์ไหนควรเทรด อารมณ์ไหนควรหยุด",
+    t_tag:"เทคนิคไหนได้ผล", s_tag:"เทคนิคที่ใช้บ่อยสุดอยู่บนสุด · W = ชนะ L = แพ้",
+    t_rr:"RR คุ้มเสี่ยงแค่ไหน", s_rr:"RR 1:3 = เสี่ยง 1 ส่วน หวังได้ 3 ส่วน",
+    t_dd:"ขาดทุนหนักสุด และสตรีค", s_dd:"เก็บไว้เตือนตัวเอง",
+    t_log:"บันทึกย้อนหลัง", s_log:"กรองดูตามอารมณ์หรือคู่เงิน",
+    nodata:"ยังไม่มีข้อมูล", notrades:"ยังไม่มีไม้", noemo:"ยังไม่มีข้อมูลอารมณ์",
+    nostrat:"ยังไม่มีข้อมูลเทคนิค — แตะวันแล้วเลือกเทคนิคเพื่อเริ่มติดตาม",
+    norr:"ยังไม่มีข้อมูล RR — กรอก RR ในแต่ละไม้เพื่อเริ่มวิเคราะห์",
+    wrs:"ชนะ", trades:"ไม้", avg:"เฉลี่ย",
+    rr_avg:"RR เฉลี่ย", rr_avgwin:"RR เฉลี่ย (ไม้ชนะ)", rr_wr:"ชนะกี่ %", rr_best:"RR ดีที่สุด",
+    rrfrom:"นับจาก {n} ไม้ที่กรอก RR", rrbd:"แยกตาม RR",
+    dd_dd:"ขาดทุนสะสมสูงสุด", dd_ws:"ชนะติดต่อกันมากสุด", dd_ls:"แพ้ติดต่อกันมากสุด",
+    days:"วัน", day1:"วัน", trade1:"ไม้", based:"คำนวณจาก {n} วันเทรด" + "", fewdays:"ข้อมูลน้อย ตัวเลขยังไม่น่าเชื่อถือ"
+  },
+  en: {
+    sec1:"1 · OVERVIEW", sec2:"2 · WHAT WORKS", sec3:"3 · RISK / REWARD (RR)", sec4:"4 · RISK", sec5:"5 · REVIEW",
+    p_month:"THIS MONTH", p_3m:"3 MONTHS", p_6m:"6 MONTHS", p_all:"ALL TIME",
+    l_pnl:"MONTH P&L", l_wr:"WIN RATE", l_days:"TRADE DAYS", l_wl:"W / L",
+    l_pf:"PROFIT FACTOR", l_aw:"AVG WIN", l_al:"AVG LOSS",
+    t_curve:"CUMULATIVE P&L", s_curve:"Line up = making money, line down = losing",
+    t_pair:"P&L BY PAIR", s_pair:"Longer bar = bigger P&L · right = win rate",
+    t_emo:"EMOTION → WIN RATE", s_emo:"Which moods to trade in, which to skip",
+    t_tag:"WIN RATE BY STRATEGY", s_tag:"Most used on top · W = wins, L = losses",
+    t_rr:"RR SUMMARY", s_rr:"RR 1:3 = risk 1 to make 3",
+    t_dd:"DRAWDOWN & STREAKS", s_dd:"Keep these in mind",
+    t_log:"TRADE LOG", s_log:"Filter by emotion or pair",
+    nodata:"NO DATA YET", notrades:"NO TRADES", noemo:"NO EMOTION DATA",
+    nostrat:"NO STRATEGY DATA — tap a day and pick a strategy to start tracking",
+    norr:"NO RR DATA — enter RR on each trade to start analysing",
+    wrs:"WR", trades:"trades", avg:"avg",
+    rr_avg:"AVG RR", rr_avgwin:"AVG RR (WIN)", rr_wr:"WIN RATE", rr_best:"BEST RR",
+    rrfrom:"From {n} trades with RR entered", rrbd:"RR BREAKDOWN",
+    dd_dd:"MAX DRAWDOWN", dd_ws:"MAX WIN STREAK", dd_ls:"MAX LOSS STREAK",
+    days:"DAYS", day1:"DAY", trade1:"trade", based:"Based on {n} trading days", fewdays:"Few days of data, numbers not reliable yet"
+  }
+};
+let LANG = (function(){ try { return localStorage.getItem("tjLang") === "en" ? "en" : "th"; } catch(e) { return "th"; } })();
+function tn(n, k, k1) { return n === 1 ? t(k1) : t(k); }
+function t(k, n) { let s = (I18N[LANG] && I18N[LANG][k]) || I18N.en[k] || k; return n === undefined ? s : s.replace("{n}", n); }
+function applyLang() {
+  document.body.classList.toggle("lang-th", LANG === "th");
+  document.querySelectorAll("[data-i18n]").forEach(e => { e.textContent = t(e.dataset.i18n); });
+  ["th","en"].forEach(l => { const b = document.getElementById("lang-" + l); if (b) b.classList.toggle("active", l === LANG); });
+}
+function setLang(l) {
+  LANG = l === "en" ? "en" : "th";
+  try { localStorage.setItem("tjLang", LANG); } catch(e) {}
+  applyLang();
+  try { renderAnalysis(); } catch(e) {}
+}
+
 function renderAnalysis() {
   const entries = getAnalysisEntries();
   if (!entries.length) {
     logEntriesCache = [];
     ["pnl-curve-wrap","pair-breakdown","emotion-analysis","tag-winrate","rr-summary","drawdown-section","log-list"].forEach(id=>{
       const el = document.getElementById(id);
-      if (el) el.innerHTML = `<div class="no-data">NO DATA YET</div>`;
+      if (el) el.innerHTML = `<div class="no-data">${t('nodata')}</div>`;
     });
     return;
   }
@@ -2300,7 +2375,7 @@ function getDayPnl(v) {
 
 function renderPnlCurve(entries) {
   const wrap = document.getElementById("pnl-curve-wrap");
-  if (!entries.length) { wrap.innerHTML = `<div class="no-data">NO DATA</div>`; return; }
+  if (!entries.length) { wrap.innerHTML = `<div class="no-data">${t('nodata')}</div>`; return; }
   // Build cumulative series
   let cum = 0;
   const points = [{date:"",val:0}];
@@ -2361,7 +2436,7 @@ function renderPairBreakdown(entries) {
     });
   });
   const pairs = Object.entries(pairMap).sort(([,a],[,b])=>Math.abs(b.pnl)-Math.abs(a.pnl));
-  if (!pairs.length) { el.innerHTML = `<div class="no-data">NO TRADES</div>`; return; }
+  if (!pairs.length) { el.innerHTML = `<div class="no-data">${t('notrades')}</div>`; return; }
   const maxAbs = Math.max(...pairs.map(([,v])=>Math.abs(v.pnl)),1);
   el.innerHTML = `<div class="pair-rows">${pairs.map(([pair,d])=>{
     const pct = Math.abs(d.pnl)/maxAbs*100;
@@ -2372,7 +2447,7 @@ function renderPairBreakdown(entries) {
       <div class="pair-name">${escHtml(pair)}</div>
       <div class="pair-bar-bg"><div class="pair-bar-fill" style="width:${pct}%;background:${colorBg};border-right:2px solid ${color}60"></div></div>
       <div class="pair-pnl" style="color:${color}">${fmt(d.pnl)}</div>
-      <div class="pair-count">${wr}% WR</div>
+      <div class="pair-count">${t('wrs')} ${wr}%</div>
     </div>`;
   }).join("")}</div>`;
 }
@@ -2393,7 +2468,7 @@ function renderEmotionAnalysis(entries) {
     else add(v.emotion, getDayPnl(v));
   });
   const eKeys = Object.keys(emoMap);
-  if (!eKeys.length) { el.innerHTML = `<div class="no-data">NO EMOTION DATA</div>`; return; }
+  if (!eKeys.length) { el.innerHTML = `<div class="no-data">${t('noemo')}</div>`; return; }
   const order = Object.keys(emoMap).filter(e=>EMO_MAP[e]);
   el.innerHTML = `<div class="emo-rows">${order.map(emo=>{
     const d = emoMap[emo];
@@ -2402,7 +2477,7 @@ function renderEmotionAnalysis(entries) {
     return `<div class="emo-row">
       <div class="emo-icon">${EMO_MAP[emo]}</div>
       <div class="emo-stat">
-        <div class="emo-name">${escHtml((EMO_LABELS[emo]||emo).toUpperCase())} · ${d.total} trades · <b style="color:${d.pnl>=0?clrProfit():clrLoss()}">${fmt(d.pnl)}</b> (เฉลี่ย ${fmt(d.pnl/d.total)})</div>
+        <div class="emo-name">${escHtml((EMO_LABELS[emo]||emo).toUpperCase())} · ${d.total} ${tn(d.total,'trades','trade1')} · <b style="color:${d.pnl>=0?clrProfit():clrLoss()}">${fmt(d.pnl)}</b> (${t('avg')} ${fmt(d.pnl/d.total)})</div>
         <div class="emo-bar-bg"><div class="emo-bar-fill" style="width:${wr}%;background:${color}50;border-right:2px solid ${color}"></div></div>
       </div>
       <div class="emo-wr" style="color:${color}">${wr}%</div>
@@ -2446,7 +2521,7 @@ function renderTagWinRate(entries) {
   const tags = Object.entries(tagMap)
     .filter(([,d]) => d.total > 0)
     .sort(([,a],[,b]) => b.total - a.total);
-  if (!tags.length) { el.innerHTML = `<div class="no-data">NO STRATEGY DATA — แตะวันแล้วเลือก TAG เพื่อเริ่มติดตาม</div>`; return; }
+  if (!tags.length) { el.innerHTML = `<div class="no-data">${t('nostrat')}</div>`; return; }
   el.innerHTML = `<div class="tag-wr-rows">${tags.map(([tag, d]) => {
     const total = d.wins + d.losses;
     const wr = total > 0 ? Math.round(d.wins / total * 100) : null;
@@ -2455,9 +2530,9 @@ function renderTagWinRate(entries) {
     const isDark = document.body.classList.contains('dark');
     const colorBg = wr === null ? "transparent" : wr >= 60 ? (isDark?"rgba(74,222,128,0.15)":"rgba(45,106,79,0.22)") : wr >= 45 ? (isDark?"rgba(200,169,110,0.15)":"rgba(184,151,90,0.22)") : (isDark?"rgba(248,113,113,0.15)":"rgba(155,35,53,0.16)");
     const pnlColor = d.pnl >= 0 ? clrProfit() : clrLoss();
-    const wlStr = total > 0 ? `${d.wins}W ${d.losses}L` : `${d.total} trades`;
+    const wlStr = total > 0 ? `${d.wins}W ${d.losses}L` : `${d.total} ${tn(d.total,'trades','trade1')}`;
     return `<div class="tag-wr-row">
-      <div class="tag-wr-name">${escHtml(tag)}<div style="font-size:8px;color:var(--ink-faint)">เฉลี่ย ${fmt(d.pnl/d.total)}</div></div>
+      <div class="tag-wr-name">${escHtml(tag)}<div style="font-size:8px;color:var(--ink-faint)">${t('avg')} ${fmt(d.pnl/d.total)}</div></div>
       <div class="tag-wr-bar-bg">
         <div class="tag-wr-bar-fill" style="width:${wr||0}%;background:${colorBg};border-right:2px solid ${color}80"></div>
       </div>
@@ -2482,7 +2557,7 @@ function renderRrSummary(entries) {
       rrTrades.push({ rr, win, pnl });
     });
   });
-  if (!rrTrades.length) { el.innerHTML = `<div class="no-data">ยังไม่มีข้อมูล RR — กรอก RR ในแต่ละ trade เพื่อเริ่มวิเคราะห์</div>`; return; }
+  if (!rrTrades.length) { el.innerHTML = `<div class="no-data">${t('norr')}</div>`; return; }
   const avg = rrTrades.reduce((s,t) => s + t.rr, 0) / rrTrades.length;
   const wins = rrTrades.filter(t => t.win);
   const losses = rrTrades.filter(t => !t.win);
@@ -2493,23 +2568,23 @@ function renderRrSummary(entries) {
   el.innerHTML = `
     <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px">
       <div style="text-align:center">
-        <div class="stat-label">AVG RR</div>
+        <div class="stat-label">${t('rr_avg')}</div>
         <div class="stat-value" style="color:var(--gold)">${avg.toFixed(2)}</div>
       </div>
       <div style="text-align:center">
-        <div class="stat-label">AVG RR (WIN)</div>
+        <div class="stat-label">${t('rr_avgwin')}</div>
         <div class="stat-value" style="color:${clrProfit()}">${avgWin !== null ? avgWin.toFixed(2) : '—'}</div>
       </div>
       <div style="text-align:center">
-        <div class="stat-label">WIN RATE</div>
+        <div class="stat-label">${t('rr_wr')}</div>
         <div class="stat-value" style="color:${wins.length/rrTrades.length>=0.5?clrProfit():clrLoss()}">${Math.round(wins.length/rrTrades.length*100)}%</div>
       </div>
       <div style="text-align:center">
-        <div class="stat-label">BEST RR</div>
+        <div class="stat-label">${t('rr_best')}</div>
         <div class="stat-value">${best.toFixed(2)}</div>
       </div>
     </div>
-    <div style="font-size:10px;color:var(--ink-faint);letter-spacing:1px;margin-bottom:16px">จากทั้งหมด ${rrTrades.length} trade ที่กรอก RR</div>
+    <div style="font-size:10px;color:var(--ink-faint);letter-spacing:1px;margin-bottom:16px">${t('rrfrom', rrTrades.length)}</div>
     ${(()=>{
       const uniqueRRs = [...new Set(rrTrades.map(t => t.rr))].sort((a,b) => a-b);
       const rows = uniqueRRs.map(rr => {
@@ -2523,18 +2598,18 @@ function renderRrSummary(entries) {
             <div style="width:${wr}%;height:100%;background:${color};border-radius:3px;transition:width 0.3s"></div>
           </div>
           <div style="font-size:10px;color:${color};width:36px;text-align:right;flex-shrink:0">${wr}%</div>
-          <div style="font-size:9px;color:var(--ink-faint);width:52px;flex-shrink:0">${ts.length} trade${ts.length>1?'s':''}</div>
+          <div style="font-size:9px;color:var(--ink-faint);width:52px;flex-shrink:0">${ts.length} ${tn(ts.length,'trades','trade1')}</div>
         </div>`;
       }).join('');
       if (!rows) return '';
-      return `<div style="font-size:9px;color:var(--ink-faint);letter-spacing:1.5px;margin-bottom:8px">RR BREAKDOWN</div>${rows}`;
+      return `<div style="font-size:9px;color:var(--ink-faint);letter-spacing:1.5px;margin-bottom:8px">${t('rrbd')}</div>${rows}`;
     })()}
   `;
 }
 
 function renderDrawdown(entries) {
   const el = document.getElementById("drawdown-section");
-  if (!entries.length) { el.innerHTML = `<div class="no-data">NO DATA</div>`; return; }
+  if (!entries.length) { el.innerHTML = `<div class="no-data">${t('nodata')}</div>`; return; }
   // Compute drawdown
   let peak=0, maxDD=0, cum=0;
   let curStreak=0, maxWin=0, maxLoss=0, curWin=0, curLoss=0;
@@ -2551,20 +2626,20 @@ function renderDrawdown(entries) {
   el.innerHTML = `
     <div class="dd-stats">
       <div class="dd-stat">
-        <div class="dd-stat-label">MAX DRAWDOWN</div>
+        <div class="dd-stat-label">${t('dd_dd')}</div>
         <div class="dd-stat-val" style="color:${clrLoss()}">-${fmtMoney(maxDD)}</div>
       </div>
       <div class="dd-stat">
-        <div class="dd-stat-label">MAX WIN STREAK</div>
-        <div class="dd-stat-val" style="color:${clrProfit()}">${maxWin} DAYS</div>
+        <div class="dd-stat-label">${t('dd_ws')}</div>
+        <div class="dd-stat-val" style="color:${clrProfit()}">${maxWin} ${tn(maxWin,'days','day1')}</div>
       </div>
       <div class="dd-stat">
-        <div class="dd-stat-label">MAX LOSS STREAK</div>
-        <div class="dd-stat-val" style="color:${clrLoss()}">${maxLoss} DAYS</div>
+        <div class="dd-stat-label">${t('dd_ls')}</div>
+        <div class="dd-stat-val" style="color:${clrLoss()}">${maxLoss} ${tn(maxLoss,'days','day1')}</div>
       </div>
     </div>
-    <div style="font-size:10px;color:#333;letter-spacing:1px;margin-top:8px">
-      Based on ${entries.length} trading days
+    <div style="font-size:11px;color:var(--ink-faint);margin-top:10px">
+      ${t('based', entries.length)}${entries.length<7?' · '+t('fewdays'):''}
     </div>`;
 }
 
@@ -3647,6 +3722,7 @@ const _origSaveCapital = saveCapital;
 window.saveCapital = function() { _origSaveCapital(); cloudSave(); };
 const _origSaveTraderName = saveTraderName;
 window.saveTraderName = function() { _origSaveTraderName(); cloudSave(); };
+document.addEventListener("DOMContentLoaded", applyLang);
 </script>
 </body>
 </html>
