@@ -742,6 +742,8 @@ body {
   margin-bottom: 14px;
 }
 .max-loss-left { display: flex; align-items: center; gap: 7px; color: var(--loss); }
+.maxloss-inp { width: 46px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.25); border-radius: 6px; color: inherit; font: inherit; letter-spacing: 1px; text-align: center; padding: 1px 2px; outline: none; }
+.maxloss-inp:focus { border-color: var(--gold); }
 .max-loss-label { font-size: 10px; letter-spacing: 1.5px; color: var(--loss); }
 .max-loss-value { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 1px; color: var(--loss); }
 
@@ -1085,7 +1087,7 @@ body {
 #week-summary, .log-item { font-family: 'DM Mono', monospace; }
 #week-summary { margin: 12px 0; border: 1px solid var(--ink-ghost); border-radius: 10px; background: var(--bg-card); padding: 10px 14px; }
 .week-title { font-size: 11px; letter-spacing: 1.5px; color: var(--ink-faint); margin-bottom: 4px; }
-.week-row { display: grid; grid-template-columns: 1fr auto 90px; gap: 10px; align-items: baseline; font-size: 12px; padding: 5px 0; color: var(--ink); }
+.week-row { display: grid; grid-template-columns: 1fr auto 64px 76px; gap: 8px; align-items: baseline; font-size: 12px; padding: 5px 0; color: var(--ink); }
 .week-row b { text-align: right; }
 .week-row small { color: var(--ink-faint); }
 .log-filters { display: flex; gap: 8px; margin-bottom: 10px; }
@@ -1232,7 +1234,7 @@ body {
     <!-- Daily HP Bar -->
     <div class="daily-hp-bar-wrap" id="daily-hp-wrap" style="display:none">
       <div class="hp-header">
-        <div class="hp-title">⚔ DAILY MAX LOSS · 5%</div>
+        <div class="hp-title">⚔ DAILY MAX LOSS · <input type="number" id="inp-maxloss" class="maxloss-inp" min="0.1" max="100" step="0.5" value="5" inputmode="decimal" oninput="onMaxLossInput()" aria-label="Max loss percent"/>%</div>
         <div class="hp-date-label" id="hp-date-label">TODAY</div>
       </div>
       <div class="hp-bar-track">
@@ -1304,7 +1306,7 @@ body {
     <div class="max-loss-bar" id="max-loss-bar" style="display:none">
       <div class="max-loss-left">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.7"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-        <span class="max-loss-label">MAX LOSS / DAY  <span style="opacity:0.5;font-size:9px">· 5% of balance</span></span>
+        <span class="max-loss-label">MAX LOSS / DAY  <span id="max-loss-pct-label" style="opacity:0.5;font-size:9px">· 5% of balance</span></span>
       </div>
       <div class="max-loss-value" id="max-loss-value">—</div>
     </div>
@@ -1869,7 +1871,7 @@ function updateBalanceDisplay() {
   const maxLossVal = document.getElementById("max-loss-value");
   if (balance !== 0 || capital > 0) {
     const effectiveBalance = Math.max(balance, capital * 0.10);
-    const maxLoss = effectiveBalance * 0.05;
+    const maxLoss = effectiveBalance * (maxLossPct / 100);
     const maxLossStr = "-$" + fmtMoney(maxLoss);
     if (maxLossEl) { maxLossEl.textContent = maxLossStr; }
     if (maxLossBar) maxLossBar.style.display = "flex";
@@ -1908,7 +1910,7 @@ function updateDailyHpBar(targetKey) {
     balBeforeDay += getDayPnl(trades[k]);
   }
   const effectiveBal = Math.max(balBeforeDay, capital * 0.10);
-  const maxLoss = effectiveBal * 0.05;
+  const maxLoss = effectiveBal * (maxLossPct / 100);
 
   // Loss on that specific day only
   const dayData = trades[dateStr];
@@ -2025,6 +2027,31 @@ function updateStats() {
 }
 
 const EMO_MAP = {calm:"😌",confident:"💪",fomo:"😰",revenge:"😤",fear:"😨",greedy:"🤑"};
+
+// ── MAX LOSS PERCENT (set by the user) ──
+let maxLossPct = 5;
+const MAXLOSS_KEY = 'trading-journal-maxloss-pct';
+function loadMaxLoss() {
+  const v = Number(localStorage.getItem(MAXLOSS_KEY));
+  if (v > 0 && v <= 100) maxLossPct = v;
+  updateMaxLossLabels();
+}
+function onMaxLossInput() {
+  const el = document.getElementById('inp-maxloss');
+  const v = Number(el.value);
+  if (el.value === '' || !(v > 0 && v <= 100)) return; // wait until the number is valid
+  maxLossPct = v;
+  try { localStorage.setItem(MAXLOSS_KEY, String(v)); } catch {}
+  markMeta('settings'); cloudSave();
+  updateMaxLossLabels();
+  updateBalanceDisplay(); updateDailyHpBar();
+}
+function updateMaxLossLabels() {
+  const inp = document.getElementById('inp-maxloss');
+  if (inp && document.activeElement !== inp) inp.value = maxLossPct;
+  const a = document.getElementById('cal-max-loss-sub'); if (a) a.textContent = `${maxLossPct}% of balance`;
+  const b = document.getElementById('max-loss-pct-label'); if (b) b.textContent = `· ${maxLossPct}% of balance`;
+}
 
 // ── COMMISSION RATE ──
 let commRate = 0;
@@ -2947,20 +2974,33 @@ function renderWeekSummary() {
   const weeks = [];
   const dim = new Date(curYear, curMonth+1, 0).getDate();
   for (let d = 1; d <= dim; d++) {
-    if (d === 1 || new Date(curYear, curMonth, d).getDay() === 1) weeks.push({from:d, to:d, pnl:0, count:0});
+    if (d === 1 || new Date(curYear, curMonth, d).getDay() === 1) weeks.push({from:d, to:d, pnl:0, count:0, wins:0, losses:0});
     const w = weeks[weeks.length-1]; w.to = d;
     const t = trades[dayKey(curYear, curMonth, d)];
     if (!t) continue;
     w.pnl += getDayPnl(t);
-    w.count += t.tradeList ? t.tradeList.filter(r => r.pnl !== null && r.pnl !== undefined).length
-                           : (t.pnl !== null && t.pnl !== undefined && t.pnl !== "" ? 1 : 0);
+    // same win/loss rule as the stats on the analysis tab
+    const list = t.tradeList || (t.pnl !== null && t.pnl !== undefined && t.pnl !== "" ? [{pnl: Number(t.pnl)}] : []);
+    list.forEach(r => {
+      if (r.pnl === null || r.pnl === undefined) return;
+      const net = (r.netPnl !== null && r.netPnl !== undefined) ? r.netPnl : r.pnl;
+      w.count++;
+      if (net > 0 || (net === 0 && r.wl === "win")) w.wins++;
+      else if (net < 0 || (net === 0 && r.wl === "loss")) w.losses++;
+    });
   }
-  el.innerHTML = `<div class="week-title">สรุปรายสัปดาห์</div>` + weeks.map((w, i) => `
+  el.innerHTML = `<div class="week-title">สรุปรายสัปดาห์</div>` + weeks.map((w, i) => {
+    const decided = w.wins + w.losses;
+    const wr = decided ? Math.round(w.wins / decided * 100) : null;
+    const wrColor = wr === null ? 'var(--ink-faint)' : wr >= 60 ? clrProfit() : wr >= 45 ? clrGold() : clrLoss();
+    return `
     <div class="week-row">
       <span>สัปดาห์ ${i+1} <small>(${w.from}–${w.to})</small></span>
-      <small>${w.count} ไม้</small>
+      <small>${w.count ? `${w.count} ไม้ · ${w.wins}W ${w.losses}L` : '0 ไม้'}</small>
+      <small style="color:${wrColor};font-weight:700">${wr === null ? '' : `ชนะ ${wr}%`}</small>
       <b style="color:${!w.count ? 'var(--ink-faint)' : w.pnl >= 0 ? clrProfit() : clrLoss()}">${w.count ? fmt(w.pnl) : '—'}</b>
-    </div>`).join('');
+    </div>`;
+  }).join('');
 }
 
 // ── JOURNAL LOG ──
@@ -3246,6 +3286,7 @@ function importCSV(e) {
 document.addEventListener('DOMContentLoaded', function() {
 load();
 loadCommRate();
+loadMaxLoss();
 curYear=today.getFullYear();
 curMonth=today.getMonth();
 if(capital>0){ const el=document.getElementById("inp-capital"); if(el) el.value=capital; }
@@ -3438,6 +3479,7 @@ async function syncMeta() {
     if (!p.meta.settings) {
       showWeekend = !!m.showWeekend;
       commRate = m.commRate || 0;
+      if (m.maxLossPct > 0 && m.maxLossPct <= 100) { maxLossPct = m.maxLossPct; localStorage.setItem(MAXLOSS_KEY, String(maxLossPct)); updateMaxLossLabels(); }
       if (m.traderName !== undefined && document.activeElement !== nameEl) {
         nameEl.value = m.traderName;
         localStorage.setItem(TRADER_KEY, m.traderName);
@@ -3466,7 +3508,7 @@ async function syncMeta() {
     const sent = getPending().meta;
     await setDoc(ref, {
       journals, activeJournalId, traderName: nameEl.value,
-      showWeekend, commRate, techniques: getTechniques(), pairs: getPairs(), emotions: getEmotions(), updatedAt: Date.now()
+      showWeekend, commRate, maxLossPct, techniques: getTechniques(), pairs: getPairs(), emotions: getEmotions(), updatedAt: Date.now()
     });
     const now = getPending(); dropSent(now.meta, sent); setPending(now);
   }
