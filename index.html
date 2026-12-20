@@ -1094,12 +1094,22 @@ body.lang-th .stat-label { font-size: 12px; } body.lang-th .dd-stat-label { font
 .edit-plus { border: 1px solid var(--gold); border-radius: 20px; background: var(--gold-pale); color: var(--navy); font-size: 13px; padding: 4px 14px; cursor: pointer; }
 .fab-add { position: fixed; right: 16px; bottom: calc(78px + env(safe-area-inset-bottom)); z-index: 60; width: 56px; height: 56px; border-radius: 50%; border: none; background: var(--gold); color: #1A2235; font-size: 30px; line-height: 1; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,0.3); }
 .row-summary { display: flex; width: 100%; gap: 8px; align-items: center; background: none; border: none; cursor: pointer; text-align: left; color: var(--ink); font-family: 'DM Mono', monospace; font-size: 12px; padding: 2px 0; }
-#week-summary, .log-item { font-family: 'DM Mono', monospace; }
-#week-summary { margin: 12px 0; border: 1px solid var(--ink-ghost); border-radius: 10px; background: var(--bg-card); padding: 10px 14px; }
-.week-title { font-size: 11px; letter-spacing: 1.5px; color: var(--ink-faint); margin-bottom: 4px; }
-.week-row { display: grid; grid-template-columns: 1fr auto 64px 76px; gap: 8px; align-items: baseline; font-size: 12px; padding: 5px 0; color: var(--ink); }
-.week-row b { text-align: right; }
-.week-row small { color: var(--ink-faint); }
+#week-summary, .log-item { font-family: 'DM Mono', 'Noto Sans Thai', monospace; }
+#week-summary { margin: 14px 0; border: 1px solid var(--ink-ghost); border-radius: 14px; background: var(--bg-card); padding: 16px 16px 8px; box-shadow: var(--shadow); font-family: 'Noto Sans Thai','DM Mono',sans-serif; }
+.week-title { font-size: 15px; font-weight: 600; color: var(--ink); margin-bottom: 10px; display:flex; justify-content:space-between; align-items:baseline; }
+.week-title small { font-size: 11px; font-weight: 400; color: var(--ink-faint); }
+.week-row { display: grid; grid-template-columns: 84px 1fr auto 74px; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--ink-ghost); color: var(--ink); }
+.week-row.empty { opacity: .45; padding: 7px 0; }
+.week-name { font-size: 13px; font-weight: 600; line-height: 1.25; }
+.week-name small { display:block; font-size: 11px; font-weight: 400; color: var(--ink-faint); }
+.week-mid { min-width: 0; }
+.week-bar { display:flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--bg-deep); gap: 2px; }
+.week-bar i { display:block; height:100%; } .week-bar .w { background: var(--profit); } .week-bar .l { background: var(--loss); }
+.week-cnt { font-size: 11px; color: var(--ink-faint); margin-top: 5px; }
+.week-wr { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 10px; white-space: nowrap; }
+.week-pnl { text-align: right; font-family: 'Bebas Neue','DM Mono',sans-serif; font-size: 22px; letter-spacing: 1px; font-weight: 400; }
+.week-total { display:flex; justify-content:space-between; align-items:center; padding: 12px 0 6px; border-top: 1px solid var(--ink-ghost); font-size: 12px; color: var(--ink-faint); }
+.week-total b { font-family:'Bebas Neue','DM Mono',sans-serif; font-weight:400; font-size: 24px; letter-spacing:1px; }
 .log-filters { display: flex; gap: 8px; margin-bottom: 10px; }
 .log-filters select { flex: 1; background: var(--bg); color: var(--ink); border: 1px solid var(--ink-ghost); border-radius: 6px; padding: 8px; font-family: 'DM Mono', monospace; font-size: 12px; }
 .log-item { display: block; width: 100%; text-align: left; background: var(--bg); color: var(--ink); border: 1px solid var(--ink-ghost); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; cursor: pointer; font-size: 12px; }
@@ -3064,18 +3074,20 @@ function renderWeekSummary() {
       else if (net < 0 || (net === 0 && r.wl === "loss")) w.losses++;
     });
   }
-  el.innerHTML = `<div class="week-title">สรุปรายสัปดาห์</div>` + weeks.map((w, i) => {
+  const mTot = weeks.reduce((a,w)=>a+w.pnl,0), mCnt = weeks.reduce((a,w)=>a+w.count,0);
+  el.innerHTML = `<div class="week-title"><span>สรุปรายสัปดาห์</span><small>${mCnt} ไม้</small></div>` + weeks.map((w, i) => {
     const decided = w.wins + w.losses;
     const wr = decided ? Math.round(w.wins / decided * 100) : null;
     const wrColor = wr === null ? 'var(--ink-faint)' : wr >= 60 ? clrProfit() : wr >= 45 ? clrGold() : clrLoss();
-    return `
-    <div class="week-row">
-      <span>สัปดาห์ ${i+1} <small>(${w.from}–${w.to})</small></span>
-      <small>${w.count ? `${w.count} ไม้ · ${w.wins}W ${w.losses}L` : '0 ไม้'}</small>
-      <small style="color:${wrColor};font-weight:700">${wr === null ? '' : `ชนะ ${wr}%`}</small>
-      <b style="color:${!w.count ? 'var(--ink-faint)' : w.pnl >= 0 ? clrProfit() : clrLoss()}">${w.count ? fmt(w.pnl) : '—'}</b>
+    const name = `<div class="week-name">สัปดาห์ ${i+1}<small>${w.from}–${w.to}</small></div>`;
+    if (!w.count) return `<div class="week-row empty">${name}<div class="week-mid"><div class="week-bar"></div></div><span></span><div class="week-pnl" style="color:var(--ink-faint)">—</div></div>`;
+    const bar = decided ? `<div class="week-bar">${w.wins?`<i class="w" style="flex:${w.wins}"></i>`:''}${w.losses?`<i class="l" style="flex:${w.losses}"></i>`:''}</div>` : `<div class="week-bar"></div>`;
+    return `<div class="week-row">${name}
+      <div class="week-mid">${bar}<div class="week-cnt">${w.count} ไม้ · ชนะ ${w.wins} แพ้ ${w.losses}</div></div>
+      <span class="week-wr" style="color:${wrColor};background:color-mix(in srgb, ${wrColor} 14%, transparent)">${wr === null ? '—' : wr + '%'}</span>
+      <div class="week-pnl" style="color:${w.pnl >= 0 ? clrProfit() : clrLoss()}">${fmt(w.pnl)}</div>
     </div>`;
-  }).join('');
+  }).join('') + `<div class="week-total"><span>รวมเดือนนี้</span><b style="color:${mTot >= 0 ? clrProfit() : clrLoss()}">${mCnt ? fmt(mTot) : '—'}</b></div>`;
 }
 
 // ── JOURNAL LOG ──
