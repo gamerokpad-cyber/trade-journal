@@ -555,7 +555,7 @@ body {
 .day-headers-5 { display: grid; grid-template-columns: repeat(5,1fr); gap: 5px; margin-bottom: 5px; }
 .day-headers-7 { display: grid; grid-template-columns: repeat(7,1fr); gap: 5px; margin-bottom: 5px; }
 .day-header { text-align: center; font-size: 10px; color: var(--ink-faint); letter-spacing: 2px; padding: 4px 0; }
-.day-header.weekend { color: var(--ink-faint); }
+.day-header.weekend { color: var(--ink-mid); }
 .calendar-5 { display: grid; grid-template-columns: repeat(5,1fr); gap: 5px; }
 .calendar-7 { display: grid; grid-template-columns: repeat(7,1fr); gap: 5px; }
 .day-cell {
@@ -792,6 +792,44 @@ body {
 .lang-sw button.active + button, .lang-sw button:has(+ button.active) { border-color: var(--gold); }
 @keyframes langPop { 0%{transform:scale(.85)} 60%{transform:scale(1.12)} 100%{transform:scale(1)} }
 .lang-sw button.active.pop { animation: langPop .3s ease; }
+/* English/all: small labels get a readable minimum size and darker pale colours */
+.logo-sub{font-size:10.5px !important}
+.trader-label{font-size:10.5px !important}
+.capital-label{font-size:10.5px !important}
+.stat-sub{font-size:10.5px !important}
+.day-tag{font-size:10.5px !important}
+.day-trade-count{font-size:10.5px !important}
+.emo-btn span{font-size:10.5px !important}
+.pair-pill-sub{font-size:10px !important}
+.trade-row-fields .trf-label{font-size:10.5px !important}
+#theme-menu .tm-title{color:var(--ink-mid)}
+.nav-tab{color:var(--ink-mid)}
+.logo-sub{color:var(--ink-mid)}
+.trader-label{color:var(--ink-mid)}
+.journal-chip{color:var(--ink-mid)}
+.stat-label{color:var(--ink-mid)}
+.stat-sub{color:var(--ink-mid)}
+.btn-weekend{color:var(--ink-mid)}
+.day-header{color:var(--ink-mid)}
+.day-num{color:var(--ink-mid)}
+.day-pairs{color:var(--ink-mid)}
+.field label{color:var(--ink-mid)}
+.tag-btn{color:var(--ink-mid)}
+.emo-btn span{color:var(--ink-mid)}
+.trade-row-num{color:var(--ink-mid)}
+.trade-row-fields .trf-label{color:var(--ink-mid)}
+.wl-btn{color:var(--ink-mid)}
+.add-trade-btn{color:var(--ink-mid)}
+.analysis-title small{color:var(--ink-mid)}
+.cal-cap-label{color:rgba(232,200,140,.95) !important}
+.cal-cap-sublabel{color:rgba(252,190,190,.85) !important}
+.hp-title{color:rgba(255,255,255,.85) !important}
+.hp-max-label,.hp-max-value{color:rgba(255,255,255,.75) !important}
+.hp-date-label{color:rgba(230,195,130,.95) !important}
+.capital-label{color:rgba(232,200,140,.95) !important}
+.comm-rate-label{color:var(--ink-mid)}
+.no-data{color:var(--ink-mid)}
+.logo-sub,.trader-label,.day-header{color:var(--ink-mid)}
 /* Thai text: bigger, no letter-spacing, darker faint colours (auto-generated from the small-text rules above) */
 .lang-th{--th-faint:var(--ink-mid);}
 .lang-th .nav-tab{font-size:12.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
@@ -864,44 +902,44 @@ body {
 .lang-th .week-cnt{font-size:12.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
 .lang-th .week-wr{font-size:12.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
 .lang-th .log-tags{font-size:12px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th #theme-menu .tm-title{color:var(--ink-mid) !important}
-.lang-th .nav-tab{color:var(--ink-mid) !important}
-.lang-th .logo-sub{color:var(--ink-mid) !important}
-.lang-th .trader-label{color:var(--ink-mid) !important}
-.lang-th .journal-chip{color:var(--ink-mid) !important}
-.lang-th .stat-label{color:var(--ink-mid) !important}
-.lang-th .stat-sub{color:var(--ink-mid) !important}
-.lang-th .btn-weekend{color:var(--ink-mid) !important}
-.lang-th .day-header{color:var(--ink-mid) !important}
-.lang-th .day-num{color:var(--ink-mid) !important}
-.lang-th .day-pairs{color:var(--ink-mid) !important}
-.lang-th .field label{color:var(--ink-mid) !important}
-.lang-th .tag-btn{color:var(--ink-mid) !important}
-.lang-th .emo-btn span{color:var(--ink-mid) !important}
-.lang-th .trade-row-num{color:var(--ink-mid) !important}
-.lang-th .trade-row-fields .trf-label{color:var(--ink-mid) !important}
-.lang-th .wl-btn{color:var(--ink-mid) !important}
-.lang-th .add-trade-btn{color:var(--ink-mid) !important}
-.lang-th .analysis-title small{color:var(--ink-mid) !important}
-.lang-th .pair-count{color:var(--ink-mid) !important}
-.lang-th .emo-name{color:var(--ink-mid) !important}
-.lang-th .tag-wr-meta{color:var(--ink-mid) !important}
-.lang-th .dd-stat-label{color:var(--ink-mid) !important}
-.lang-th .period-btn{color:var(--ink-mid) !important}
-.lang-th .comm-rate-label{color:var(--ink-mid) !important}
-.lang-th .comm-rate-badge{color:var(--ink-mid) !important}
-.lang-th .comm-net-label{color:var(--ink-mid) !important}
-.lang-th .comm-tag{color:var(--ink-mid) !important}
-.lang-th .fb-login-sub{color:var(--ink-mid) !important}
-.lang-th .fb-login-desc{color:var(--ink-mid) !important}
-.lang-th /* ── SYNC STATUS BAR ── */ #fb-sync-bar{color:var(--ink-mid) !important}
-.lang-th #fb-sync-status{color:var(--ink-mid) !important}
-.lang-th .fb-signout-btn{color:var(--ink-mid) !important}
-.lang-th .week-title small{color:var(--ink-mid) !important}
-.lang-th .week-name small{color:var(--ink-mid) !important}
-.lang-th .week-cnt{color:var(--ink-mid) !important}
-.lang-th .week-total{color:var(--ink-mid) !important}
-.lang-th .log-tags{color:var(--ink-mid) !important}
+:where(.lang-th) #theme-menu .tm-title{color:var(--ink-mid)}
+:where(.lang-th) .nav-tab{color:var(--ink-mid)}
+:where(.lang-th) .logo-sub{color:var(--ink-mid)}
+:where(.lang-th) .trader-label{color:var(--ink-mid)}
+:where(.lang-th) .journal-chip{color:var(--ink-mid)}
+:where(.lang-th) .stat-label{color:var(--ink-mid)}
+:where(.lang-th) .stat-sub{color:var(--ink-mid)}
+:where(.lang-th) .btn-weekend{color:var(--ink-mid)}
+:where(.lang-th) .day-header{color:var(--ink-mid)}
+:where(.lang-th) .day-num{color:var(--ink-mid)}
+:where(.lang-th) .day-pairs{color:var(--ink-mid)}
+:where(.lang-th) .field label{color:var(--ink-mid)}
+:where(.lang-th) .tag-btn{color:var(--ink-mid)}
+:where(.lang-th) .emo-btn span{color:var(--ink-mid)}
+:where(.lang-th) .trade-row-num{color:var(--ink-mid)}
+:where(.lang-th) .trade-row-fields .trf-label{color:var(--ink-mid)}
+:where(.lang-th) .wl-btn{color:var(--ink-mid)}
+:where(.lang-th) .add-trade-btn{color:var(--ink-mid)}
+:where(.lang-th) .analysis-title small{color:var(--ink-mid)}
+:where(.lang-th) .pair-count{color:var(--ink-mid)}
+:where(.lang-th) .emo-name{color:var(--ink-mid)}
+:where(.lang-th) .tag-wr-meta{color:var(--ink-mid)}
+:where(.lang-th) .dd-stat-label{color:var(--ink-mid)}
+:where(.lang-th) .period-btn{color:var(--ink-mid)}
+:where(.lang-th) .comm-rate-label{color:var(--ink-mid)}
+:where(.lang-th) .comm-rate-badge{color:var(--ink-mid)}
+:where(.lang-th) .comm-net-label{color:var(--ink-mid)}
+:where(.lang-th) .comm-tag{color:var(--ink-mid)}
+:where(.lang-th) .fb-login-sub{color:var(--ink-mid)}
+:where(.lang-th) .fb-login-desc{color:var(--ink-mid)}
+:where(.lang-th) /* ── SYNC STATUS BAR ── */ #fb-sync-bar{color:var(--ink-mid)}
+:where(.lang-th) #fb-sync-status{color:var(--ink-mid)}
+:where(.lang-th) .fb-signout-btn{color:var(--ink-mid)}
+:where(.lang-th) .week-title small{color:var(--ink-mid)}
+:where(.lang-th) .week-name small{color:var(--ink-mid)}
+:where(.lang-th) .week-cnt{color:var(--ink-mid)}
+:where(.lang-th) .week-total{color:var(--ink-mid)}
+:where(.lang-th) .log-tags{color:var(--ink-mid)}
 body.cal-th .nav-tab-label{font-size:12.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;color:var(--ink-mid)}
 body.cal-th .nav-tab.active .nav-tab-label{color:var(--gold)}
 /* Thai: lift pale text on the dark cards and in empty states */
@@ -1513,10 +1551,10 @@ body.cal-th .logo-sub,body.cal-th .trader-label{font-size:12px !important;letter
         </div>
         <div style="text-align:right">
           <div style="display:flex;align-items:baseline;gap:6px;justify-content:flex-end">
-            <span style="font-size:8px;letter-spacing:1.5px;color:rgba(255,255,255,0.3)">LEFT</span>
+            <span style="font-size:10px;letter-spacing:1px;color:rgba(255,255,255,0.75)">LEFT</span>
             <span style="font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:1px;color:rgba(255,255,255,0.85)" id="hp-remaining">—</span>
-            <span style="font-size:8px;letter-spacing:1px;color:rgba(255,255,255,0.25)">·</span>
-            <span style="font-size:8px;letter-spacing:1.5px;color:rgba(255,255,255,0.3)"><span id="hp-used-pct">0%</span> USED</span>
+            <span style="font-size:10px;letter-spacing:1px;color:rgba(255,255,255,0.6)">·</span>
+            <span style="font-size:10px;letter-spacing:1px;color:rgba(255,255,255,0.75)"><span id="hp-used-pct">0%</span> USED</span>
           </div>
         </div>
       </div>
@@ -1572,7 +1610,7 @@ body.cal-th .logo-sub,body.cal-th .trader-label{font-size:12px !important;letter
     <div class="max-loss-bar" id="max-loss-bar" style="display:none">
       <div class="max-loss-left">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.7"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-        <span class="max-loss-label">MAX LOSS / DAY  <span id="max-loss-pct-label" style="opacity:0.5;font-size:9px">· 5% of balance</span></span>
+        <span class="max-loss-label">MAX LOSS / DAY  <span id="max-loss-pct-label" style="opacity:0.85;font-size:10.5px">· 5% of balance</span></span>
       </div>
       <div class="max-loss-value" id="max-loss-value">—</div>
     </div>
@@ -2876,7 +2914,7 @@ function renderTagWinRate(entries) {
     const pnlColor = d.pnl >= 0 ? clrProfit() : clrLoss();
     const wlStr = total > 0 ? `${d.wins}W ${d.losses}L` : `${d.total} ${tn(d.total,'trades','trade1')}`;
     return `<div class="tag-wr-row">
-      <div class="tag-wr-name">${escHtml(tag)}<div style="font-size:8px;color:var(--ink-faint)">${t('avg')} ${fmt(d.pnl/d.total)}</div></div>
+      <div class="tag-wr-name">${escHtml(tag)}<div style="font-size:10px;color:var(--ink-mid)">${t('avg')} ${fmt(d.pnl/d.total)}</div></div>
       <div class="tag-wr-bar-bg">
         <div class="tag-wr-bar-fill" style="width:${wr||0}%;background:${colorBg};border-right:2px solid ${color}80"></div>
       </div>
@@ -2928,7 +2966,7 @@ function renderRrSummary(entries) {
         <div class="stat-value">${best.toFixed(2)}</div>
       </div>
     </div>
-    <div style="font-size:10px;color:var(--ink-faint);letter-spacing:1px;margin-bottom:16px">${t('rrfrom', rrTrades.length)}</div>
+    <div style="font-size:11px;color:var(--ink-mid);letter-spacing:1px;margin-bottom:16px">${t('rrfrom', rrTrades.length)}</div>
     ${(()=>{
       const uniqueRRs = [...new Set(rrTrades.map(t => t.rr))].sort((a,b) => a-b);
       const rows = uniqueRRs.map(rr => {
@@ -2937,16 +2975,16 @@ function renderRrSummary(entries) {
         const wr = Math.round(w/ts.length*100);
         const color = wr >= 60 ? clrProfit() : wr >= 45 ? clrGold() : clrLoss();
         return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
-          <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--ink-faint);letter-spacing:1px;width:52px;flex-shrink:0;white-space:nowrap">1 : ${rr % 1 === 0 ? rr : rr}</div>
+          <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--ink-mid);letter-spacing:1px;width:52px;flex-shrink:0;white-space:nowrap">1 : ${rr % 1 === 0 ? rr : rr}</div>
           <div style="flex:1;height:6px;background:var(--ink-ghost);border-radius:3px;overflow:hidden">
             <div style="width:${wr}%;height:100%;background:${color};border-radius:3px;transition:width 0.3s"></div>
           </div>
           <div style="font-size:10px;color:${color};width:36px;text-align:right;flex-shrink:0">${wr}%</div>
-          <div style="font-size:9px;color:var(--ink-faint);width:52px;flex-shrink:0">${ts.length} ${tn(ts.length,'trades','trade1')}</div>
+          <div style="font-size:10.5px;color:var(--ink-mid);width:52px;flex-shrink:0">${ts.length} ${tn(ts.length,'trades','trade1')}</div>
         </div>`;
       }).join('');
       if (!rows) return '';
-      return `<div style="font-size:9px;color:var(--ink-faint);letter-spacing:1.5px;margin-bottom:8px">${t('rrbd')}</div>${rows}`;
+      return `<div style="font-size:10.5px;color:var(--ink-mid);letter-spacing:1.5px;margin-bottom:8px">${t('rrbd')}</div>${rows}`;
     })()}
   `;
 }
@@ -2982,7 +3020,7 @@ function renderDrawdown(entries) {
         <div class="dd-stat-val" style="color:${clrLoss()}">${maxLoss} ${tn(maxLoss,'days','day1')}</div>
       </div>
     </div>
-    <div style="font-size:11px;color:var(--ink-faint);margin-top:10px">
+    <div style="font-size:12px;color:var(--ink-mid);margin-top:10px">
       ${t('based', entries.length)}${entries.length<7?' · '+t('fewdays'):''}
     </div>`;
 }
