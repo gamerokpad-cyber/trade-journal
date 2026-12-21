@@ -962,6 +962,10 @@ body.lang-th .stat-label { font-size: 12px; } body.lang-th .dd-stat-label { font
 }
 #cal-inp-capital:focus { border-color: var(--gold-lt); }
 #cal-inp-capital::placeholder { color: rgba(255,255,255,0.18); }
+.cap-usd { font-family: 'Bebas Neue', sans-serif; color: rgba(255,255,255,0.6); letter-spacing: 1px; }
+#cal-cap-capital-wrap .cap-usd { font-size: 18px; }
+.cap-usd-wrap { display: flex; align-items: baseline; gap: 4px; }
+.cap-usd-wrap .cap-usd { font-size: 24px; }
 
 /* ── COMMISSION RATE STRIP ── */
 .comm-rate-strip {
@@ -1314,7 +1318,7 @@ body.lang-th .stat-label { font-size: 12px; } body.lang-th .dd-stat-label { font
       <div class="cal-cap-item">
         <div class="cal-cap-label">CAPITAL</div>
         <div id="cal-cap-capital-wrap">
-          <input type="number" id="cal-inp-capital" placeholder="0" oninput="syncCapitalFromCal()"/>
+          <span class="cap-usd">$</span><input type="number" id="cal-inp-capital" placeholder="0" oninput="syncCapitalFromCal()"/>
         </div>
       </div>
       <div class="cal-cap-item">
@@ -1406,7 +1410,7 @@ body.lang-th .stat-label { font-size: 12px; } body.lang-th .dd-stat-label { font
     <div class="capital-bar">
       <div class="capital-left">
         <div class="capital-label">STARTING CAPITAL</div>
-        <input type="number" id="inp-capital" placeholder="0" oninput="updateCapital()"/>
+        <div class="cap-usd-wrap"><span class="cap-usd">$</span><input type="number" id="inp-capital" placeholder="0" oninput="updateCapital()"/></div>
       </div>
       <div class="capital-mid">
         <div class="capital-label">TOTAL P&L (ALL TIME)</div>
@@ -1961,6 +1965,10 @@ function fmtUsd(val) {
   const n = Number(val);
   return (n < 0 ? "-" : "+") + "$" + Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 }
+function fmtUsdBal(n) {
+  n = Number(n);
+  return (n < 0 ? "-" : "") + "$" + Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+}
 function fmtMoney(n) {
   return Number(n).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 }
@@ -1998,11 +2006,11 @@ function updateBalanceDisplay() {
   const balance = capital + total;
   // Analysis tab
   const totalEl = document.getElementById("total-pnl-all");
-  const totalTxt = fmt(total) || "—";
+  const totalTxt = fmtUsd(total) || "—";
   if(totalEl) totalEl.style.color = total>=0 ? clrProfit() : clrLoss();
   animateCounter(totalEl, totalTxt);
   const balEl = document.getElementById("current-balance");
-  const balTxt = capital>0 || total!==0 ? fmtMoney(balance) : "—";
+  const balTxt = capital>0 || total!==0 ? fmtUsdBal(balance) : "—";
   animateCounter(balEl, balTxt);
   const pctEl = document.getElementById("growth-pct");
   if (capital > 0) {
@@ -2014,11 +2022,11 @@ function updateBalanceDisplay() {
   const calPnlEl = document.getElementById("cal-total-pnl");
   const calBalEl = document.getElementById("cal-balance");
   if (calPnlEl) {
-    calPnlEl.textContent = fmt(total) || "—";
+    calPnlEl.textContent = fmtUsd(total) || "—";
     if(calPnlEl) calPnlEl.className = "cal-cap-value" + (total>0?" profit-c":total<0?" loss-c":"");
   }
   if (calBalEl) {
-    calBalEl.textContent = capital>0||total!==0 ? fmtMoney(balance) : "—";
+    calBalEl.textContent = capital>0||total!==0 ? fmtUsdBal(balance) : "—";
   }
   // Sync capital input in cal strip
   const calInp = document.getElementById("cal-inp-capital");
@@ -2298,7 +2306,7 @@ function updateNetDisplay(i) {
   if (!netEl) return;
   const net = tradeRows[i].netPnl;
   if (net === null) { netEl.textContent = "—"; netEl.style.color = clrInk(); return; }
-  netEl.textContent = (net >= 0 ? "+" : "") + net.toFixed(2);
+  netEl.textContent = (net < 0 ? "-" : "+") + "$" + Math.abs(net).toFixed(2);
   if(netEl) netEl.style.color = net >= 0 ? clrProfit() : clrLoss();
 }
 
@@ -2883,7 +2891,7 @@ function renderTradeRows() {
       <div class="comm-net-row">
         <span class="comm-net-label">NET P&L</span>
         <span class="comm-net-val" id="net-${i}" style="color:${(row.netPnl??row.pnl??0)>=0?clrProfit():clrLoss()}">${
-          (()=>{const n=row.netPnl??row.pnl??null;return n===null?"—":((n>=0?"+":"")+n.toFixed(2));})()
+          (()=>{const n=row.netPnl??row.pnl??null;return n===null?"—":((n<0?"-":"+")+"$"+Math.abs(n).toFixed(2));})()
         }</span>
       </div>
       <div class="comm-tag" style="text-align:right">= Gross − Commission</div>
@@ -3221,9 +3229,9 @@ function renderWeekSummary() {
     return `<div class="week-row">${name}
       <div class="week-mid">${bar}<div class="week-cnt">${w.count} ไม้ · ชนะ ${w.wins} แพ้ ${w.losses}</div></div>
       <span class="week-wr" style="color:${wrColor};background:color-mix(in srgb, ${wrColor} 14%, transparent)">${wr === null ? '—' : wr + '%'}</span>
-      <div class="week-pnl" style="color:${w.pnl >= 0 ? clrProfit() : clrLoss()}">${fmt(w.pnl)}</div>
+      <div class="week-pnl" style="color:${w.pnl >= 0 ? clrProfit() : clrLoss()}">${fmtUsd(w.pnl)}</div>
     </div>`;
-  }).join('') + `<div class="week-total"><span>รวมเดือนนี้</span><b style="color:${mTot >= 0 ? clrProfit() : clrLoss()}">${mCnt ? fmt(mTot) : '—'}</b></div>`;
+  }).join('') + `<div class="week-total"><span>รวมเดือนนี้</span><b style="color:${mTot >= 0 ? clrProfit() : clrLoss()}">${mCnt ? fmtUsd(mTot) : '—'}</b></div>`;
 }
 
 // ── JOURNAL LOG ──
