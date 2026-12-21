@@ -784,6 +784,12 @@ body {
 .lang-sw { margin-left:auto; display:flex; gap:0; }
 .lang-sw button { background: var(--bg-card); border:1px solid var(--ink-ghost); color: var(--ink-faint); padding:5px 10px; cursor:pointer; font-family:'DM Mono',monospace; font-size:10px; letter-spacing:1px; }
 .lang-sw button:first-child { border-radius:5px 0 0 5px; } .lang-sw button:last-child { border-radius:0 5px 5px 0; border-left:0; }
+.lang-sw button { transition: background .25s, color .25s, box-shadow .25s, transform .15s; font-weight:600; }
+.lang-sw button:active { transform: scale(.93); }
+.lang-sw button.active { background: var(--gold); border-color: var(--gold); color: var(--bg-card); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 25%, transparent), 0 2px 8px color-mix(in srgb, var(--gold) 45%, transparent); position:relative; z-index:1; }
+.lang-sw button.active + button, .lang-sw button:has(+ button.active) { border-color: var(--gold); }
+@keyframes langPop { 0%{transform:scale(.85)} 60%{transform:scale(1.12)} 100%{transform:scale(1)} }
+.lang-sw button.active.pop { animation: langPop .3s ease; }
  { letter-spacing: 0 !important; font-family: 'Noto Sans Thai','DM Mono',sans-serif; text-transform: none; }
 .chart-canvas-wrap { position: relative; width: 100%; }
 
@@ -2507,8 +2513,10 @@ function setLang(l, page) {
   page = page === "ana" ? "ana" : "cal";
   LANGS[page] = l === "en" ? "en" : "th";
   try { localStorage.setItem(page === "ana" ? "tjLangAna" : "tjLangCal", LANGS[page]); } catch(e) {}
+  document.querySelectorAll('.lang-sw[data-page="' + page + '"] button').forEach(b => { b.classList.remove("pop"); });
   applyLang();
   try { uiTranslateAll(); } catch(e) {}
+  const ab = document.querySelector('.lang-sw[data-page="' + page + '"] button.active'); if (ab) { void ab.offsetWidth; ab.classList.add("pop"); }
   if (page === "ana") { try { renderAnalysis(); } catch(e) {} }
 }
 
