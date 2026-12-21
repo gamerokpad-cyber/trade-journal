@@ -1051,6 +1051,11 @@ body.lang-th .stat-label { font-size: 12px; } body.lang-th .dd-stat-label { font
   #inp-trader-name { width: 130px; font-size: 16px; }
 }
 @media (max-width: 480px) {
+  .lang-sw { order: -1; width: 100%; justify-content: flex-end; margin-left: 0; }
+  .analysis-period { gap: 5px; }
+  .period-btn { flex: 1 1 auto; padding: 6px 6px; font-size: 9px; letter-spacing: 0.5px; white-space: nowrap; text-align: center; }
+}
+@media (max-width: 480px) {
   .comm-rate-strip { flex-wrap: wrap; gap: 6px 10px; }
   .comm-rate-label { letter-spacing: 1px; white-space: nowrap; }
   .comm-rate-left, .comm-rate-right { flex-wrap: nowrap; }
@@ -1515,9 +1520,9 @@ body.lang-th .stat-label { font-size: 12px; } body.lang-th .dd-stat-label { font
         <div class="analysis-title"><span data-i18n="t_log"></span><small data-i18n="s_log"></small></div>
         <div class="log-filters">
           <select id="log-emo" onchange="renderJournalLog()">
-            <option value="">ทุกอารมณ์</option>
+            <option value="" data-i18n="all_emo">ทุกอารมณ์</option>
           </select>
-          <select id="log-pair" onchange="renderJournalLog()"><option value="">ทุกคู่</option></select>
+          <select id="log-pair" onchange="renderJournalLog()"><option value="" data-i18n="all_pair">ทุกคู่</option></select>
         </div>
         <div id="log-list"></div>
       </div>
@@ -2453,6 +2458,7 @@ const I18N = {
     t_rr:"RR คุ้มเสี่ยงแค่ไหน", s_rr:"RR 1:3 = เสี่ยง 1 ส่วน หวังได้ 3 ส่วน",
     t_dd:"ขาดทุนหนักสุด และสตรีค", s_dd:"เก็บไว้เตือนตัวเอง",
     t_log:"บันทึกย้อนหลัง", s_log:"กรองดูตามอารมณ์หรือคู่เงิน",
+    all_emo:"ทุกอารมณ์", all_pair:"ทุกคู่",
     nodata:"ยังไม่มีข้อมูล", notrades:"ยังไม่มีไม้", noemo:"ยังไม่มีข้อมูลอารมณ์",
     nostrat:"ยังไม่มีข้อมูลเทคนิค — แตะวันแล้วเลือกเทคนิคเพื่อเริ่มติดตาม",
     norr:"ยังไม่มีข้อมูล RR — กรอก RR ในแต่ละไม้เพื่อเริ่มวิเคราะห์",
@@ -2474,6 +2480,7 @@ const I18N = {
     t_rr:"RR SUMMARY", s_rr:"RR 1:3 = risk 1 to make 3",
     t_dd:"DRAWDOWN & STREAKS", s_dd:"Keep these in mind",
     t_log:"TRADE LOG", s_log:"Filter by emotion or pair",
+    all_emo:"All emotions", all_pair:"All pairs",
     nodata:"NO DATA YET", notrades:"NO TRADES", noemo:"NO EMOTION DATA",
     nostrat:"NO STRATEGY DATA — tap a day and pick a strategy to start tracking",
     norr:"NO RR DATA — enter RR on each trade to start analysing",
@@ -2539,7 +2546,10 @@ function renderPnlCurve(entries) {
   const vals = points.map(p=>p.val);
   const minV = Math.min(...vals), maxV = Math.max(...vals);
   const range = maxV - minV || 1;
-  const W = 860, H = 140, PAD = 20, PADR = 96;
+  const W = 860, H = 140, PAD = 20;
+  const _cw = wrap.clientWidth || W;
+  const lblFs = Math.max(10, Math.round(11 * W / _cw));
+  const PADR = Math.ceil(fmtUsd(cum).length * lblFs * 0.62) + 14;
   const xStep = (W - PAD - PADR) / Math.max(points.length-1,1);
   const yScale = (H - PAD*2) / range;
   const px = (i) => PAD + i * xStep;
@@ -2570,7 +2580,7 @@ function renderPnlCurve(entries) {
       <!-- end dot -->
       <circle cx="${px(points.length-1).toFixed(1)}" cy="${py(lastPt.val).toFixed(1)}" r="3" fill="${lineColor}"/>
       <!-- end label -->
-      <text x="${(px(points.length-1)+6).toFixed(1)}" y="${(py(lastPt.val)+4).toFixed(1)}" fill="${lineColor}" font-size="10" font-family="DM Mono, monospace">${fmtUsd(lastPt.val)}</text>
+      <text x="${(px(points.length-1)+6).toFixed(1)}" y="${(py(lastPt.val)+4).toFixed(1)}" fill="${lineColor}" font-size="${lblFs}" font-family="DM Mono, monospace">${fmtUsd(lastPt.val)}</text>
     </svg>`;
 }
 
@@ -2630,7 +2640,7 @@ function renderEmotionAnalysis(entries) {
     return `<div class="emo-row">
       <div class="emo-icon">${EMO_MAP[emo]}</div>
       <div class="emo-stat">
-        <div class="emo-name">${escHtml((EMO_LABELS[emo]||emo).toUpperCase())} · ${d.total} ${tn(d.total,'trades','trade1')} · <b style="color:${d.pnl>=0?clrProfit():clrLoss()}">${fmtUsd(d.pnl)}</b> (${t('avg')} ${fmtUsd(d.pnl/d.total)})</div>
+        <div class="emo-name"><span style="white-space:nowrap">${escHtml((EMO_LABELS[emo]||emo).toUpperCase())} · ${d.total} ${tn(d.total,'trades','trade1')} ·</span> <span style="white-space:nowrap"><b style="color:${d.pnl>=0?clrProfit():clrLoss()}">${fmtUsd(d.pnl)}</b> (${t('avg')} ${fmtUsd(d.pnl/d.total)})</span></div>
         <div class="emo-bar-bg"><div class="emo-bar-fill" style="width:${wr}%;background:${color}50;border-right:2px solid ${color}"></div></div>
       </div>
       <div class="emo-wr" style="color:${color}">${wr}%</div>
@@ -3145,9 +3155,9 @@ function rowSummary(row) {
   const parts = [escHtml(row.pair || 'ยังไม่เลือกคู่')];
   if (net !== null && net !== undefined) parts.push(`<b style="color:${net>=0?clrProfit():clrLoss()}">${fmtUsd(net)}</b>`);
   if (row.emotion) parts.push(EMO_MAP[row.emotion] || '');
-  if (row.tags && row.tags.length) parts.push(escHtml(row.tags.join(', ')));
-  if (row.note) parts.push('📝');
-  return parts.join(' · ');
+  if (row.tags && row.tags.length) parts.push(row.tags.map(escHtml).join(', '));
+  if (row.note) { if (parts.length > 1) parts[parts.length-1] += ' 📝'; else parts.push('📝'); }
+  return parts.map(p => `<span style="white-space:nowrap">${p}</span>`).join(' · ');
 }
 
 // ── REMEMBER LAST PAIR / TECHNIQUE ──
@@ -3242,7 +3252,7 @@ function renderJournalLog(entries) {
   if (!list) return;
   const emo = document.getElementById('log-emo').value;
   const emoSel = document.getElementById('log-emo');
-  emoSel.innerHTML = `<option value="">ทุกอารมณ์</option>` + getEmotions().map(e => `<option value="${escHtml(e.id)}">${escHtml(e.icon + ' ' + e.name)}</option>`).join('');
+  emoSel.innerHTML = `<option value="">${t('all_emo')}</option>` + getEmotions().map(e => `<option value="${escHtml(e.id)}">${escHtml(e.icon + ' ' + e.name)}</option>`).join('');
   emoSel.value = emo;
   const pairSel = document.getElementById('log-pair');
   const items = [];
@@ -3253,7 +3263,7 @@ function renderJournalLog(entries) {
   });
   const pairs = [...new Set(items.map(x => x.r.pair).filter(Boolean))].sort();
   const chosen = pairs.includes(pairSel.value) ? pairSel.value : "";
-  pairSel.innerHTML = `<option value="">ทุกคู่</option>` + pairs.map(p => `<option value="${escHtml(p)}">${escHtml(p)}</option>`).join('');
+  pairSel.innerHTML = `<option value="">${t('all_pair')}</option>` + pairs.map(p => `<option value="${escHtml(p)}">${escHtml(p)}</option>`).join('');
   pairSel.value = chosen;
   const shown = items.filter(x => (!emo || x.r.emotion === emo) && (!chosen || x.r.pair === chosen));
   if (!shown.length) { list.innerHTML = `<div class="no-data">ยังไม่มีบันทึกที่ตรงกับตัวกรอง</div>`; return; }
