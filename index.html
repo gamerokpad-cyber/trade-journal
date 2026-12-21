@@ -2490,7 +2490,7 @@ const I18N = {
     days:"DAYS", day1:"DAY", trade1:"trade", based:"Based on {n} trading days", fewdays:"Few days of data, numbers not reliable yet"
   }
 };
-let LANG = (function(){ try { return localStorage.getItem("tjLang") === "en" ? "en" : "th"; } catch(e) { return "th"; } })();
+let LANG = document.documentElement.lang === "en" ? "en" : "th"; // one page per language: index.html = TH, en.html = EN
 function tn(n, k, k1) { return n === 1 ? t(k1) : t(k); }
 function t(k, n) { let s = (I18N[LANG] && I18N[LANG][k]) || I18N.en[k] || k; return n === undefined ? s : s.replace("{n}", n); }
 function applyLang() {
@@ -2499,11 +2499,10 @@ function applyLang() {
   ["th","en"].forEach(l => { const b = document.getElementById("lang-" + l); if (b) b.classList.toggle("active", l === LANG); });
 }
 function setLang(l) {
-  LANG = l === "en" ? "en" : "th";
-  try { localStorage.setItem("tjLang", LANG); } catch(e) {}
-  applyLang();
-  try { uiTranslateAll(); } catch(e) {}
-  try { renderAnalysis(); } catch(e) {}
+  l = l === "en" ? "en" : "th";
+  if (l === LANG) return;
+  try { localStorage.setItem("tjLang", l); } catch(e) {}
+  location.href = l === "en" ? "en.html" : "./";
 }
 
 function renderAnalysis() {
