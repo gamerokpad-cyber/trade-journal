@@ -2272,7 +2272,11 @@ function updateBalanceDisplay() {
   const maxLossBar = document.getElementById("max-loss-bar");
   const maxLossVal = document.getElementById("max-loss-value");
   if (balance !== 0 || capital > 0) {
-    const effectiveBalance = Math.max(balance, capital * 0.10);
+    // limit is fixed at the start of the day: balance before today's trades
+    const _todayKey = dayKey(today.getFullYear(), today.getMonth(), today.getDate());
+    let balStartToday = capital;
+    for (const k of Object.keys(trades)) { if (k < _todayKey) balStartToday += getDayPnl(trades[k]); }
+    const effectiveBalance = Math.max(balStartToday, capital * 0.10);
     const maxLoss = effectiveBalance * (maxLossPct / 100);
     const maxLossStr = "-$" + fmtMoney(maxLoss);
     if (maxLossEl) { maxLossEl.textContent = maxLossStr; }
