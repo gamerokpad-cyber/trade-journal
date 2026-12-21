@@ -533,6 +533,7 @@ body {
 }
 .btn-weekend.active { border-color: var(--gold); color: var(--navy); background: var(--gold-pale); font-weight: 600; }
 .btn-weekend:active { opacity: 0.8; }
+.wk-badge { display:inline-flex; align-items:center; justify-content:center; min-width:16px; height:16px; padding:0 4px; margin-left:6px; border-radius:8px; background: var(--gold); color: var(--bg-card); font-size:10px; font-weight:700; }
 
 /* ── MONTH NAV ── */
 .nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
@@ -2092,19 +2093,18 @@ function jmDeleteJournal(id) {
 
 // ── WEEKEND TOGGLE ──
 // Sat/Sun are always shown when this month has a weekend entry (or today is a weekend), so nothing can be hidden.
-function weekendHasData() {
+// Number of days in the shown month that have a Sat/Sun entry (used for the badge when weekends are hidden).
+function weekendDataCount() {
   const mk = `${curYear}-${String(curMonth+1).padStart(2,"0")}-`;
-  const now = new Date();
-  if (now.getFullYear() === curYear && now.getMonth() === curMonth && (now.getDay() === 0 || now.getDay() === 6)) return true;
-  return Object.keys(trades).some(k => {
+  return Object.keys(trades).filter(k => {
     if (!k.startsWith(mk)) return false;
     const dow = new Date(curYear, curMonth, Number(k.slice(8))).getDay();
     if (dow !== 0 && dow !== 6) return false;
     const t = trades[k];
     return !!t && ((t.tradeList && t.tradeList.length) || (t.pnl !== null && t.pnl !== undefined && t.pnl !== "") || t.note || t.emotion || (t.tags && t.tags.length));
-  });
+  }).length;
 }
-function weekendOn() { return showWeekend || weekendHasData(); }
+function weekendOn() { return showWeekend; }
 function toggleWeekend() {
   showWeekend = !weekendOn();
   localStorage.setItem(WEEKEND_KEY, showWeekend?"1":"0");
@@ -2481,7 +2481,10 @@ function renderCalendar() {
   const wkOn = weekendOn();
   const wkBtn = document.getElementById("btn-weekend");
   wkBtn.classList.toggle("active", wkOn);
-  wkBtn.title = (!showWeekend && wkOn) ? "Shown because this month has a Sat/Sun entry" : "";
+  let wkBadge = wkBtn.querySelector(".wk-badge");
+  const hiddenN = wkOn ? 0 : weekendDataCount();
+  if (hiddenN) { if (!wkBadge) { wkBadge = document.createElement("span"); wkBadge.className = "wk-badge"; wkBtn.appendChild(wkBadge); } wkBadge.textContent = hiddenN; wkBtn.title = "Hidden Sat/Sun entries: " + hiddenN; }
+  else { if (wkBadge) wkBadge.remove(); wkBtn.title = ""; }
 
   const cols = wkOn ? 7 : 5;
   if(cal) cal.className = wkOn ? "calendar-7" : "calendar-5";
