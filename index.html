@@ -1242,6 +1242,16 @@ body.cal-th .logo-sub,body.cal-th .trader-label{font-size:12px !important;letter
   .hp-title { letter-spacing: 1.5px; white-space: nowrap; }
   .hp-date-label, .hp-status-text, .hp-max-label { white-space: nowrap; }
   .hp-footer { gap: 8px; flex-wrap: wrap; }
+  .daily-hp-bar-wrap { padding: 10px 12px 12px; }
+  .hp-header { flex-wrap: nowrap; justify-content: space-between; gap: 6px; }
+  .hp-title { letter-spacing: 1px; }
+  .hp-date-label { letter-spacing: .5px; }
+  .hp-bar-track { height: 11px; }
+  .hp-bar-fill::after { top: 1px; height: 3px; }
+  .hp-footer { display: grid; grid-template-columns: 1fr auto; align-items: end; flex-wrap: nowrap; }
+  .hp-lt, .hp-dot { display: none; }
+  .hp-left-row { flex-direction: column; align-items: flex-end !important; gap: 0 !important; }
+  .hp-left-row #hp-remaining { font-size: 22px !important; line-height: 1.15; }
   .rr-sum-grid { grid-template-columns: repeat(2,1fr) !important; row-gap: 14px !important; }
 }
 @media (hover: hover) {
@@ -1556,13 +1566,13 @@ body.cal-th .logo-sub,body.cal-th .trader-label{font-size:12px !important;letter
       <div class="hp-footer">
         <div>
           <div class="hp-loss-today hp-safe-text" id="hp-loss-today">$0</div>
-          <div class="hp-max-label">LOSS TODAY / <span class="hp-max-value" id="hp-max-label-val">MAX $—</span></div>
+          <div class="hp-max-label"><span class="hp-lt">LOSS TODAY / </span><span class="hp-max-value" id="hp-max-label-val">MAX $—</span></div>
         </div>
         <div style="text-align:right">
-          <div style="display:flex;align-items:baseline;gap:6px;justify-content:flex-end">
+          <div class="hp-left-row" style="display:flex;align-items:baseline;gap:6px;justify-content:flex-end">
             <span style="font-size:10px;letter-spacing:1px;color:rgba(255,255,255,0.75)">LEFT</span>
             <span style="font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:1px;color:rgba(255,255,255,0.85)" id="hp-remaining">—</span>
-            <span style="font-size:10px;letter-spacing:1px;color:rgba(255,255,255,0.6)">·</span>
+            <span class="hp-dot" style="font-size:10px;letter-spacing:1px;color:rgba(255,255,255,0.6)">·</span>
             <span style="font-size:10px;letter-spacing:1px;color:rgba(255,255,255,0.75)"><span id="hp-used-pct">0%</span> USED</span>
           </div>
         </div>
