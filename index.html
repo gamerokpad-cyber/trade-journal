@@ -1347,7 +1347,14 @@ body.cal-th .logo-sub,body.cal-th .trader-label{font-size:12px !important;letter
 .log-item { display: block; width: 100%; text-align: left; background: var(--bg); color: var(--ink); border: 1px solid var(--ink-ghost); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; cursor: pointer; font-size: 12px; }
 .log-head { display: flex; justify-content: space-between; gap: 8px; }
 .log-tags { font-size: 10px; color: var(--ink-faint); margin-top: 3px; }
-.log-note { margin-top: 6px; white-space: pre-wrap; line-height: 1.6; }
+.log-note { margin-top: 6px; white-space: pre-wrap; line-height: 1.6; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+.log-filters { flex-wrap: wrap; }
+.log-filters select { flex: 1 1 calc(33% - 6px); min-width: 0; }
+.log-q { flex: 1 1 100%; background: var(--bg); color: var(--ink); border: 1px solid var(--ink-ghost); border-radius: 6px; padding: 9px 10px; font-size: 13px; font-family: inherit; }
+.log-sum { font-size: 12px; color: var(--ink-mid); margin: 0 0 8px; }
+.log-day { display:flex; justify-content:space-between; gap:8px; font-size:12px; color: var(--ink-mid); font-weight:600; padding: 10px 2px 6px; position: sticky; top: 0; background: var(--bg-card); z-index: 2; }
+.log-more { display:block; width:100%; margin-top:4px; padding:11px; border:1px dashed var(--gold); border-radius:8px; background: transparent; color: var(--gold); font-size:13px; cursor:pointer; }
+.log-more:active { transform: scale(.98); }
 </style>
 </head>
 <body>
@@ -1647,11 +1654,12 @@ body.cal-th .logo-sub,body.cal-th .trader-label{font-size:12px !important;letter
       <div class="analysis-card full">
         <div class="analysis-title"><span data-i18n="t_log"></span><small data-i18n="s_log"></small></div>
         <div class="log-filters">
-          <select id="log-emo" onchange="renderJournalLog()">
-            <option value="" data-i18n="all_emo">ทุกอารมณ์</option>
-          </select>
-          <select id="log-pair" onchange="renderJournalLog()"><option value="" data-i18n="all_pair">ทุกคู่</option></select>
+          <input type="search" id="log-q" class="log-q" oninput="logSearch()" autocomplete="off">
+          <select id="log-emo" onchange="logReset()"><option value="" data-i18n="all_emo">ทุกอารมณ์</option></select>
+          <select id="log-pair" onchange="logReset()"><option value="" data-i18n="all_pair">ทุกคู่</option></select>
+          <select id="log-res" onchange="logReset()"><option value="" data-i18n="log_res_all"></option><option value="win" data-i18n="log_win"></option><option value="loss" data-i18n="log_loss"></option></select>
         </div>
+        <div class="log-sum" id="log-sum"></div>
         <div id="log-list"></div>
       </div>
     </div>
@@ -2594,6 +2602,7 @@ const I18N = {
     rr_avg:"RR เฉลี่ย", rr_avgwin:"RR เฉลี่ย (ไม้ชนะ)", rr_wr:"ชนะกี่ %", rr_best:"RR ดีที่สุด",
     rrfrom:"นับจาก {n} ไม้ที่กรอก RR", rrbd:"แยกตาม RR",
     dd_dd:"ขาดทุนสะสมสูงสุด", dd_ws:"ชนะติดต่อกันมากสุด", dd_ls:"แพ้ติดต่อกันมากสุด",
+    log_q:"ค้นหาในบันทึก…", log_res_all:"ทุกผลลัพธ์", log_win:"ไม้ที่ชนะ", log_loss:"ไม้ที่แพ้", log_per_all:"ทุกช่วงเวลา", log_per30:"30 วันล่าสุด", log_per90:"90 วันล่าสุด", log_found:"พบ {n} รายการ", log_more:"แสดงเพิ่ม", log_left:"เหลืออีก {n}", log_none:"ไม่พบบันทึกที่ตรงกับตัวกรอง", log_trades:"{n} ไม้",
     days:"วัน", day1:"วัน", trade1:"ไม้", based:"คำนวณจาก {n} วันเทรด" + "", fewdays:"ข้อมูลน้อย ตัวเลขยังไม่น่าเชื่อถือ"
   },
   en: {
@@ -2616,6 +2625,7 @@ const I18N = {
     rr_avg:"AVG RR", rr_avgwin:"AVG RR (WIN)", rr_wr:"WIN RATE", rr_best:"BEST RR",
     rrfrom:"From {n} trades with RR entered", rrbd:"RR BREAKDOWN",
     dd_dd:"MAX DRAWDOWN", dd_ws:"MAX WIN STREAK", dd_ls:"MAX LOSS STREAK",
+    log_q:"Search notes…", log_res_all:"All results", log_win:"Winners", log_loss:"Losers", log_per_all:"All time", log_per30:"Last 30 days", log_per90:"Last 90 days", log_found:"{n} entries found", log_more:"Show more", log_left:"{n} left", log_none:"No entries match the filters", log_trades:"{n} trades",
     days:"DAYS", day1:"DAY", trade1:"trade", based:"Based on {n} trading days", fewdays:"Few days of data, numbers not reliable yet"
   }
 };
@@ -3382,15 +3392,23 @@ function renderWeekSummary() {
 }
 
 // ── JOURNAL LOG ──
+// Shows 20 entries at a time, grouped by day, with search + filters, so it stays short however long the journal gets.
 let logEntriesCache = [];
+let logShown = 20;
+const LOG_STEP = 20;
+let _logQT = null;
+function logReset() { logShown = LOG_STEP; renderJournalLog(); }
+function logSearch() { clearTimeout(_logQT); _logQT = setTimeout(logReset, 200); }
+function logMore() { logShown += LOG_STEP; renderJournalLog(); }
 function renderJournalLog(entries) {
-  if (entries) logEntriesCache = entries;
+  if (entries) { logEntriesCache = entries; logShown = LOG_STEP; }
   const list = document.getElementById('log-list');
   if (!list) return;
   const emo = document.getElementById('log-emo').value;
   const emoSel = document.getElementById('log-emo');
   emoSel.innerHTML = `<option value="">${t('all_emo')}</option>` + getEmotions().map(e => `<option value="${escHtml(e.id)}">${escHtml(e.icon + ' ' + e.name)}</option>`).join('');
   emoSel.value = emo;
+  const qEl = document.getElementById('log-q'); qEl.placeholder = t('log_q');
   const pairSel = document.getElementById('log-pair');
   const items = [];
   [...logEntriesCache].reverse().forEach(([key, v]) => {
@@ -3402,17 +3420,35 @@ function renderJournalLog(entries) {
   const chosen = pairs.includes(pairSel.value) ? pairSel.value : "";
   pairSel.innerHTML = `<option value="">${t('all_pair')}</option>` + pairs.map(p => `<option value="${escHtml(p)}">${escHtml(p)}</option>`).join('');
   pairSel.value = chosen;
-  const shown = items.filter(x => (!emo || x.r.emotion === emo) && (!chosen || x.r.pair === chosen));
-  if (!shown.length) { list.innerHTML = `<div class="no-data">ยังไม่มีบันทึกที่ตรงกับตัวกรอง</div>`; return; }
-  list.innerHTML = shown.slice(0, 100).map(({key, r}) => {
+  const q = qEl.value.trim().toLowerCase();
+  const res = document.getElementById('log-res').value;
+  const netOf = r => Number(r.netPnl ?? r.pnl) || 0;
+  const shown = items.filter(({key, r}) =>
+    (!emo || r.emotion === emo) && (!chosen || r.pair === chosen) &&
+    (!res || (res === 'win' ? netOf(r) >= 0 : netOf(r) < 0)) &&
+    (!q || [r.note, r.pair, (r.tags || []).join(' ')].join(' ').toLowerCase().includes(q)));
+  const sum = document.getElementById('log-sum');
+  if (!shown.length) { sum.textContent = ''; list.innerHTML = `<div class="no-data">${t('log_none')}</div>`; return; }
+  const total = shown.reduce((s, x) => s + netOf(x.r), 0);
+  sum.innerHTML = `${t('log_found', shown.length)} · <b style="color:${total >= 0 ? clrProfit() : clrLoss()}">${fmtUsd(total)}</b>`;
+  const page = shown.slice(0, logShown);
+  const dayTot = {}; shown.forEach(x => { const d = dayTot[x.key] || (dayTot[x.key] = {n: 0, p: 0}); d.n++; d.p += netOf(x.r); });
+  let html = '', last = '';
+  page.forEach(({key, r}) => {
+    if (key !== last) {
+      last = key; const d = dayTot[key];
+      html += `<div class="log-day"><span>${key.split('-').reverse().join('/')}</span><span>${d.n === 1 && LANGS.ana === 'en' ? '1 trade' : t('log_trades', d.n)} · <b style="color:${d.p >= 0 ? clrProfit() : clrLoss()}">${fmtUsd(d.p)}</b></span></div>`;
+    }
     const net = r.netPnl ?? r.pnl;
-    return `<button type="button" class="log-item" onclick="openDay('${key}')">
-      <div class="log-head"><span>${key.split('-').reverse().join('/')} · ${escHtml(r.pair || '—')} ${r.emotion ? EMO_MAP[r.emotion] + ' ' + EMO_LABELS[r.emotion] : ''}</span>
+    html += `<button type="button" class="log-item" onclick="openDay('${key}')">
+      <div class="log-head"><span>${escHtml(r.pair || '—')} ${r.emotion ? EMO_MAP[r.emotion] + ' ' + EMO_LABELS[r.emotion] : ''}</span>
         <b style="color:${Number(net) >= 0 ? clrProfit() : clrLoss()}">${net === null || net === undefined ? '' : fmtUsd(net)}</b></div>
       ${r.tags && r.tags.length ? `<div class="log-tags">${escHtml(r.tags.join(', '))}</div>` : ''}
       ${r.note ? `<div class="log-note">${escHtml(r.note)}</div>` : ''}
     </button>`;
-  }).join('') + (shown.length > 100 ? `<div class="no-data">แสดง 100 จาก ${shown.length} รายการ</div>` : '');
+  });
+  if (shown.length > page.length) html += `<button type="button" class="log-more" onclick="logMore()">${t('log_more')} · ${t('log_left', shown.length - page.length)}</button>`;
+  list.innerHTML = html;
 }
 
 // ── SAVE THE CALENDAR AS A PICTURE ──
