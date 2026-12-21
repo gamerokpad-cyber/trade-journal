@@ -1956,6 +1956,11 @@ function fmt(val) {
   const n = Number(val);
   return (n >= 0 ? "+" : "") + n.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 }
+function fmtUsd(val) {
+  if (val === null || val === undefined || val === "") return "";
+  const n = Number(val);
+  return (n < 0 ? "-" : "+") + "$" + Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+}
 function fmtMoney(n) {
   return Number(n).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 }
@@ -2148,7 +2153,7 @@ function updateStats() {
   const totalTrades = wins+losses;
   const wr = totalTrades>0?Math.round(wins/totalTrades*100):null;
   const pe = document.getElementById("stat-pnl");
-  const peTxt = tradeDays>0?fmt(totalPnl):"—";
+  const peTxt = tradeDays>0?fmtUsd(totalPnl):"—";
   if(pe) pe.style.color = totalPnl>=0?clrProfit():clrLoss();
   animateCounter(pe, peTxt);
   const wrEl = document.getElementById("stat-wr");
@@ -2175,10 +2180,10 @@ function updateStats() {
   }
   const avgWinEl = document.getElementById("stat-avg-win");
   if(avgWinEl) avgWinEl.style.color = clrProfit();
-  animateCounter(avgWinEl, wins>0 ? fmt(winSum/wins) : "—");
+  animateCounter(avgWinEl, wins>0 ? fmtUsd(winSum/wins) : "—");
   const avgLossEl = document.getElementById("stat-avg-loss");
   if(avgLossEl) avgLossEl.style.color = clrLoss();
-  animateCounter(avgLossEl, losses>0 ? fmt(lossSum/losses) : "—");
+  animateCounter(avgLossEl, losses>0 ? fmtUsd(lossSum/losses) : "—");
 }
 
 const EMO_MAP = {calm:"😌",confident:"💪",fomo:"😰",revenge:"😤",fear:"😨",greedy:"🤑"};
@@ -2557,7 +2562,7 @@ function renderPnlCurve(entries) {
       <!-- end dot -->
       <circle cx="${px(points.length-1).toFixed(1)}" cy="${py(lastPt.val).toFixed(1)}" r="3" fill="${lineColor}"/>
       <!-- end label -->
-      <text x="${(px(points.length-1)+6).toFixed(1)}" y="${(py(lastPt.val)+4).toFixed(1)}" fill="${lineColor}" font-size="10" font-family="DM Mono, monospace">${fmt(lastPt.val)}</text>
+      <text x="${(px(points.length-1)+6).toFixed(1)}" y="${(py(lastPt.val)+4).toFixed(1)}" fill="${lineColor}" font-size="10" font-family="DM Mono, monospace">${fmtUsd(lastPt.val)}</text>
     </svg>`;
 }
 
@@ -2586,7 +2591,7 @@ function renderPairBreakdown(entries) {
     return `<div class="pair-row">
       <div class="pair-name">${escHtml(pair)}</div>
       <div class="pair-bar-bg"><div class="pair-bar-fill" style="width:${pct}%;background:${colorBg};border-right:2px solid ${color}60"></div></div>
-      <div class="pair-pnl" style="color:${color}">${fmt(d.pnl)}</div>
+      <div class="pair-pnl" style="color:${color}">${fmtUsd(d.pnl)}</div>
       <div class="pair-count">${t('wrs')} ${wr}%</div>
     </div>`;
   }).join("")}</div>`;
@@ -2617,7 +2622,7 @@ function renderEmotionAnalysis(entries) {
     return `<div class="emo-row">
       <div class="emo-icon">${EMO_MAP[emo]}</div>
       <div class="emo-stat">
-        <div class="emo-name">${escHtml((EMO_LABELS[emo]||emo).toUpperCase())} · ${d.total} ${tn(d.total,'trades','trade1')} · <b style="color:${d.pnl>=0?clrProfit():clrLoss()}">${fmt(d.pnl)}</b> (${t('avg')} ${fmt(d.pnl/d.total)})</div>
+        <div class="emo-name">${escHtml((EMO_LABELS[emo]||emo).toUpperCase())} · ${d.total} ${tn(d.total,'trades','trade1')} · <b style="color:${d.pnl>=0?clrProfit():clrLoss()}">${fmtUsd(d.pnl)}</b> (${t('avg')} ${fmtUsd(d.pnl/d.total)})</div>
         <div class="emo-bar-bg"><div class="emo-bar-fill" style="width:${wr}%;background:${color}50;border-right:2px solid ${color}"></div></div>
       </div>
       <div class="emo-wr" style="color:${color}">${wr}%</div>
@@ -2679,7 +2684,7 @@ function renderTagWinRate(entries) {
       </div>
       <div class="tag-wr-pct" style="color:${color}">${wrDisplay}</div>
       <div class="tag-wr-meta">${wlStr}</div>
-      <div class="tag-wr-meta" style="color:${pnlColor};text-align:right">${d.pnl >= 0 ? "+" : ""}${d.pnl.toFixed(0)}</div>
+      <div class="tag-wr-meta" style="color:${pnlColor};text-align:right">${fmtUsd(Math.round(d.pnl))}</div>
     </div>`;
   }).join("")}</div>`;
 }
@@ -2768,7 +2773,7 @@ function renderDrawdown(entries) {
     <div class="dd-stats">
       <div class="dd-stat">
         <div class="dd-stat-label">${t('dd_dd')}</div>
-        <div class="dd-stat-val" style="color:${clrLoss()}">-${fmtMoney(maxDD)}</div>
+        <div class="dd-stat-val" style="color:${clrLoss()}">-\$${fmtMoney(maxDD)}</div>
       </div>
       <div class="dd-stat">
         <div class="dd-stat-label">${t('dd_ws')}</div>
@@ -3130,7 +3135,7 @@ function toggleRow(i) {
 function rowSummary(row) {
   const net = row.netPnl ?? row.pnl;
   const parts = [escHtml(row.pair || 'ยังไม่เลือกคู่')];
-  if (net !== null && net !== undefined) parts.push(`<b style="color:${net>=0?clrProfit():clrLoss()}">${fmt(net)}</b>`);
+  if (net !== null && net !== undefined) parts.push(`<b style="color:${net>=0?clrProfit():clrLoss()}">${fmtUsd(net)}</b>`);
   if (row.emotion) parts.push(EMO_MAP[row.emotion] || '');
   if (row.tags && row.tags.length) parts.push(escHtml(row.tags.join(', ')));
   if (row.note) parts.push('📝');
@@ -3248,7 +3253,7 @@ function renderJournalLog(entries) {
     const net = r.netPnl ?? r.pnl;
     return `<button type="button" class="log-item" onclick="openDay('${key}')">
       <div class="log-head"><span>${key.split('-').reverse().join('/')} · ${escHtml(r.pair || '—')} ${r.emotion ? EMO_MAP[r.emotion] + ' ' + EMO_LABELS[r.emotion] : ''}</span>
-        <b style="color:${Number(net) >= 0 ? clrProfit() : clrLoss()}">${net === null || net === undefined ? '' : fmt(net)}</b></div>
+        <b style="color:${Number(net) >= 0 ? clrProfit() : clrLoss()}">${net === null || net === undefined ? '' : fmtUsd(net)}</b></div>
       ${r.tags && r.tags.length ? `<div class="log-tags">${escHtml(r.tags.join(', '))}</div>` : ''}
       ${r.note ? `<div class="log-note">${escHtml(r.note)}</div>` : ''}
     </button>`;
