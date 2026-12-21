@@ -554,7 +554,7 @@ body {
 .day-headers-5 { display: grid; grid-template-columns: repeat(5,1fr); gap: 5px; margin-bottom: 5px; }
 .day-headers-7 { display: grid; grid-template-columns: repeat(7,1fr); gap: 5px; margin-bottom: 5px; }
 .day-header { text-align: center; font-size: 10px; color: var(--ink-faint); letter-spacing: 2px; padding: 4px 0; }
-.day-header.weekend { color: var(--ink-ghost); }
+.day-header.weekend { color: var(--ink-faint); }
 .calendar-5 { display: grid; grid-template-columns: repeat(5,1fr); gap: 5px; }
 .calendar-7 { display: grid; grid-template-columns: repeat(7,1fr); gap: 5px; }
 .day-cell {
@@ -574,7 +574,8 @@ body {
 .day-cell.loss:active { border-color: var(--loss); }
 .day-cell.today { border-color: var(--gold) !important; box-shadow: 0 0 0 2px var(--gold-pale), var(--shadow); }
 .day-cell.empty { background: transparent; border-color: transparent; cursor: default; pointer-events: none; box-shadow: none; }
-.day-cell.weekend-cell { background: var(--bg); border-color: var(--bg-deep); opacity: 0.6; }
+.day-cell.weekend-cell { background: color-mix(in srgb, var(--bg-deep) 45%, var(--bg-card)); border-color: var(--ink-ghost); opacity: 1; }
+.day-cell.weekend-cell .day-num { color: var(--ink-mid); }
 .day-num { font-size: 11px; color: var(--ink-faint); margin-bottom: 3px; }
 .day-num.is-today { color: var(--gold); font-weight: 600; }
 .day-pnl { font-size: 12px; font-weight: 500; }
@@ -1169,6 +1170,9 @@ body.cal-th .logo-sub,body.cal-th .trader-label{font-size:12px !important;letter
   .analysis-summary-row2 { grid-template-columns: repeat(2,1fr); }
   .day-cell { min-height: 70px; padding: 6px; }
   .day-pnl { font-size: 11px; }
+  .calendar-7 { gap: 3px; }
+  .calendar-7 .day-cell { padding: 5px 2px; min-height: 64px; }
+  .calendar-7 .day-pnl { font-size: 10px; letter-spacing: -0.3px; }
   .logo { font-size: 24px; }
   .capital-bar { grid-template-columns: 1fr; gap: 14px; padding: 14px; }
   .capital-mid, .capital-right { border-left: none; padding-left: 0; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 12px; }
@@ -1834,7 +1838,7 @@ const ACTIVE_JOURNAL_KEY = "trading-journal-active-id";
 
 let trades = {};
 let capital = 0;
-let showWeekend = false;
+let showWeekend = true; // on by default (weekend trading e.g. BTC); the saved choice below overrides
 const TECHNIQUE_KEY = 'tradelog-techniques';
 const DEFAULT_TECHNIQUES = ['SMC','FVG','Day Trade','Scalping'];
 function getTechniques() {
@@ -2087,10 +2091,24 @@ function jmDeleteJournal(id) {
 }
 
 // ── WEEKEND TOGGLE ──
+// Sat/Sun are always shown when this month has a weekend entry (or today is a weekend), so nothing can be hidden.
+function weekendHasData() {
+  const mk = `${curYear}-${String(curMonth+1).padStart(2,"0")}-`;
+  const now = new Date();
+  if (now.getFullYear() === curYear && now.getMonth() === curMonth && (now.getDay() === 0 || now.getDay() === 6)) return true;
+  return Object.keys(trades).some(k => {
+    if (!k.startsWith(mk)) return false;
+    const dow = new Date(curYear, curMonth, Number(k.slice(8))).getDay();
+    if (dow !== 0 && dow !== 6) return false;
+    const t = trades[k];
+    return !!t && ((t.tradeList && t.tradeList.length) || (t.pnl !== null && t.pnl !== undefined && t.pnl !== "") || t.note || t.emotion || (t.tags && t.tags.length));
+  });
+}
+function weekendOn() { return showWeekend || weekendHasData(); }
 function toggleWeekend() {
-  showWeekend = !showWeekend;
+  showWeekend = !weekendOn();
   localStorage.setItem(WEEKEND_KEY, showWeekend?"1":"0");
-  document.getElementById("btn-weekend").classList.toggle("active", showWeekend);
+  document.getElementById("btn-weekend").classList.toggle("active", weekendOn());
   renderCalendar();
   markMeta('settings'); cloudSave();
 }
@@ -2460,13 +2478,16 @@ function renderCalendar() {
   cal.innerHTML = "";
 
   // Update weekend button state
-  document.getElementById("btn-weekend").classList.toggle("active", showWeekend);
+  const wkOn = weekendOn();
+  const wkBtn = document.getElementById("btn-weekend");
+  wkBtn.classList.toggle("active", wkOn);
+  wkBtn.title = (!showWeekend && wkOn) ? "Shown because this month has a Sat/Sun entry" : "";
 
-  const cols = showWeekend ? 7 : 5;
-  if(cal) cal.className = showWeekend ? "calendar-7" : "calendar-5";
+  const cols = wkOn ? 7 : 5;
+  if(cal) cal.className = wkOn ? "calendar-7" : "calendar-5";
 
   // Headers
-  if (showWeekend) {
+  if (wkOn) {
     if(hdrs) hdrs.className = "day-headers-7";
     hdrs.innerHTML = `<div class="day-header weekend">Sun</div><div class="day-header">Mon</div><div class="day-header">Tue</div><div class="day-header">Wed</div><div class="day-header">Thu</div><div class="day-header">Fri</div><div class="day-header weekend">Sat</div>`;
   } else {
@@ -2478,7 +2499,7 @@ function renderCalendar() {
   const todayStr = dayKey(today.getFullYear(), today.getMonth(), today.getDate());
   const firstDay = new Date(curYear, curMonth, 1).getDay(); // 0=Sun
 
-  if (showWeekend) {
+  if (wkOn) {
     // 7-col: offset by Sunday=0
     for (let i=0;i<firstDay;i++) { const e=document.createElement("div"); e.className="day-cell empty"; cal.appendChild(e); }
     for (let d=1;d<=dim;d++) {
@@ -2505,6 +2526,15 @@ function renderCalendar() {
   updateDailyHpBar();
 }
 
+// On a phone with 7 columns the cells are about 40px wide: show 1,234.5 as 1.2K so it never gets cut off.
+function calPnl(abs, cal) {
+  if (abs >= 1000 && cal && cal.classList.contains("calendar-7") && window.innerWidth <= 480) {
+    const k = abs / 1000; return (k >= 100 ? Math.round(k) : k.toFixed(1).replace(/\.0$/, "")) + "K";
+  }
+  return fmtMoney(abs);
+}
+let _calNarrow = window.innerWidth <= 480;
+window.addEventListener("resize", () => { const nw = window.innerWidth <= 480; if (nw !== _calNarrow) { _calNarrow = nw; try { renderCalendar(); } catch(e) {} } });
 function renderDayCell(cal, d, key, todayStr, isWeekend) {
   const t = trades[key];
   const pnl = t ? getDayPnl(t) : null;
@@ -2527,7 +2557,7 @@ function renderDayCell(cal, d, key, todayStr, isWeekend) {
   let html = `<div class="day-num${isToday?" is-today":""}">${d}</div>`;
   if (hasPnl) {
     const tradeCount = t.tradeList ? t.tradeList.filter(r=>r.pnl!==null).length : 1;
-    html += `<div class="day-pnl" style="color:${pnl>=0?clrProfit():clrLoss()}">${pnl<0?"-":"+"}$${fmtMoney(Math.abs(pnl))}</div>`;
+    html += `<div class="day-pnl" style="color:${pnl>=0?clrProfit():clrLoss()}">${pnl<0?"-":"+"}$${calPnl(Math.abs(pnl), cal)}</div>`;
     html += `<div class="day-trade-count">${tradeCount} ${tradeCount===1?'trade':'trades'}</div>`;
     if (t.pairs) {
       const pairList = t.pairs.split(",").map(p=>p.trim()).filter(Boolean);
@@ -3458,7 +3488,7 @@ function calendarCanvas() {
   const c = dark
     ? {bg:'#0f0f12', cell:'#17181d', line:'#2a2b33', ink:'#e0d8c8', faint:'#7d7a74', win:'#12261b', loss:'#2a1416'}
     : {bg:'#f4f0e8', cell:'#fcfaf5', line:'#c4ccda', ink:'#1A2235', faint:'#7b8496', win:'#e6f0ea', loss:'#f6e4e6'};
-  const cols = showWeekend ? 7 : 5;
+  const cols = weekendOn() ? 7 : 5;
   const cells = [...document.querySelectorAll('#calendar .day-cell')];
   const W = 170, H = 130, G = 8, PAD = 24, TOP = 112;
   const rows = Math.ceil(cells.length / cols);
@@ -3476,7 +3506,7 @@ function calendarCanvas() {
   };
   g.font = "34px 'Bebas Neue', sans-serif"; g.fillStyle = c.ink;
   g.fillText(`${MONTHS[curMonth].toUpperCase()} ${curYear}`, width/2, 52);
-  const days = showWeekend ? ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'] : ['Mon','Tue','Wed','Thu','Fri'];
+  const days = weekendOn() ? ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'] : ['Mon','Tue','Wed','Thu','Fri'];
   days.forEach((d, i) => text(d, PAD + i*(W+G) + W/2, 92, 14, c.faint));
   cells.forEach((el, i) => {
     if (el.classList.contains('empty')) return;
