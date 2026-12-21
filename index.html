@@ -3434,7 +3434,7 @@ function logReset() { logShown = LOG_STEP; renderJournalLog(); }
 function logSearch() { clearTimeout(_logQT); _logQT = setTimeout(logReset, 200); }
 function logMore() { logShown += LOG_STEP; renderJournalLog(); }
 function renderJournalLog(entries) {
-  if (entries) { logEntriesCache = entries; logShown = LOG_STEP; }
+  if (entries) logEntriesCache = entries;
   const list = document.getElementById('log-list');
   if (!list) return;
   const emo = document.getElementById('log-emo').value;
@@ -3924,7 +3924,7 @@ async function syncMeta() {
       if (list.length) journals = list;
     }
     if (!p.meta.settings) {
-      showWeekend = !!m.showWeekend;
+      showWeekend = m.showWeekend === undefined ? showWeekend : !!m.showWeekend;
       commRate = m.commRate || 0;
       if (m.maxLossPct > 0 && m.maxLossPct <= 100) { maxLossPct = m.maxLossPct; localStorage.setItem(MAXLOSS_KEY, String(maxLossPct)); updateMaxLossLabels(); }
       if (m.traderName !== undefined && document.activeElement !== nameEl) {
