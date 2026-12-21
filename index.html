@@ -1012,6 +1012,10 @@ body.cal-th .logo-sub,body.cal-th .trader-label{font-size:12px !important;letter
 
 /* Calendar strip 4-col */
 .cal-cap-sublabel { font-size: 8px; letter-spacing: 1px; color: rgba(252,165,165,0.45); margin-top: 1px; }
+.cal-cap-pct { font-size: 10px; letter-spacing: .5px; color: rgba(255,255,255,0.7); margin-top: 1px; min-height: 12px; }
+.cal-cap-pct.profit-c { color: #86efac; }
+.cal-cap-pct.loss-c { color: #fca5a5; }
+.lang-th .cal-cap-pct { font-size: 12px; letter-spacing: 0; font-family: 'Noto Sans Thai','DM Mono',sans-serif; }
 
 /* ── DAILY HP BAR ── */
 .daily-hp-bar-wrap {
@@ -1511,6 +1515,7 @@ body.cal-th .logo-sub,body.cal-th .trader-label{font-size:12px !important;letter
       <div class="cal-cap-item">
         <div class="cal-cap-label">TOTAL P&L</div>
         <div class="cal-cap-value" id="cal-total-pnl">—</div>
+        <div class="cal-cap-pct" id="cal-total-pct"></div>
       </div>
       <div class="cal-cap-item">
         <div class="cal-cap-label">BALANCE</div>
@@ -2225,6 +2230,14 @@ function updateBalanceDisplay() {
   if (calPnlEl) {
     calPnlEl.textContent = fmtUsd(total) || "—";
     if(calPnlEl) calPnlEl.className = "cal-cap-value" + (total>0?" profit-c":total<0?" loss-c":"");
+  }
+  const calPctEl = document.getElementById("cal-total-pct");
+  if (calPctEl) {
+    if (capital > 0) {
+      const gp = (total / capital) * 100;
+      calPctEl.textContent = (gp >= 0 ? "+" : "") + gp.toFixed(2) + "% of capital";
+      calPctEl.className = "cal-cap-pct" + (gp > 0 ? " profit-c" : gp < 0 ? " loss-c" : "");
+    } else { calPctEl.textContent = ""; }
   }
   if (calBalEl) {
     calBalEl.textContent = capital>0||total!==0 ? fmtUsdBal(balance) : "—";
@@ -4217,6 +4230,7 @@ const UI_PATS = [
   [/^(\d+) trades? · (\d+)W (\d+)L$/, m => `${m[1]} ไม้ · ชนะ ${m[2]} แพ้ ${m[3]}`, /^(\d+) ไม้ · ชนะ (\d+) แพ้ (\d+)$/, m => `${m[1]} ${m[1]==1?'trade':'trades'} · ${m[2]}W ${m[3]}L`],
   [/^Week (\d+)$/, m => `สัปดาห์ ${m[1]}`, /^สัปดาห์ (\d+)$/, m => `Week ${m[1]}`],
   [/^TODAY · (.+)$/, m => `วันนี้ · ${m[1]}`, /^วันนี้ · (.+)$/, m => `TODAY · ${m[1]}`],
+  [/^([-+]?[\d.]+)% of capital$/, m => `${m[1]}% ของทุน`, /^([-+]?[\d.]+)% ของทุน$/, m => `${m[1]}% of capital`],
   [/^((?:· )?)([\d.]+)% of balance$/, m => `${m[1]}${m[2]}% ของยอดเงิน`, /^((?:· )?)([\d.]+)% ของยอดเงิน$/, m => `${m[1]}${m[2]}% of balance`],
   [/^MAX ([-+]?\$[\d,.]+)$/, m => `สูงสุด ${m[1]}`, /^สูงสุด ([-+]?\$[\d,.]+)$/, m => `MAX ${m[1]}`],
   [/^Showing 100 of (\d+) entries$/, m => `แสดง 100 จาก ${m[1]} รายการ`, /^แสดง 100 จาก (\d+) รายการ$/, m => `Showing 100 of ${m[1]} entries`],
