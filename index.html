@@ -1046,6 +1046,17 @@ body.lang-th .stat-label { font-size: 12px; } body.lang-th .dd-stat-label { font
   .header-block { flex-direction: row; align-items: center; }
   #inp-trader-name { width: 130px; font-size: 16px; }
 }
+@media (max-width: 480px) {
+  .comm-rate-strip { flex-wrap: wrap; gap: 6px 10px; }
+  .comm-rate-label { letter-spacing: 1px; white-space: nowrap; }
+  .comm-rate-left, .comm-rate-right { flex-wrap: nowrap; }
+  .comm-rate-unit, .comm-rate-badge { white-space: nowrap; }
+  .hp-header { flex-wrap: wrap; gap: 2px 10px; }
+  .hp-title { letter-spacing: 1.5px; white-space: nowrap; }
+  .hp-date-label, .hp-status-text, .hp-max-label { white-space: nowrap; }
+  .hp-footer { gap: 8px; flex-wrap: wrap; }
+  .rr-sum-grid { grid-template-columns: repeat(2,1fr) !important; row-gap: 14px !important; }
+}
 @media (hover: hover) {
   .day-cell:hover { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold-pale), var(--shadow-md); }
   .nav-btn:hover { border-color: var(--ink-mid); color: var(--ink); }
@@ -2695,7 +2706,7 @@ function renderRrSummary(entries) {
   const best = Math.max(...rrTrades.map(t => t.rr));
   const isDark = document.body.classList.contains('dark');
   el.innerHTML = `
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px">
+    <div class="rr-sum-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px">
       <div style="text-align:center">
         <div class="stat-label">${t('rr_avg')}</div>
         <div class="stat-value" style="color:var(--gold)">${avg.toFixed(2)}</div>
