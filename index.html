@@ -1076,6 +1076,10 @@ body.cal-th .logo-sub,body.cal-th .trader-label{font-size:12px !important;letter
 .dd-stat { background: var(--bg); border-radius: 7px; padding: 10px 12px; border: 1px solid var(--ink-ghost); }
 .dd-stat-label { font-size: 9px; color: var(--ink-faint); letter-spacing: 2px; margin-bottom: 4px; }
 .dd-stat-val { font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 1px; }
+.dd-stat-sub { font-size: 11px; color: var(--ink-mid); margin-top: 2px; }
+.dd-now { font-size: 13px; margin: -4px 0 8px; display:flex; gap:8px; align-items:baseline; flex-wrap:wrap; }
+.dd-now-label { font-size: 10px; letter-spacing: 1.5px; color: var(--ink-mid); }
+.dd-warn { font-size: 13px; line-height: 1.5; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--loss-bd); background: var(--loss-bg); color: var(--loss); margin-bottom: 4px; }
 
 /* Analysis period */
 .analysis-period { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
@@ -2674,6 +2678,7 @@ const I18N = {
     rrfrom:"นับจาก {n} ไม้ที่กรอก RR", rrbd:"แยกตาม RR",
     dd_dd:"ขาดทุนสะสมสูงสุด", dd_ws:"ชนะติดต่อกันมากสุด", dd_ls:"แพ้ติดต่อกันมากสุด",
     log_q:"ค้นหาในบันทึก…", log_res_all:"ทุกผลลัพธ์", log_win:"ไม้ที่ชนะ", log_loss:"ไม้ที่แพ้", log_per_all:"ทุกช่วงเวลา", log_per30:"30 วันล่าสุด", log_per90:"90 วันล่าสุด", log_found:"พบ {n} รายการ", log_more:"แสดงเพิ่ม", log_left:"เหลืออีก {n}", log_none:"ไม่พบบันทึกที่ตรงกับตัวกรอง", log_trades:"{n} ไม้",
+    dd_byday:"นับเป็นวัน:", dd_now:"ตอนนี้", dd_now_loss:"แพ้ติด {n} {u}", dd_now_win:"ชนะติด {n} {u}", dd_now_none:"ยังไม่มีสตรีค", dd_warn:"แพ้ติด {n} {u} ลองพักและทบทวนก่อนเข้าไม้ต่อไป",
     days:"วัน", day1:"วัน", trade1:"ไม้", based:"คำนวณจาก {n} วันเทรด" + "", fewdays:"ข้อมูลน้อย ตัวเลขยังไม่น่าเชื่อถือ"
   },
   en: {
@@ -2697,6 +2702,7 @@ const I18N = {
     rrfrom:"From {n} trades with RR entered", rrbd:"RR BREAKDOWN",
     dd_dd:"MAX DRAWDOWN", dd_ws:"MAX WIN STREAK", dd_ls:"MAX LOSS STREAK",
     log_q:"Search notes…", log_res_all:"All results", log_win:"Winners", log_loss:"Losers", log_per_all:"All time", log_per30:"Last 30 days", log_per90:"Last 90 days", log_found:"{n} entries found", log_more:"Show more", log_left:"{n} left", log_none:"No entries match the filters", log_trades:"{n} trades",
+    dd_byday:"By day:", dd_now:"RIGHT NOW", dd_now_loss:"Losing streak: {n} {u}", dd_now_win:"Winning streak: {n} {u}", dd_now_none:"No active streak", dd_warn:"{n} {u} lost in a row. Consider a break and a review before the next trade.",
     days:"DAYS", day1:"DAY", trade1:"trade", based:"Based on {n} trading days", fewdays:"Few days of data, numbers not reliable yet"
   }
 };
@@ -2992,34 +2998,58 @@ function renderRrSummary(entries) {
 function renderDrawdown(entries) {
   const el = document.getElementById("drawdown-section");
   if (!entries.length) { el.innerHTML = `<div class="no-data">${t('nodata')}</div>`; return; }
-  // Compute drawdown
-  let peak=0, maxDD=0, cum=0;
-  let curStreak=0, maxWin=0, maxLoss=0, curWin=0, curLoss=0;
+  // Drawdown is measured on the running total by day; streaks are counted per trade (and per day as a side note).
+  let peak=0, maxDD=0, ddPeak=0, cum=0;
+  let dWin=0, dLoss=0, maxDWin=0, maxDLoss=0;
+  let tWin=0, tLoss=0, maxTWin=0, maxTLoss=0;
   entries.forEach(([,v])=>{
     const p = getDayPnl(v);
     cum += p;
     if (cum > peak) peak = cum;
     const dd = peak - cum;
-    if (dd > maxDD) maxDD = dd;
-    if (p > 0) { curWin++; curLoss=0; if(curWin>maxWin) maxWin=curWin; }
-    else if (p < 0) { curLoss++; curWin=0; if(curLoss>maxLoss) maxLoss=curLoss; }
-    else { curWin=0; curLoss=0; }
+    if (dd > maxDD) { maxDD = dd; ddPeak = peak; }
+    if (p > 0) { dWin++; dLoss=0; if(dWin>maxDWin) maxDWin=dWin; }
+    else if (p < 0) { dLoss++; dWin=0; if(dLoss>maxDLoss) maxDLoss=dLoss; }
+    else { dWin=0; dLoss=0; }
+    const rows = (v.tradeList && v.tradeList.length)
+      ? v.tradeList.map(r => (r.netPnl !== null && r.netPnl !== undefined) ? r.netPnl : r.pnl).filter(x => x !== null && x !== undefined && x !== "").map(Number)
+      : [p];
+    rows.forEach(x => {
+      if (x > 0) { tWin++; tLoss=0; if(tWin>maxTWin) maxTWin=tWin; }
+      else if (x < 0) { tLoss++; tWin=0; if(tLoss>maxTLoss) maxTLoss=tLoss; }
+      else { tWin=0; tLoss=0; }
+    });
   });
+  const unit = n => tn(n, 'trades', 'trade1');
+  const dayUnit = n => tn(n, 'days', 'day1');
+  const cap = Number(capital) || 0;
+  const ddPct = (maxDD > 0 && cap + ddPeak > 0) ? ` <span style="font-size:13px">(-${(maxDD / (cap + ddPeak) * 100).toFixed(1)}%)</span>` : '';
+  const ddVal = maxDD > 0 ? `-$${fmtMoney(maxDD)}${ddPct}` : `$0`;
+  const sub = (n) => `<div class="dd-stat-sub">${t('dd_byday')} ${n} ${dayUnit(n)}</div>`;
+  let now = '', warn = '';
+  if (tLoss > 0) { now = `<span style="color:${clrLoss()}">${t('dd_now_loss', tLoss).replace('{u}', unit(tLoss))}</span>`; }
+  else if (tWin > 0) { now = `<span style="color:${clrProfit()}">${t('dd_now_win', tWin).replace('{u}', unit(tWin))}</span>`; }
+  else { now = t('dd_now_none'); }
+  if (tLoss >= 3) warn = `<div class="dd-warn">⚠ ${t('dd_warn', tLoss).replace('{u}', unit(tLoss))}</div>`;
   el.innerHTML = `
     <div class="dd-stats">
       <div class="dd-stat">
         <div class="dd-stat-label">${t('dd_dd')}</div>
-        <div class="dd-stat-val" style="color:${clrLoss()}">-\$${fmtMoney(maxDD)}</div>
+        <div class="dd-stat-val" style="color:${maxDD > 0 ? clrLoss() : 'var(--ink-mid)'}">${ddVal}</div>
       </div>
       <div class="dd-stat">
         <div class="dd-stat-label">${t('dd_ws')}</div>
-        <div class="dd-stat-val" style="color:${clrProfit()}">${maxWin} ${tn(maxWin,'days','day1')}</div>
+        <div class="dd-stat-val" style="color:${clrProfit()}">${maxTWin} ${unit(maxTWin)}</div>
+        ${sub(maxDWin)}
       </div>
       <div class="dd-stat">
         <div class="dd-stat-label">${t('dd_ls')}</div>
-        <div class="dd-stat-val" style="color:${clrLoss()}">${maxLoss} ${tn(maxLoss,'days','day1')}</div>
+        <div class="dd-stat-val" style="color:${clrLoss()}">${maxTLoss} ${unit(maxTLoss)}</div>
+        ${sub(maxDLoss)}
       </div>
     </div>
+    <div class="dd-now"><span class="dd-now-label">${t('dd_now')}</span> ${now}</div>
+    ${warn}
     <div style="font-size:12px;color:var(--ink-mid);margin-top:10px">
       ${t('based', entries.length)}${entries.length<7?' · '+t('fewdays'):''}
     </div>`;
