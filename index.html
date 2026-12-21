@@ -779,8 +779,8 @@ body {
 .a-sec { display:flex; align-items:center; gap:12px; margin: 30px 0 14px; }
 .a-sec b { font-family:'Bebas Neue','Noto Sans Thai',sans-serif; font-weight:400; font-size:30px; letter-spacing:2px; color: var(--gold); }
 .a-sec i { flex:1; height:1px; background: linear-gradient(90deg,var(--gold),transparent); opacity:.4; }
-body.lang-th .stat-label, body.lang-th .dd-stat-label, body.lang-th .tag-wr-meta, body.lang-th .pair-count, body.lang-th .analysis-title small { letter-spacing: 0; font-family:'Noto Sans Thai','DM Mono',sans-serif; }
-body.lang-th .stat-label { font-size: 12px; } body.lang-th .dd-stat-label { font-size: 11px; }
+.lang-th .stat-label, .lang-th .dd-stat-label, .lang-th .tag-wr-meta, .lang-th .pair-count, .lang-th .analysis-title small { letter-spacing: 0; font-family:'Noto Sans Thai','DM Mono',sans-serif; }
+.lang-th .stat-label { font-size: 12px; } .lang-th .dd-stat-label { font-size: 11px; }
 .lang-sw { margin-left:auto; display:flex; gap:0; }
 .lang-sw button { background: var(--bg-card); border:1px solid var(--ink-ghost); color: var(--ink-faint); padding:5px 10px; cursor:pointer; font-family:'DM Mono',monospace; font-size:10px; letter-spacing:1px; }
 .lang-sw button:first-child { border-radius:5px 0 0 5px; } .lang-sw button:last-child { border-radius:0 5px 5px 0; border-left:0; }
@@ -1284,7 +1284,6 @@ body.lang-th .stat-label { font-size: 12px; } body.lang-th .dd-stat-label { font
         <div class="logo-sub">DAILY JOURNAL</div>
       </div>
       <div class="header-right">
-        <div class="lang-sw" style="margin:0 0 6px auto"><button id="lang-th" onclick="setLang('th')">TH</button><button id="lang-en" onclick="setLang('en')">EN</button></div>
         <div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;">
           <div class="trader-label">TRADER</div>
           <input type="text" id="inp-trader-name" placeholder="YOUR NAME" oninput="saveTraderName()"/>
@@ -1317,6 +1316,7 @@ body.lang-th .stat-label { font-size: 12px; } body.lang-th .dd-stat-label { font
 
   <!-- ═══ CALENDAR TAB ═══ -->
   <div class="tab-panel active" id="tab-calendar">
+    <div class="lang-sw" data-page="cal" style="display:flex;justify-content:flex-end;margin:0 0 8px"><button data-l="th" onclick="setLang('th','cal')">TH</button><button data-l="en" onclick="setLang('en','cal')">EN</button></div>
 
     <!-- Mini capital strip -->
     <div class="cal-capital-strip">
@@ -1410,6 +1410,7 @@ body.lang-th .stat-label { font-size: 12px; } body.lang-th .dd-stat-label { font
 
   <!-- ═══ ANALYSIS TAB ═══ -->
   <div class="tab-panel" id="tab-analysis">
+    <div class="lang-sw" data-page="ana" style="display:flex;justify-content:flex-end;margin:0 0 8px"><button data-l="th" onclick="setLang('th','ana')">TH</button><button data-l="en" onclick="setLang('en','ana')">EN</button></div>
 
     <!-- Capital & Balance -->
     <div class="capital-bar">
@@ -2490,19 +2491,25 @@ const I18N = {
     days:"DAYS", day1:"DAY", trade1:"trade", based:"Based on {n} trading days", fewdays:"Few days of data, numbers not reliable yet"
   }
 };
-let LANG = document.documentElement.lang === "en" ? "en" : "th"; // one page per language: index.html = TH, en.html = EN
+function _ldLang(k){ try { const v = localStorage.getItem(k) || localStorage.getItem("tjLang"); return v === "en" ? "en" : "th"; } catch(e) { return "th"; } }
+const LANGS = { cal: _ldLang("tjLangCal"), ana: _ldLang("tjLangAna") }; // language is chosen per page: cal = calendar page, ana = analysis page
+let LANG = LANGS.cal; // language of the node being translated right now
 function tn(n, k, k1) { return n === 1 ? t(k1) : t(k); }
-function t(k, n) { let s = (I18N[LANG] && I18N[LANG][k]) || I18N.en[k] || k; return n === undefined ? s : s.replace("{n}", n); }
+function t(k, n) { let s = (I18N[LANGS.ana] && I18N[LANGS.ana][k]) || I18N.en[k] || k; return n === undefined ? s : s.replace("{n}", n); }
 function applyLang() {
-  document.body.classList.toggle("lang-th", LANG === "th");
+  [["tab-calendar","cal"],["tab-analysis","ana"]].forEach(([id,p]) => {
+    const el = document.getElementById(id); if (el) el.classList.toggle("lang-th", LANGS[p] === "th");
+    document.querySelectorAll('.lang-sw[data-page="' + p + '"] button').forEach(b => b.classList.toggle("active", b.dataset.l === LANGS[p]));
+  });
   document.querySelectorAll("[data-i18n]").forEach(e => { e.textContent = t(e.dataset.i18n); });
-  ["th","en"].forEach(l => { const b = document.getElementById("lang-" + l); if (b) b.classList.toggle("active", l === LANG); });
 }
-function setLang(l) {
-  l = l === "en" ? "en" : "th";
-  if (l === LANG) return;
-  try { localStorage.setItem("tjLang", l); } catch(e) {}
-  location.href = l === "en" ? "en.html" : "./";
+function setLang(l, page) {
+  page = page === "ana" ? "ana" : "cal";
+  LANGS[page] = l === "en" ? "en" : "th";
+  try { localStorage.setItem(page === "ana" ? "tjLangAna" : "tjLangCal", LANGS[page]); } catch(e) {}
+  applyLang();
+  try { uiTranslateAll(); } catch(e) {}
+  if (page === "ana") { try { renderAnalysis(); } catch(e) {} }
 }
 
 function renderAnalysis() {
@@ -3963,7 +3970,9 @@ function uiTrText(s) {
   }
   return null;
 }
+function uiLangOf(n) { const el = n.nodeType === 1 ? n : n.parentElement; return (el && el.closest && el.closest("#tab-analysis")) ? LANGS.ana : LANGS.cal; }
 function uiTrNode(n) {
+  LANG = uiLangOf(n);
   const v = n.nodeValue; if (!v || v.length > 200) return;
   const r = uiTrText(v);
   const p = n.parentElement;
@@ -3972,6 +3981,7 @@ function uiTrNode(n) {
 }
 const UI_ATTRS = ['placeholder', 'title', 'aria-label'];
 function uiTrAttrs(el) {
+  LANG = uiLangOf(el);
   UI_ATTRS.forEach(a => { const v = el.getAttribute && el.getAttribute(a); if (v) { const r = uiTrText(v); if (r !== null && r !== v) el.setAttribute(a, r); } });
 }
 function uiTrTree(root) {
@@ -4003,10 +4013,10 @@ function uiStartObserver() {
 function uiTranslateAll() {
   if (_uiObs) _uiObs.disconnect();
   uiTrTree(document.body);
-  document.documentElement.lang = LANG;
+  document.documentElement.lang = LANGS.cal;
   if (_uiObs) _uiObs.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: UI_ATTRS });
 }
-function L(th, en) { return LANG === 'en' ? en : th; }
+function L(th, en) { return LANGS.cal === 'en' ? en : th; }
 document.addEventListener("DOMContentLoaded", () => { uiTranslateAll(); uiStartObserver(); });
 
 document.addEventListener("DOMContentLoaded", applyLang);
