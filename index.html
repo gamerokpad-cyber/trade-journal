@@ -1005,6 +1005,9 @@ body.cal-th .logo-sub,body.cal-th .trader-label{font-size:12px !important;letter
 .tag-wr-keys > span { white-space: nowrap; }
 .tag-wr-keys i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; }
 .tag-wr-pct { margin-left: auto; font-size: 13px; font-weight: 600; color: var(--ink); }
+.tag-wr-total { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; border-top: 2px solid var(--ink-ghost); margin-top: 16px; padding-top: 12px; font-size: 14px; font-weight: 600; color: var(--ink); }
+.tag-wr-total i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 7px; background: var(--gold); }
+.tag-wr-total b { font-size: 17px; white-space: nowrap; }
 
 /* Max daily loss bar (analysis) */
 .max-loss-bar {
@@ -2726,7 +2729,7 @@ const I18N = {
     rr_avg:"RR เฉลี่ย", rr_avgwin:"RR เฉลี่ย (ไม้ชนะ)", rr_wr:"ชนะกี่ %", rr_best:"RR ดีที่สุด",
     rrfrom:"นับจาก {n} ไม้ที่กรอก RR", rrbd:"แยกตาม RR",
     dd_dd:"ขาดทุนสะสมสูงสุด", dd_ws:"ชนะติดต่อกันมากสุด", dd_ls:"แพ้ติดต่อกันมากสุด",
-    log_q:"ค้นหาในบันทึก…", log_res_all:"ทุกผลลัพธ์", log_win:"ไม้ที่ชนะ", log_loss:"ไม้ที่แพ้", log_be:"ไม้หน้าทุน", log_be_tag:"หน้าทุน", tg_win:"ชนะ", tg_loss:"แพ้", tg_rate:"ชนะ {n}%", tg_few:"ยังน้อยไป สรุปไม่ได้", be_notag:"ไม่ระบุเทคนิค", log_per_all:"ทุกช่วงเวลา", log_per30:"30 วันล่าสุด", log_per90:"90 วันล่าสุด", log_found:"พบ {n} รายการ", log_more:"แสดงเพิ่ม", log_left:"เหลืออีก {n}", log_none:"ไม่พบบันทึกที่ตรงกับตัวกรอง", log_trades:"{n} ไม้",
+    log_q:"ค้นหาในบันทึก…", log_res_all:"ทุกผลลัพธ์", log_win:"ไม้ที่ชนะ", log_loss:"ไม้ที่แพ้", log_be:"ไม้หน้าทุน", log_be_tag:"หน้าทุน", tg_win:"ชนะ", tg_loss:"แพ้", tg_rate:"ชนะ {n}%", be_total:"ไม้หน้าทุนรวม {n} {u}", tg_few:"ยังน้อยไป สรุปไม่ได้", be_notag:"ไม่ระบุเทคนิค", log_per_all:"ทุกช่วงเวลา", log_per30:"30 วันล่าสุด", log_per90:"90 วันล่าสุด", log_found:"พบ {n} รายการ", log_more:"แสดงเพิ่ม", log_left:"เหลืออีก {n}", log_none:"ไม่พบบันทึกที่ตรงกับตัวกรอง", log_trades:"{n} ไม้",
     dd_byday:"นับเป็นวัน:", dd_now:"ตอนนี้", dd_now_loss:"แพ้ติด {n} {u}", dd_now_win:"ชนะติด {n} {u}", dd_now_none:"ยังไม่มีสตรีค", dd_warn:"แพ้ติด {n} {u} ลองพักและทบทวนก่อนเข้าไม้ต่อไป",
     days:"วัน", day1:"วัน", trade1:"ไม้", based:"คำนวณจาก {n} วันเทรด" + "", fewdays:"ข้อมูลน้อย ตัวเลขยังไม่น่าเชื่อถือ"
   },
@@ -2750,7 +2753,7 @@ const I18N = {
     rr_avg:"AVG RR", rr_avgwin:"AVG RR (WIN)", rr_wr:"WIN RATE", rr_best:"BEST RR",
     rrfrom:"From {n} trades with RR entered", rrbd:"RR BREAKDOWN",
     dd_dd:"MAX DRAWDOWN", dd_ws:"MAX WIN STREAK", dd_ls:"MAX LOSS STREAK",
-    log_q:"Search notes…", log_res_all:"All results", log_win:"Winners", log_loss:"Losers", log_be:"Breakeven", log_be_tag:"BE", tg_win:"Wins", tg_loss:"Losses", tg_rate:"Win rate {n}%", tg_few:"Too few to judge", be_notag:"No technique", log_per_all:"All time", log_per30:"Last 30 days", log_per90:"Last 90 days", log_found:"{n} entries found", log_more:"Show more", log_left:"{n} left", log_none:"No entries match the filters", log_trades:"{n} trades",
+    log_q:"Search notes…", log_res_all:"All results", log_win:"Winners", log_loss:"Losers", log_be:"Breakeven", log_be_tag:"BE", tg_win:"Wins", tg_loss:"Losses", tg_rate:"Win rate {n}%", be_total:"Breakeven total · {n} {u}", tg_few:"Too few to judge", be_notag:"No technique", log_per_all:"All time", log_per30:"Last 30 days", log_per90:"Last 90 days", log_found:"{n} entries found", log_more:"Show more", log_left:"{n} left", log_none:"No entries match the filters", log_trades:"{n} trades",
     dd_byday:"By day:", dd_now:"RIGHT NOW", dd_now_loss:"Losing streak: {n} {u}", dd_now_win:"Winning streak: {n} {u}", dd_now_none:"No active streak", dd_warn:"{n} {u} lost in a row. Consider a break and a review before the next trade.",
     days:"DAYS", day1:"DAY", trade1:"trade", based:"Based on {n} trading days", fewdays:"Few days of data, numbers not reliable yet"
   }
@@ -2961,7 +2964,13 @@ function renderTagWinRate(entries) {
   const tags = Object.entries(tagMap)
     .filter(([,d]) => d.total > 0)
     .sort(([,a],[,b]) => b.total - a.total);
-  if (!tags.length) { el.innerHTML = `<div class="no-data">${t('nostrat')}</div>`; return; }
+  // All breakeven trades of the period, including ones without a technique
+  const beList = entries.flatMap(([,v]) => (v.tradeList || []).filter(r => r.wl === "be"));
+  const beSum = beList.reduce((s, r) => s + (Number(r.netPnl ?? r.pnl) || 0), 0);
+  const beTotal = beList.length ? `<div class="tag-wr-total">
+    <span><i></i>${t('be_total').replace('{n}', beList.length).replace('{u}', tn(beList.length,'trades','trade1'))}</span>
+    <b style="color:${beSum < 0 ? clrLoss() : clrProfit()}">${fmtUsd(beSum)}</b></div>` : '';
+  if (!tags.length) { el.innerHTML = `<div class="no-data">${t('nostrat')}</div>` + beTotal; return; }
   el.innerHTML = `<div class="tag-wr-rows">${tags.map(([tag, d]) => {
     const decided = d.wins + d.losses;
     const seg = (n, c) => n ? `<i style="flex:${n};background:${c}"></i>` : '';
@@ -2981,7 +2990,7 @@ function renderTagWinRate(entries) {
         ${decided ? `<span class="tag-wr-pct">${t('tg_rate').replace('{n}', Math.round(d.wins / decided * 100))}</span>` : ''}
       </div>
     </div>`;
-  }).join("")}</div>`;
+  }).join("")}</div>` + beTotal;
 }
 
 function renderRrSummary(entries) {
