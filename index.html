@@ -52,8 +52,12 @@
 <!-- Preconnect fonts -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Bebas+Neue&family=Noto+Sans+Thai:wght@400;600&family=IBM+Plex+Sans+Thai:wght@400;600&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&text=0123456789%24%2B-.%2C%25%3A%2F%E2%88%92&display=swap" rel="stylesheet">
 <style>
+:root { --app-font: 'Oswald', 'Kanit', 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif; }
+body, button, input, select, textarea { font-family: var(--app-font); }
+
 /* ── CSS VARIABLES: Warm Ivory × Deep Navy × Champagne Gold ── */
 :root {
   --bg:        #F5F0E8;
@@ -179,7 +183,7 @@ body.dark[data-theme] .day-cell.loss { box-shadow: 0 0 0 1px var(--loss-bd); }
 body[data-theme] .overlay, body[data-theme] .jm-overlay { background: rgba(0,0,0,0.55); }
 body.dark .journal-chip.active { background: var(--gold-pale); border-color: var(--gold); color: var(--gold-lt); box-shadow: none; }
 /* theme menu */
-#theme-menu { position: fixed; top: 64px; right: 12px; z-index: 9999; background: var(--bg-card); border: 1px solid var(--ink-ghost); border-radius: 14px; padding: 10px; width: 230px; box-shadow: var(--shadow-md); display: none; font-family: 'Noto Sans Thai','DM Mono',sans-serif; }
+#theme-menu { position: fixed; top: 64px; right: 12px; z-index: 9999; background: var(--bg-card); border: 1px solid var(--ink-ghost); border-radius: 14px; padding: 10px; width: 230px; box-shadow: var(--shadow-md); display: none; font-family: var(--app-font); }
 #theme-menu.open { display: block; }
 #theme-menu .tm-title { font-size: 12px; color: var(--ink-faint); margin: 2px 4px 8px; }
 .tm-item { display: flex; align-items: center; gap: 10px; width: 100%; background: transparent; border: 1px solid transparent; border-radius: 9px; padding: 7px 8px; cursor: pointer; color: var(--ink); font-size: 13px; font-family: inherit; text-align: left; }
@@ -282,7 +286,7 @@ body {
   min-height: 100vh; min-height: 100dvh;
   background: var(--bg);
   color: var(--ink);
-  font-family: 'DM Mono', 'Noto Sans Thai', monospace;
+  font-family: var(--app-font);
   padding-top: env(safe-area-inset-top);
   padding-left: env(safe-area-inset-left);
   padding-right: env(safe-area-inset-right);
@@ -315,7 +319,7 @@ body {
   flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 4px; cursor: pointer; padding: 8px 0;
   border: none; background: transparent; color: var(--ink-faint);
-  font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 1.5px;
+  font-family: var(--app-font); font-size: 11px; letter-spacing: 1.5px;
   transition: color 0.2s, transform 0.15s;
   -webkit-tap-highlight-color: transparent;
   min-height: 44px;
@@ -340,7 +344,7 @@ body {
 .header-left { display: flex; flex-direction: column; gap: 1px; }
 .logo-lockup { display: flex; align-items: center; gap: 8px; }
 .logo-icon { width: 28px; height: 28px; flex-shrink: 0; }
-.logo { font-family: 'Bebas Neue', sans-serif; font-size: 24px; letter-spacing: 2px; color: var(--navy); line-height: 1; }
+.logo { font-weight: 600; font-family: var(--app-font); font-size: 21px; letter-spacing: 0.5px; color: var(--navy); line-height: 1; }
 .logo-sub { font-size: 9px; color: var(--ink-faint); letter-spacing: 3px; padding-left: 42px; }
 .header-right {
   display: flex; flex-direction: column; align-items: flex-end; gap: 2px;
@@ -349,8 +353,8 @@ body {
 .trader-label { font-size: 9px; color: var(--ink-faint); letter-spacing: 3px; }
 #inp-trader-name {
   background: transparent; border: none; border-bottom: 1px solid var(--ink-ghost);
-  color: var(--navy); font-family: 'Bebas Neue', sans-serif; font-size: 18px;
-  letter-spacing: 2px; padding: 0 2px 2px; width: 100px; max-width: 100%; outline: none;
+  color: var(--navy); font-weight: 600; font-family: var(--app-font); font-size: 15px;
+  letter-spacing: 0.5px; padding: 0 2px 2px; width: 100px; max-width: 100%; outline: none;
   text-align: right; transition: border-color 0.2s; min-height: 44px;
 }
 #inp-trader-name:focus { border-color: var(--gold); }
@@ -368,7 +372,7 @@ body {
   display: flex; align-items: center; gap: 6px;
   padding: 5px 12px; border-radius: 20px;
   border: 1px solid var(--ink-ghost); background: var(--bg-card);
-  color: var(--ink-faint); font-family: 'DM Mono', monospace;
+  color: var(--ink-faint); font-family: var(--app-font);
   font-size: 10px; letter-spacing: 1.5px; cursor: pointer;
   white-space: nowrap; transition: all 0.18s;
   -webkit-tap-highlight-color: transparent; min-height: 36px;
@@ -418,8 +422,8 @@ body {
   background: var(--ink-ghost); border-radius: 2px; margin: 0 auto 16px;
 }
 .jm-title {
-  font-family: 'Bebas Neue', sans-serif; font-size: 20px;
-  letter-spacing: 3px; color: var(--navy); margin-bottom: 16px;
+  font-weight: 600; font-family: var(--app-font); font-size: 17px;
+  letter-spacing: 0.5px; color: var(--navy); margin-bottom: 16px;
 }
 .jm-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
 .jm-item {
@@ -432,13 +436,13 @@ body {
 .jm-item-name {
   flex: 1; font-size: 12px; color: var(--ink); letter-spacing: 1px;
   background: transparent; border: none; outline: none;
-  font-family: 'DM Mono', monospace;
+  font-family: var(--app-font);
 }
 .jm-item-name:focus { color: var(--navy); }
 .jm-item-select {
   padding: 6px 14px; border-radius: 6px; border: 1px solid var(--ink-ghost);
   background: var(--bg-card); color: var(--ink-mid); cursor: pointer;
-  font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 1px;
+  font-family: var(--app-font); font-size: 10px; letter-spacing: 1px;
   transition: all 0.15s; min-height: 36px;
 }
 .jm-item-select:active { background: var(--navy); color: var(--gold-lt); border-color: var(--navy); }
@@ -455,14 +459,14 @@ body {
 .jm-new-inp {
   flex: 1; padding: 10px 14px; border-radius: 8px;
   border: 1px solid var(--gold); background: var(--bg);
-  color: var(--ink); font-family: 'DM Mono', monospace;
+  color: var(--ink); font-family: var(--app-font);
   font-size: 12px; outline: none; letter-spacing: 1px;
 }
 .jm-new-inp:focus { box-shadow: 0 0 0 3px var(--gold-pale); }
 .jm-add-confirm {
   padding: 10px 18px; border-radius: 8px;
   background: var(--gold); border: none; color: var(--navy);
-  font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 1px;
+  font-family: var(--app-font); font-size: 11px; letter-spacing: 1px;
   cursor: pointer; font-weight: 700; min-height: 44px; transition: all 0.15s;
 }
 .jm-add-confirm:active { background: var(--gold-lt); transform: scale(0.96); }
@@ -484,13 +488,13 @@ body {
 .capital-right { border-left: 1px solid rgba(255,255,255,0.1); padding-left: 16px; }
 .capital-mid { border-left: 1px solid rgba(255,255,255,0.1); padding-left: 16px; }
 .capital-label { font-size: 9px; color: rgba(255,255,255,0.4); letter-spacing: 2px; }
-.capital-value { font-family: 'Bebas Neue', sans-serif; font-size: 24px; letter-spacing: 1px; color: rgba(255,255,255,0.9); }
+.capital-value { font-weight: 600; font-family: var(--app-font); font-size: 21px; letter-spacing: 0.5px; color: rgba(255,255,255,0.9); }
 .capital-value.gold { color: var(--gold-lt); }
 .capital-pct { font-size: 11px; letter-spacing: 1px; margin-top: 2px; }
 #inp-capital {
   background: transparent; border: none; border-bottom: 1px solid rgba(255,255,255,0.2);
-  color: rgba(255,255,255,0.9); font-family: 'Bebas Neue', sans-serif; font-size: 24px;
-  letter-spacing: 1px; padding: 0 0 2px; width: 100%; outline: none;
+  color: rgba(255,255,255,0.9); font-weight: 600; font-family: var(--app-font); font-size: 21px;
+  letter-spacing: 0.5px; padding: 0 0 2px; width: 100%; outline: none;
 }
 #inp-capital:focus { border-color: var(--gold-lt); }
 #inp-capital::placeholder { color: rgba(255,255,255,0.2); }
@@ -504,7 +508,7 @@ body {
   box-shadow: var(--shadow);
 }
 .stat-label { font-size: 11px; color: var(--ink-faint); letter-spacing: 1.5px; margin-bottom: 5px; }
-.stat-value { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 1px; color: var(--ink); }
+.stat-value { font-weight: 600; font-family: var(--app-font); font-size: 17px; letter-spacing: 0.5px; color: var(--ink); }
 .stat-sub { font-size: 9px; color: var(--ink-faint); margin-top: 3px; letter-spacing: 1px; }
 
 /* Profit factor card variants */
@@ -518,7 +522,7 @@ body {
 .btn-export {
   background: var(--bg-card); border: 1px solid var(--ink-ghost); color: var(--ink-mid);
   padding: 10px 12px; border-radius: 8px; cursor: pointer;
-  font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 1px;
+  font-family: var(--app-font); font-size: 10px; letter-spacing: 1px;
   transition: all 0.15s; min-height: 44px; -webkit-tap-highlight-color: transparent;
   box-shadow: var(--shadow);
 }
@@ -526,7 +530,7 @@ body {
 .btn-weekend {
   background: var(--bg-card); border: 1px solid var(--ink-ghost); color: var(--ink-faint);
   padding: 10px 12px; border-radius: 8px; cursor: pointer;
-  font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 1px;
+  font-family: var(--app-font); font-size: 10px; letter-spacing: 1px;
   transition: all 0.15s; min-height: 44px; -webkit-tap-highlight-color: transparent;
   box-shadow: var(--shadow);
 }
@@ -540,7 +544,7 @@ body {
 .nav-btn {
   background: var(--bg-card); border: 1px solid var(--ink-ghost); color: var(--ink-mid);
   padding: 10px 18px; border-radius: 8px; cursor: pointer; min-height: 44px; min-width: 80px;
-  font-family: 'DM Mono', monospace; font-size: 13px; transition: all 0.15s;
+  font-family: var(--app-font); font-size: 13px; transition: all 0.15s;
   -webkit-tap-highlight-color: transparent; box-shadow: var(--shadow);
 }
 .nav-btn-sm {
@@ -548,7 +552,7 @@ body {
   font-size: 11px; border-radius: 7px;
 }
 .nav-btn:active { background: var(--bg-deep); border-color: var(--ink-mid); transform: scale(0.95); }
-.nav-title { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 3px; color: var(--navy); }
+.nav-title { font-weight: 600; font-family: var(--app-font); font-size: 19px; letter-spacing: 0.5px; color: var(--navy); }
 
 /* ── CALENDAR ── */
 .day-headers-5 { display: grid; grid-template-columns: repeat(5,1fr); gap: 5px; margin-bottom: 5px; }
@@ -617,7 +621,7 @@ body {
 .field label { font-size: 11px; color: var(--ink-faint); letter-spacing: 1.5px; display: block; margin-bottom: 6px; }
 .field input, .field textarea, .field select {
   background: var(--bg); border: 1px solid var(--ink-ghost); border-radius: 6px;
-  color: var(--ink); padding: 9px 12px; font-family: 'DM Mono', monospace;
+  color: var(--ink); padding: 9px 12px; font-family: var(--app-font);
   font-size: 13px; width: 100%; outline: none; transition: border-color 0.15s;
   -webkit-appearance: none;
 }
@@ -629,7 +633,7 @@ body {
 .tag-btn {
   background: var(--bg); border: 1px solid var(--ink-ghost); border-radius: 20px;
   color: var(--ink-faint); padding: 5px 12px; font-size: 10px; cursor: pointer;
-  font-family: 'DM Mono', monospace; transition: all 0.15s; letter-spacing: 0.5px;
+  font-family: var(--app-font); transition: all 0.15s; letter-spacing: 0.5px;
 }
 .tag-btn:hover { border-color: var(--gold); color: var(--gold); }
 .tag-btn.active { border-color: var(--gold); color: var(--navy); background: var(--gold-pale); font-weight: 600; }
@@ -638,7 +642,7 @@ body {
 .modal-body { flex: 1; overflow-y: auto; padding: 0 0 8px; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 
 /* ── TRADE FORM ── */
-.modal { --tf-font: 'IBM Plex Sans Thai', 'Noto Sans Thai', 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif; max-width: 480px; font-family: var(--tf-font); font-size: 15px; line-height: 1.4; color: var(--ink); letter-spacing: 0; }
+.modal { --tf-font: var(--app-font); max-width: 480px; font-family: var(--tf-font); font-size: 15px; line-height: 1.4; color: var(--ink); letter-spacing: 0; }
 .modal button, .modal input, .modal textarea { font-family: inherit; letter-spacing: 0; }
 .modal button { cursor: pointer; color: var(--ink); -webkit-tap-highlight-color: transparent; }
 .modal button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
@@ -750,12 +754,12 @@ body {
 .analysis-title { font-size: 18px; font-weight: 600; color: var(--ink); margin-bottom: 16px; }
 .analysis-title small { display:block; font-size: 12px; font-weight: 400; color: var(--ink-faint); margin-top: 3px; letter-spacing: 0; text-transform: none; }
 .a-sec { display:flex; align-items:center; gap:12px; margin: 30px 0 14px; }
-.a-sec b { font-family:'Bebas Neue','Noto Sans Thai',sans-serif; font-weight:400; font-size:30px; letter-spacing:2px; color: var(--gold); }
+.a-sec b { font-weight: 600; font-family: var(--app-font); font-size:26px; letter-spacing: 0.5px; color: var(--gold); }
 .a-sec i { flex:1; height:1px; background: linear-gradient(90deg,var(--gold),transparent); opacity:.4; }
-.lang-th .stat-label, .lang-th .dd-stat-label, .lang-th .tag-wr-keys, .lang-th .pair-count, .lang-th .analysis-title small { letter-spacing: 0; font-family:'Noto Sans Thai','DM Mono',sans-serif; }
+.lang-th .stat-label, .lang-th .dd-stat-label, .lang-th .tag-wr-keys, .lang-th .pair-count, .lang-th .analysis-title small { letter-spacing: 0; font-family: var(--app-font); }
 .lang-th .stat-label { font-size: 12px; } .lang-th .dd-stat-label { font-size: 11px; }
 .lang-sw { margin-left:auto; display:flex; gap:0; }
-.lang-sw button { background: var(--bg-card); border:1px solid var(--ink-ghost); color: var(--ink-faint); padding:5px 10px; cursor:pointer; font-family:'DM Mono',monospace; font-size:10px; letter-spacing:1px; }
+.lang-sw button { background: var(--bg-card); border:1px solid var(--ink-ghost); color: var(--ink-faint); padding:5px 10px; cursor:pointer; font-family: var(--app-font); font-size:10px; letter-spacing:1px; }
 .lang-sw button:first-child { border-radius:5px 0 0 5px; } .lang-sw button:last-child { border-radius:0 5px 5px 0; border-left:0; }
 .lang-sw button { transition: background .25s, color .25s, box-shadow .25s, transform .15s; font-weight:600; }
 .lang-sw button:active { transform: scale(.93); }
@@ -795,64 +799,64 @@ body {
 .logo-sub,.trader-label,.day-header{color:var(--ink-mid)}
 /* Thai text: bigger, no letter-spacing, darker faint colours (auto-generated from the small-text rules above) */
 .lang-th{--th-faint:var(--ink-mid);}
-.lang-th .nav-tab{font-size:12.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .nav-tab-label{font-size:12.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .logo-sub{font-size:11.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .trader-label{font-size:11.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .journal-chip{font-size:12px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .jm-item-select{font-size:12px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .jm-add-confirm{font-size:12.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .capital-label{font-size:11.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .capital-pct{font-size:12.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .stat-label{font-size:12.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .stat-sub{font-size:11.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .btn-export{font-size:12px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .btn-weekend{font-size:12px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .nav-btn-sm{font-size:12.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .day-header{font-size:12px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .day-num{font-size:12.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .day-pairs{font-size:12px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .day-tag{font-size:11.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .day-icons{font-size:12px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .day-trade-count{font-size:11.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .hint{font-size:12.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .field label{font-size:12.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .tag-btn{font-size:12px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .lang-th .dd-stat-label{font-size:12.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .bar-label{font-size:11.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .bar-val{font-size:11.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .pair-name{font-size:12px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .pair-pnl{font-size:12px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .pair-count{font-size:11.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .emo-name{font-size:11.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .emo-wr{font-size:12px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .max-loss-label{font-size:12px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th /* Calendar strip 4-col */ .cal-cap-sublabel{font-size:11px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .hp-title{font-size:11.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .hp-date-label{font-size:11.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .hp-max-label{font-size:11.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .hp-status-text{font-size:11.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .dd-stat-label{font-size:11.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .period-btn{font-size:12px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .no-data{font-size:12.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .cal-cap-label{font-size:11px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .comm-rate-label{font-size:11.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .comm-rate-unit{font-size:12px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .comm-rate-badge{font-size:11.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .day-pnl{font-size:12.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .period-btn{font-size:11.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .fb-login-sub{font-size:12px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .fb-login-desc{font-size:12px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .fb-login-note{font-size:11.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th /* ── SYNC STATUS BAR ── */ #fb-sync-bar{font-size:11.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .fb-user-avatar{font-size:12px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th #fb-sync-status{font-size:11px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .fb-signout-btn{font-size:11px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .week-title small{font-size:12.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .week-name small{font-size:12.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .week-cnt{font-size:12.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .week-wr{font-size:12.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .log-tags{font-size:12px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
+.lang-th .nav-tab{font-size:12.5px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .nav-tab-label{font-size:12.5px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .logo-sub{font-size:11.5px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .trader-label{font-size:11.5px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .journal-chip{font-size:12px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .jm-item-select{font-size:12px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .jm-add-confirm{font-size:12.5px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .capital-label{font-size:11.5px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .capital-pct{font-size:12.5px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .stat-label{font-size:12.5px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .stat-sub{font-size:11.5px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .btn-export{font-size:12px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .btn-weekend{font-size:12px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .nav-btn-sm{font-size:12.5px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .day-header{font-size:12px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .day-num{font-size:12.5px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .day-pairs{font-size:12px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .day-tag{font-size:11.5px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .day-icons{font-size:12px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .day-trade-count{font-size:11.5px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .hint{font-size:12.5px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .field label{font-size:12.5px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .tag-btn{font-size:12px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .lang-th .dd-stat-label{font-size:12.5px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .bar-label{font-size:11.5px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .bar-val{font-size:11.5px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .pair-name{font-size:12px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .pair-pnl{font-size:12px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .pair-count{font-size:11.5px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .emo-name{font-size:11.5px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .emo-wr{font-size:12px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .max-loss-label{font-size:12px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th /* Calendar strip 4-col */ .cal-cap-sublabel{font-size:11px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .hp-title{font-size:11.5px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .hp-date-label{font-size:11.5px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .hp-max-label{font-size:11.5px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .hp-status-text{font-size:11.5px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .dd-stat-label{font-size:11.5px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .period-btn{font-size:12px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .no-data{font-size:12.5px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .cal-cap-label{font-size:11px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .comm-rate-label{font-size:11.5px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .comm-rate-unit{font-size:12px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .comm-rate-badge{font-size:11.5px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .day-pnl{font-size:12.5px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .period-btn{font-size:11.5px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .fb-login-sub{font-size:12px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .fb-login-desc{font-size:12px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .fb-login-note{font-size:11.5px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th /* ── SYNC STATUS BAR ── */ #fb-sync-bar{font-size:11.5px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .fb-user-avatar{font-size:12px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th #fb-sync-status{font-size:11px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .fb-signout-btn{font-size:11px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .week-title small{font-size:12.5px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .week-name small{font-size:12.5px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .week-cnt{font-size:12.5px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .week-wr{font-size:12.5px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
+.lang-th .log-tags{font-size:12px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;line-height:1.35}
 :where(.lang-th) #theme-menu .tm-title{color:var(--ink-mid)}
 :where(.lang-th) .nav-tab{color:var(--ink-mid)}
 :where(.lang-th) .logo-sub{color:var(--ink-mid)}
@@ -883,7 +887,7 @@ body {
 :where(.lang-th) .week-cnt{color:var(--ink-mid)}
 :where(.lang-th) .week-total{color:var(--ink-mid)}
 :where(.lang-th) .log-tags{color:var(--ink-mid)}
-body.cal-th .nav-tab-label{font-size:12.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;color:var(--ink-mid)}
+body.cal-th .nav-tab-label{font-size:12.5px !important;letter-spacing:0 !important;font-family: var(--app-font) !important;color:var(--ink-mid)}
 body.cal-th .nav-tab.active .nav-tab-label{color:var(--gold)}
 /* Thai: lift pale text on the dark cards and in empty states */
 .lang-th .cal-cap-label{color:rgba(232,200,140,.95) !important}
@@ -895,7 +899,7 @@ body.cal-th .nav-tab.active .nav-tab-label{color:var(--gold)}
 .lang-th .no-data{font-size:13px !important;letter-spacing:0 !important;color:var(--ink-mid) !important}
 .lang-th .capital-label{color:rgba(232,200,140,.95) !important}
 body.cal-th .logo-sub,body.cal-th .trader-label{font-size:12px !important;letter-spacing:0 !important;color:var(--ink-mid) !important}
- { letter-spacing: 0 !important; font-family: 'Noto Sans Thai','DM Mono',sans-serif; text-transform: none; }
+ { letter-spacing: 0 !important; font-family: var(--app-font); text-transform: none; }
 .chart-canvas-wrap { position: relative; width: 100%; }
 
 /* Bar chart */
@@ -961,7 +965,7 @@ body.cal-th .logo-sub,body.cal-th .trader-label{font-size:12px !important;letter
 .maxloss-inp { width: 46px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.25); border-radius: 6px; color: inherit; font: inherit; letter-spacing: 1px; text-align: center; padding: 1px 2px; outline: none; }
 .maxloss-inp:focus { border-color: var(--gold); }
 .max-loss-label { font-size: 10px; letter-spacing: 1.5px; color: var(--loss); }
-.max-loss-value { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 1px; color: var(--loss); }
+.max-loss-value { font-weight: 600; font-family: var(--app-font); font-size: 19px; letter-spacing: 0.5px; color: var(--loss); }
 
 /* Calendar strip 4-col */
 .cal-cap-sublabel { font-size: 8px; letter-spacing: 1px; color: rgba(252,165,165,0.45); margin-top: 1px; }
@@ -974,7 +978,7 @@ body.cal-th .logo-sub,body.cal-th .trader-label{font-size:12px !important;letter
 .cal-cap-sublabel { color: #fca5a5; }
 .cal-cap-row { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
 .cal-cap-row .cal-cap-pct { min-height: 0; }
-.lang-th .cal-cap-pct { font-size: 12px; letter-spacing: 0; font-family: 'Noto Sans Thai','DM Mono',sans-serif; }
+.lang-th .cal-cap-pct { font-size: 12px; letter-spacing: 0; font-family: var(--app-font); }
 
 /* ── DAILY HP BAR ── */
 .daily-hp-bar-wrap {
@@ -1021,13 +1025,13 @@ body.cal-th .logo-sub,body.cal-th .trader-label{font-size:12px !important;letter
 }
 .hp-seg-line:last-child { border-right: none; }
 .hp-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 7px; }
-.hp-loss-today { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 1px; }
+.hp-loss-today { font-weight: 600; font-family: var(--app-font); font-size: 17px; letter-spacing: 0.5px; }
 .hp-loss-today.hp-safe-text { color: #86efac; }
 .hp-loss-today.hp-warn-text { color: #fde68a; }
 .hp-loss-today.hp-danger-text { color: #fca5a5; animation: hp-pulse 1s infinite; }
 .hp-loss-today.hp-dead-text { color: #f87171; }
 .hp-max-label { font-size: 9px; color: rgba(255,255,255,0.3); letter-spacing: 1px; }
-.hp-max-value { font-family: 'Bebas Neue', sans-serif; font-size: 13px; color: rgba(255,255,255,0.4); letter-spacing: 1px; }
+.hp-max-value { font-weight: 600; font-family: var(--app-font); font-size: 11px; color: rgba(255,255,255,0.4); letter-spacing: 0.5px; }
 .hp-status-text { font-size: 9px; letter-spacing: 2px; }
 .hp-status-text.hp-safe-text { color: #86efac; }
 .hp-status-text.hp-warn-text { color: #fde68a; }
@@ -1038,7 +1042,7 @@ body.cal-th .logo-sub,body.cal-th .trader-label{font-size:12px !important;letter
 .dd-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 16px; }
 .dd-stat { background: var(--bg); border-radius: 7px; padding: 10px 12px; border: 1px solid var(--ink-ghost); }
 .dd-stat-label { font-size: 9px; color: var(--ink-faint); letter-spacing: 2px; margin-bottom: 4px; }
-.dd-stat-val { font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 1px; }
+.dd-stat-val { font-weight: 600; font-family: var(--app-font); font-size: 15px; letter-spacing: 0.5px; }
 .dd-stat-sub { font-size: 11px; color: var(--ink-mid); margin-top: 2px; }
 .dd-now { font-size: 13px; margin: -4px 0 8px; display:flex; gap:8px; align-items:baseline; flex-wrap:wrap; }
 .dd-now-label { font-size: 10px; letter-spacing: 1.5px; color: var(--ink-mid); }
@@ -1049,7 +1053,7 @@ body.cal-th .logo-sub,body.cal-th .trader-label{font-size:12px !important;letter
 .period-btn {
   background: var(--bg-card); border: 1px solid var(--ink-ghost); color: var(--ink-faint);
   padding: 5px 12px; border-radius: 5px; cursor: pointer;
-  font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 1px;
+  font-family: var(--app-font); font-size: 10px; letter-spacing: 1px;
   transition: all 0.15s;
 }
 .period-btn:hover { border-color: var(--ink-mid); color: var(--ink-mid); }
@@ -1085,22 +1089,22 @@ body.cal-th .logo-sub,body.cal-th .trader-label{font-size:12px !important;letter
 .cal-cap-item { display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; }
 .cal-cap-item + .cal-cap-item { border-left: 1px solid rgba(255,255,255,0.07); }
 .cal-cap-label { font-size: 8px; letter-spacing: 2.5px; text-transform: uppercase; color: rgba(184,151,90,0.65); }
-.cal-cap-value { font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 1px; color: rgba(255,255,255,0.92); text-shadow: 0 1px 4px rgba(0,0,0,0.25); }
+.cal-cap-value { font-weight: 600; font-family: var(--app-font); font-size: 15px; letter-spacing: 0.5px; color: rgba(255,255,255,0.92); text-shadow: 0 1px 4px rgba(0,0,0,0.25); }
 .cal-cap-value.gold { color: var(--gold-lt); }
 .cal-cap-value.profit-c { color: #86efac; }
 .cal-cap-value.loss-c { color: #fca5a5; }
 #cal-cap-capital-wrap { display: flex; align-items: baseline; gap: 4px; }
 #cal-inp-capital {
   background: transparent; border: none; border-bottom: 1px solid rgba(184,151,90,0.3);
-  color: rgba(255,255,255,0.92); font-family: 'Bebas Neue', sans-serif; font-size: 18px;
-  letter-spacing: 1px; padding: 0 0 1px; width: 100%; outline: none; max-width: 90px;
+  color: rgba(255,255,255,0.92); font-weight: 600; font-family: var(--app-font); font-size: 15px;
+  letter-spacing: 0.5px; padding: 0 0 1px; width: 100%; outline: none; max-width: 90px;
 }
 #cal-inp-capital:focus { border-color: var(--gold-lt); }
 #cal-inp-capital::placeholder { color: rgba(255,255,255,0.18); }
-.cap-usd { font-family: 'Bebas Neue', sans-serif; color: rgba(255,255,255,0.6); letter-spacing: 1px; }
-#cal-cap-capital-wrap .cap-usd { font-size: 18px; }
+.cap-usd { font-weight: 600; font-family: var(--app-font); color: rgba(255,255,255,0.6); letter-spacing: 0.5px; }
+#cal-cap-capital-wrap .cap-usd { font-size: 15px; }
 .cap-usd-wrap { display: flex; align-items: baseline; gap: 4px; }
-.cap-usd-wrap .cap-usd { font-size: 24px; }
+.cap-usd-wrap .cap-usd { font-size: 21px; }
 
 /* ── COMMISSION RATE STRIP ── */
 .comm-rate-strip {
@@ -1119,14 +1123,14 @@ body.cal-th .logo-sub,body.cal-th .trader-label{font-size:12px !important;letter
 .comm-rate-unit { font-size: 10px; color: var(--ink-mid); letter-spacing: 1px; }
 .comm-rate-inp {
   width: 60px; background: var(--bg); border: 1px solid var(--ink-ghost);
-  border-radius: 5px; padding: 4px 6px; font-family: 'DM Mono', monospace;
+  border-radius: 5px; padding: 4px 6px; font-family: var(--app-font);
   font-size: 12px; color: var(--ink); outline: none; text-align: center;
   letter-spacing: 1px; -webkit-appearance: none; appearance: none;
 }
 .comm-rate-inp:focus { border-color: var(--gold); }
 .comm-rate-badge {
   font-size: 9px; letter-spacing: 1.5px; padding: 2px 7px;
-  border-radius: 4px; font-family: 'DM Mono', monospace;
+  border-radius: 4px; font-family: var(--app-font);
   background: var(--bg-deep); color: var(--ink-faint);
   border: 1px solid var(--ink-ghost);
 }
@@ -1147,7 +1151,7 @@ body.cal-th .logo-sub,body.cal-th .trader-label{font-size:12px !important;letter
 
 @media (max-width: 400px) {
   .cal-cap-item { padding: 9px 8px; }
-  .cal-cap-value { font-size: 13px; }
+  .cal-cap-value { font-size: 11px; }
   #cal-inp-capital { font-size: 13px; }
   .cal-capital-strip { grid-template-columns: 1fr 1fr; }
   .cal-capital-strip .cal-cap-item:nth-child(2) { border-left: 1px solid rgba(255,255,255,0.07); }
@@ -1167,10 +1171,10 @@ body.cal-th .logo-sub,body.cal-th .trader-label{font-size:12px !important;letter
   .calendar-7 { gap: 3px; }
   .calendar-7 .day-cell { padding: 5px 2px; min-height: 64px; }
   .calendar-7 .day-pnl { font-size: 10px; letter-spacing: -0.3px; }
-  .logo { font-size: 24px; }
+  .logo { font-size: 21px; }
   .capital-bar { grid-template-columns: 1fr; gap: 14px; padding: 14px; }
   .capital-mid, .capital-right { border-left: none; padding-left: 0; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 12px; }
-  .capital-value { font-size: 20px; }
+  .capital-value { font-size: 17px; }
   #inp-capital { font-size: 20px; }
   .analysis-grid { grid-template-columns: 1fr; }
   .header-block { flex-direction: row; align-items: center; }
@@ -1216,8 +1220,8 @@ body.cal-th .logo-sub,body.cal-th .trader-label{font-size:12px !important;letter
 }
 #fb-login-screen.show { display: flex; }
 .fb-login-logo {
-  font-family: 'Bebas Neue', sans-serif; font-size: 40px;
-  letter-spacing: 6px; color: var(--navy); margin-bottom: 4px;
+  font-weight: 600; font-family: var(--app-font); font-size: 34px;
+  letter-spacing: 0.5px; color: var(--navy); margin-bottom: 4px;
 }
 .fb-login-sub {
   font-size: 10px; color: var(--ink-faint); letter-spacing: 3px; margin-bottom: 48px;
@@ -1228,8 +1232,8 @@ body.cal-th .logo-sub,body.cal-th .trader-label{font-size:12px !important;letter
   box-shadow: var(--shadow-md); text-align: center;
 }
 .fb-login-title {
-  font-family: 'Bebas Neue', sans-serif; font-size: 20px;
-  letter-spacing: 3px; color: var(--navy); margin-bottom: 8px;
+  font-weight: 600; font-family: var(--app-font); font-size: 17px;
+  letter-spacing: 0.5px; color: var(--navy); margin-bottom: 8px;
 }
 .fb-login-desc {
   font-size: 10px; color: var(--ink-faint); letter-spacing: 1.5px;
@@ -1239,7 +1243,7 @@ body.cal-th .logo-sub,body.cal-th .trader-label{font-size:12px !important;letter
   display: flex; align-items: center; justify-content: center; gap: 10px;
   width: 100%; padding: 14px 20px; border-radius: 10px;
   background: var(--navy); border: none; cursor: pointer;
-  color: var(--gold-lt); font-family: 'DM Mono', monospace;
+  color: var(--gold-lt); font-family: var(--app-font);
   font-size: 12px; letter-spacing: 2px; font-weight: 600;
   transition: all 0.18s; min-height: 52px;
   box-shadow: 0 4px 16px rgba(26,34,53,0.2);
@@ -1262,8 +1266,8 @@ body.cal-th .logo-sub,body.cal-th .trader-label{font-size:12px !important;letter
 .fb-user-avatar {
   width: 22px; height: 22px; border-radius: 50%;
   background: var(--navy); color: var(--gold-lt);
-  font-size: 10px; display: flex; align-items: center; justify-content: center;
-  font-family: 'Bebas Neue', sans-serif; letter-spacing: 1px; flex-shrink: 0;
+  font-size: 9px; display: flex; align-items: center; justify-content: center;
+  font-weight: 600; font-family: var(--app-font); letter-spacing: 0.5px; flex-shrink: 0;
   overflow: hidden;
 }
 .fb-user-avatar img { width: 100%; height: 100%; object-fit: cover; }
@@ -1272,7 +1276,7 @@ body.cal-th .logo-sub,body.cal-th .trader-label{font-size:12px !important;letter
 .fb-signout-btn {
   background: transparent; border: 1px solid var(--ink-ghost);
   border-radius: 4px; padding: 3px 8px; cursor: pointer;
-  font-family: 'DM Mono', monospace; font-size: 8px;
+  font-family: var(--app-font); font-size: 8px;
   letter-spacing: 1px; color: var(--ink-faint); transition: all 0.15s;
 }
 .fb-signout-btn:active { border-color: var(--loss); color: var(--loss); }
@@ -1324,8 +1328,8 @@ body.cal-th .logo-sub,body.cal-th .trader-label{font-size:12px !important;letter
 }
 #tab-calendar { padding-bottom: 76px; } /* room so the + button never covers the last row */
 .fab-add { position: fixed; right: 16px; bottom: calc(78px + env(safe-area-inset-bottom)); z-index: 60; width: 56px; height: 56px; border-radius: 50%; border: none; background: var(--gold); color: #1A2235; font-size: 30px; line-height: 1; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,0.3); }
-#week-summary, .log-item { font-family: 'DM Mono', 'Noto Sans Thai', monospace; }
-#week-summary { margin: 14px 0; border: 1px solid var(--ink-ghost); border-radius: 14px; background: var(--bg-card); padding: 16px 16px 8px; box-shadow: var(--shadow); font-family: 'Noto Sans Thai','DM Mono',sans-serif; }
+#week-summary, .log-item { font-family: var(--app-font); }
+#week-summary { margin: 14px 0; border: 1px solid var(--ink-ghost); border-radius: 14px; background: var(--bg-card); padding: 16px 16px 8px; box-shadow: var(--shadow); font-family: var(--app-font); }
 .week-title { font-size: 15px; font-weight: 600; color: var(--ink); margin-bottom: 10px; display:flex; justify-content:space-between; align-items:baseline; }
 .week-title small { font-size: 11px; font-weight: 400; color: var(--ink-faint); }
 .week-row { display: grid; grid-template-columns: 84px 1fr auto 74px; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--ink-ghost); color: var(--ink); }
@@ -1337,11 +1341,11 @@ body.cal-th .logo-sub,body.cal-th .trader-label{font-size:12px !important;letter
 .week-bar i { display:block; height:100%; } .week-bar .w { background: var(--profit); } .week-bar .l { background: var(--loss); }
 .week-cnt { font-size: 11px; color: var(--ink-faint); margin-top: 5px; }
 .week-wr { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 10px; white-space: nowrap; }
-.week-pnl { text-align: right; font-family: 'Bebas Neue','DM Mono',sans-serif; font-size: 22px; letter-spacing: 1px; font-weight: 400; }
+.week-pnl { text-align: right; font-weight: 600; font-family: var(--app-font); font-size: 19px; letter-spacing: 0.5px; }
 .week-total { display:flex; justify-content:space-between; align-items:center; padding: 12px 0 6px; border-top: 1px solid var(--ink-ghost); font-size: 12px; color: var(--ink-faint); }
-.week-total b { font-family:'Bebas Neue','DM Mono',sans-serif; font-weight:400; font-size: 24px; letter-spacing:1px; }
+.week-total b { font-weight: 600; font-family: var(--app-font); font-size: 21px; letter-spacing: 0.5px; }
 .log-filters { display: flex; gap: 8px; margin-bottom: 10px; }
-.log-filters select { flex: 1; background: var(--bg); color: var(--ink); border: 1px solid var(--ink-ghost); border-radius: 6px; padding: 8px; font-family: 'DM Mono', monospace; font-size: 12px; }
+.log-filters select { flex: 1; background: var(--bg); color: var(--ink); border: 1px solid var(--ink-ghost); border-radius: 6px; padding: 8px; font-family: var(--app-font); font-size: 12px; }
 .log-item { display: block; width: 100%; text-align: left; background: var(--bg); color: var(--ink); border: 1px solid var(--ink-ghost); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; cursor: pointer; font-size: 12px; }
 .log-head { display: flex; justify-content: space-between; gap: 8px; }
 .log-tags { font-size: 10px; color: var(--ink-faint); margin-top: 3px; }
@@ -1374,7 +1378,7 @@ body.cal-th .logo-sub,body.cal-th .trader-label{font-size:12px !important;letter
       <div style="flex:1;height:1px;background:var(--ink-ghost);"></div>
     </div>
     <button onclick="confirmAnonymousLogin()"
-      style="margin-top:10px;background:transparent;border:1px solid var(--ink-ghost);border-radius:10px;color:var(--ink-faint);font-family:'DM Mono',monospace;font-size:11px;letter-spacing:1.5px;cursor:pointer;padding:12px;width:100%;transition:all 0.15s;"
+      style="margin-top:10px;background:transparent;border:1px solid var(--ink-ghost);border-radius:10px;color:var(--ink-faint);font-family: var(--app-font);font-size:11px;letter-spacing:1.5px;cursor:pointer;padding:12px;width:100%;transition:all 0.15s;"
       onmouseover="this.style.borderColor='var(--gold)'" onmouseout="this.style.borderColor='var(--ink-ghost)'">
       👤 ลองใช้โดยไม่สมัคร
     </button>
@@ -1382,8 +1386,8 @@ body.cal-th .logo-sub,body.cal-th .trader-label{font-size:12px !important;letter
       <div style="font-size:11px;color:var(--gold);letter-spacing:1px;margin-bottom:6px;">⚠️ ข้อมูลผูกกับเครื่องนี้เท่านั้น</div>
       <div style="font-size:10px;color:var(--ink-faint);letter-spacing:0.5px;line-height:1.7;margin-bottom:10px;">โหมดทดลองเปิดดูจากเครื่องอื่นไม่ได้<br>ถ้าออกจากระบบ หรือล้างข้อมูลเบราว์เซอร์ จะเข้าถึงข้อมูลเดิมไม่ได้อีก</div>
       <div style="display:flex;gap:8px;">
-        <button onclick="fbSignInAnonymous()" style="flex:1;padding:9px;border-radius:8px;background:var(--gold);border:none;color:var(--navy);font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;font-weight:700;cursor:pointer;">เข้าใจแล้ว ดำเนินการต่อ</button>
-        <button onclick="document.getElementById('anon-warning').style.display='none'" style="flex:1;padding:9px;border-radius:8px;background:transparent;border:1px solid var(--ink-ghost);color:var(--ink-faint);font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;cursor:pointer;">ยกเลิก</button>
+        <button onclick="fbSignInAnonymous()" style="flex:1;padding:9px;border-radius:8px;background:var(--gold);border:none;color:var(--navy);font-family: var(--app-font);font-size:10px;letter-spacing:1px;font-weight:700;cursor:pointer;">เข้าใจแล้ว ดำเนินการต่อ</button>
+        <button onclick="document.getElementById('anon-warning').style.display='none'" style="flex:1;padding:9px;border-radius:8px;background:transparent;border:1px solid var(--ink-ghost);color:var(--ink-faint);font-family: var(--app-font);font-size:10px;letter-spacing:1px;cursor:pointer;">ยกเลิก</button>
       </div>
     </div>
     <div id="fb-login-error" style="display:none;margin-top:10px;padding:10px 12px;background:rgba(155,35,53,0.1);border:1px solid rgba(155,35,53,0.3);border-radius:8px;font-size:11px;color:#9B2335;letter-spacing:0.5px;line-height:1.6;text-align:left;white-space:pre-line;"></div>
@@ -1512,7 +1516,7 @@ body.cal-th .logo-sub,body.cal-th .trader-label{font-size:12px !important;letter
         <div style="text-align:right">
           <div class="hp-left-row" style="display:flex;align-items:baseline;gap:6px;justify-content:flex-end">
             <span style="font-size:10px;letter-spacing:1px;color:rgba(255,255,255,0.75)">LEFT</span>
-            <span style="font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:1px;color:rgba(255,255,255,0.85)" id="hp-remaining">—</span>
+            <span style="font-family:var(--app-font);font-weight:600;font-size:15px;color:rgba(255,255,255,0.85)" id="hp-remaining">—</span>
             <span class="hp-dot" style="font-size:10px;letter-spacing:1px;color:rgba(255,255,255,0.6)">·</span>
             <span style="font-size:10px;letter-spacing:1px;color:rgba(255,255,255,0.75)"><span id="hp-used-pct">0%</span> USED</span>
           </div>
@@ -2765,7 +2769,7 @@ function renderPnlCurve(entries) {
       <!-- end dot -->
       <circle cx="${px(points.length-1).toFixed(1)}" cy="${py(lastPt.val).toFixed(1)}" r="3" fill="${lineColor}"/>
       <!-- end label -->
-      <text x="${(px(points.length-1)+6).toFixed(1)}" y="${(py(lastPt.val)+4).toFixed(1)}" fill="${lineColor}" font-size="${lblFs}" font-family="DM Mono, monospace">${fmtUsd(lastPt.val)}</text>
+      <text x="${(px(points.length-1)+6).toFixed(1)}" y="${(py(lastPt.val)+4).toFixed(1)}" fill="${lineColor}" font-size="${lblFs}" font-family="Oswald, Kanit, sans-serif">${fmtUsd(lastPt.val)}</text>
     </svg>`;
 }
 
@@ -2952,7 +2956,7 @@ function renderRrSummary(entries) {
         const wr = Math.round(w/ts.length*100);
         const color = wr >= 60 ? clrProfit() : wr >= 45 ? clrGold() : clrLoss();
         return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
-          <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--ink-mid);letter-spacing:1px;width:52px;flex-shrink:0;white-space:nowrap">1 : ${rr % 1 === 0 ? rr : rr}</div>
+          <div style="font-family: var(--app-font);font-size:11px;color:var(--ink-mid);letter-spacing:1px;width:52px;flex-shrink:0;white-space:nowrap">1 : ${rr % 1 === 0 ? rr : rr}</div>
           <div style="flex:1;height:6px;background:var(--ink-ghost);border-radius:3px;overflow:hidden">
             <div style="width:${wr}%;height:100%;background:${color};border-radius:3px;transition:width 0.3s"></div>
           </div>
@@ -3741,10 +3745,10 @@ function calendarCanvas() {
   g.textAlign = 'center';
   g.fillStyle = c.bg; g.fillRect(0, 0, width, height);
   const text = (s, x, y, size, color, weight) => {
-    g.font = `${weight || 400} ${size}px 'DM Mono', monospace`;
+    g.font = `${weight || 400} ${size}px 'Oswald', 'Kanit', sans-serif`;
     g.fillStyle = color; g.fillText(s, x, y, W - 10);
   };
-  g.font = "34px 'Bebas Neue', sans-serif"; g.fillStyle = c.ink;
+  g.font = "600 29px 'Oswald', 'Kanit', sans-serif"; g.fillStyle = c.ink;
   g.fillText(`${MONTHS[curMonth].toUpperCase()} ${curYear}`, width/2, 52);
   const days = weekendOn() ? ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'] : ['Mon','Tue','Wed','Thu','Fri'];
   days.forEach((d, i) => text(d, PAD + i*(W+G) + W/2, 92, 14, c.faint));
