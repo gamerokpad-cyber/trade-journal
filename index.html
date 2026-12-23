@@ -1372,6 +1372,18 @@ body.cal-th .logo-sub,body.cal-th .trader-label{font-size:12px !important;letter
 .log-more { display:block; width:100%; margin-top:4px; padding:11px; border:1px dashed var(--gold); border-radius:8px; background: transparent; color: var(--gold); font-size:13px; cursor:pointer; }
 .log-more:active { transform: scale(.98); }
 </style>
+<!-- Signed in before: skip the login screen while Firebase checks the account -->
+<style>
+html.tj-known #fb-login-screen { display: none; }
+html.tj-known body { pointer-events: none; }
+</style>
+<script>
+try { if (localStorage.getItem('tj-signed-in')) document.documentElement.classList.add('tj-known'); } catch (e) {}
+function tjAuthKnown(signedIn) {
+  try { if (signedIn === true) localStorage.setItem('tj-signed-in', '1'); else if (signedIn === false) localStorage.removeItem('tj-signed-in'); } catch (e) {}
+  document.documentElement.classList.remove('tj-known');
+}
+</script>
 </head>
 <body>
 
@@ -4326,6 +4338,7 @@ function initFirebaseAuth() {
   getRedirectResult(auth).catch(() => {});
 
   onAuthStateChanged(auth, async (user) => {
+    tjAuthKnown(!!user);
     if (user) {
       fbUser = user; window.fbUser = user;
       // Show sync bar
@@ -4358,6 +4371,7 @@ function initFirebaseAuth() {
   if (window._fb) { initFirebaseAuth(); return; }
   if (elapsed >= 10000) {
     console.error('Firebase failed to load');
+    tjAuthKnown();
     document.getElementById('fb-login-screen').classList.add('show');
     return;
   }
