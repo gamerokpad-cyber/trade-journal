@@ -479,6 +479,7 @@ body {
 .tab-panel.from-left { animation: tabFromLeft 0.38s cubic-bezier(0.22, 1, 0.36, 1); }
 @keyframes tabFromRight { from { opacity: 0; transform: translateX(36px); } }
 @keyframes tabFromLeft { from { opacity: 0; transform: translateX(-36px); } }
+.tab-panel.no-anim { animation: none; }
 @media (prefers-reduced-motion: reduce) { .tab-panel, .tab-panel.from-right, .tab-panel.from-left { animation: none; } }
 @keyframes tabFadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
 
@@ -1848,17 +1849,18 @@ function haptic(style) {
 }
 
 // ── BOTTOM NAV ──
-function switchTabNav(name) {
+function switchTabNav(name, keepScroll) {
+  const dragged = keepScroll !== undefined;
   haptic('light');
   const changed = !document.getElementById('tab-' + name).classList.contains('active');
-  document.querySelectorAll('.tab-panel').forEach(p => { p.classList.remove('active'); if (changed) p.classList.remove('from-left', 'from-right'); });
+  document.querySelectorAll('.tab-panel').forEach(p => { p.classList.remove('active'); if (changed) p.classList.remove('from-left', 'from-right', 'no-anim'); });
   document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
   document.getElementById('tab-' + name).classList.add('active');
-  if (changed) document.getElementById('tab-' + name).classList.add(name === 'analysis' ? 'from-right' : 'from-left');
+  if (changed) document.getElementById('tab-' + name).classList.add(dragged ? 'no-anim' : name === 'analysis' ? 'from-right' : 'from-left');
   document.getElementById('nav-' + name).classList.add('active');
   if (name === 'analysis') { updateStats(); updateBalanceDisplay(); renderAnalysis(); }
   document.getElementById('fab-add').style.display = name === 'calendar' ? '' : 'none';
-  window.scrollTo({ top: 0, behavior: changed ? 'instant' : 'smooth' });
+  window.scrollTo({ top: dragged ? keepScroll : 0, behavior: changed ? 'instant' : 'smooth' });
 }
 </script>
 
@@ -4039,11 +4041,12 @@ renderCalendar();
 });
 
 // ── SWIPE ──
-// On the calendar grid: change month. Anywhere else on the page (header and blank space
-// included), either direction: switch between Calendar and Analysis.
+// On the calendar grid: flick to change month. Anywhere else: the page follows the finger
+// between Calendar (left) and Analysis (right), like turning to the next page.
 (function() {
   const GRID = '#day-headers-container, .nav-inline, #calendar, #week-summary';
   let startX = 0, startY = 0, startTime = 0;
+  let onGrid = false, axis = '', drag = null, settling = false;
 
   // popups, the bottom menu and the floating button are not part of the page
   function onPage(el) {
@@ -4051,31 +4054,93 @@ renderCalendar();
       !!el.closest('#app-header, .tab-panel');
   }
 
+  // Lay the neighbouring page beside the current one, level with what is on screen
+  function beginDrag() {
+    const cur = document.querySelector('.tab-panel.active');
+    const name = cur.id === 'tab-calendar' ? 'analysis' : 'calendar';
+    const next = document.getElementById('tab-' + name);
+    const box = cur.parentElement;
+    box.style.position = 'relative';
+    const top = cur.getBoundingClientRect().top + window.scrollY;
+    Object.assign(next.style, {
+      display: 'block', position: 'absolute', left: cur.offsetLeft + 'px', width: cur.offsetWidth + 'px',
+      top: (cur.offsetTop + Math.max(0, window.scrollY - top)) + 'px'
+    });
+    cur.classList.add('no-anim');
+    next.classList.add('no-anim');
+    if (name === 'analysis') { updateStats(); updateBalanceDisplay(); renderAnalysis(); }
+    // side: where the neighbour sits, 1 = right, -1 = left
+    drag = { cur, next, name, top, side: name === 'analysis' ? 1 : -1, width: window.innerWidth, x: 0 };
+    place(0);
+  }
+
+  function place(x) {
+    drag.x = x;
+    drag.cur.style.transform = `translateX(${x}px)`;
+    drag.next.style.transform = `translateX(${x + drag.side * drag.width}px)`;
+  }
+
+  function release(go) {
+    const d = drag;
+    drag = null;
+    settling = true;
+    d.cur.style.transition = d.next.style.transition = 'transform 0.3s cubic-bezier(0.22, 1, 0.36, 1)';
+    const end = go ? -d.side * d.width : 0;
+    d.cur.style.transform = `translateX(${end}px)`;
+    d.next.style.transform = `translateX(${end + d.side * d.width}px)`;
+    setTimeout(() => {
+      [d.cur, d.next].forEach(p => { p.style.cssText = ''; });
+      d.cur.parentElement.style.position = '';
+      if (go) switchTabNav(d.name, Math.min(window.scrollY, d.top));
+      settling = false;
+    }, 310);
+  }
+
   document.addEventListener('touchstart', function(e) {
+    if (drag) { release(false); startTime = 0; return; }   // a second finger cancels
     startX = e.touches[0].clientX;
     startY = e.touches[0].clientY;
+    axis = '';
+    onGrid = !!e.target.closest(GRID);
     const strip = e.target.closest('.journal-strip');
     // two fingers (zoom), typing in a field, or scrolling a long journal list is not a swipe
-    const skip = e.touches.length > 1 || !onPage(e.target) || e.target.closest('input, select, textarea') ||
+    const skip = settling || e.touches.length > 1 || !onPage(e.target) || e.target.closest('input, select, textarea') ||
       (strip && strip.scrollWidth > strip.clientWidth);
     startTime = skip ? 0 : Date.now();
   }, { passive: true });
 
-  document.addEventListener('touchend', function(e) {
+  document.addEventListener('touchmove', function(e) {
+    if (!startTime || onGrid) return;
+    const dx = e.touches[0].clientX - startX;
+    const dy = e.touches[0].clientY - startY;
+    if (!axis) {
+      if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+      axis = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'x' : 'y';
+      if (axis === 'x') beginDrag();
+    }
+    if (!drag) return;
+    if (e.cancelable) e.preventDefault();
+    // there is no page on the other side, so that direction only gives a little
+    place(dx * drag.side < 0 ? Math.max(-drag.width, Math.min(drag.width, dx)) : dx * 0.2);
+  }, { passive: false });
+
+  function onEnd(e) {
     const dx = e.changedTouches[0].clientX - startX;
     const dy = e.changedTouches[0].clientY - startY;
-    // Must be fast enough (<350ms), mostly horizontal, and long enough (>50px)
-    if (Date.now() - startTime > 350) return;
-    if (Math.abs(dx) < 50) return;
-    if (Math.abs(dy) > Math.abs(dx) * 0.8) return; // too vertical
-    const onCalendar = document.getElementById('tab-calendar').classList.contains('active');
-    if (onCalendar && e.target.closest(GRID)) {
-      haptic('light');
-      changeMonth(dx < 0 ? 1 : -1);
-    } else {
-      switchTabNav(onCalendar ? 'analysis' : 'calendar');
+    const quick = Date.now() - startTime < 350;
+    if (drag) {
+      const far = -drag.x * drag.side;
+      release(e.type === 'touchend' && (far > drag.width * 0.35 || (quick && far > 40)));
+      return;
     }
-  }, { passive: true });
+    // month flick: fast enough, mostly horizontal, and long enough
+    if (!startTime || !onGrid || !quick || e.type !== 'touchend') return;
+    if (Math.abs(dx) < 50 || Math.abs(dy) > Math.abs(dx) * 0.8) return;
+    haptic('light');
+    changeMonth(dx < 0 ? 1 : -1);
+  }
+  document.addEventListener('touchend', onEnd, { passive: true });
+  document.addEventListener('touchcancel', onEnd, { passive: true });
 })();
 
 // ── SERVICE WORKER (offline use) ──
