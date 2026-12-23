@@ -760,6 +760,8 @@ body {
 .wl-btn.win-active { border-color: var(--profit-bd); background: var(--profit-bg); color: var(--profit); font-weight: 600; }
 .wl-btn.loss-active { border-color: var(--loss-bd); background: var(--loss-bg); color: var(--loss); font-weight: 600; }
 .wl-btn.be-active { border-color: var(--gold); background: var(--gold-pale); color: var(--ink); font-weight: 600; }
+.trade-row.is-be { border-color: var(--gold); }
+.be-tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; margin-left: 4px; border-radius: 10px; border: 1px solid var(--gold); background: var(--gold-pale); color: var(--ink); }
 @media (max-width: 480px) {
   .trade-row-fields.result-row { grid-template-columns: 1fr; }
   .result-row .wl-btn { padding: 11px 0; }
@@ -3125,7 +3127,7 @@ function renderTradeRows() {
   tradeRows.forEach((row, i) => {
     if (tradeRows.length > 1 && !openRows.has(row)) {
       const c = document.createElement("div");
-      c.className = "trade-row";
+      c.className = row.wl === "be" ? "trade-row is-be" : "trade-row";
       c.innerHTML = `<button type="button" class="row-summary" onclick="toggleRow(${i})"><span class="trade-row-num">TRADE ${i+1}</span><span style="flex:1">${rowSummary(row)}</span><span>▾</span></button>`;
       container.appendChild(c);
       return;
@@ -3459,7 +3461,10 @@ function toggleRow(i) {
 function rowSummary(row) {
   const net = row.netPnl ?? row.pnl;
   const parts = [escHtml(row.pair || 'ยังไม่เลือกคู่')];
-  if (net !== null && net !== undefined) parts.push(`<b style="color:${net>=0?clrProfit():clrLoss()}">${fmtUsd(net)}</b>`);
+  const be = row.wl === 'be';
+  const tag = be ? ` <span class="be-tag">${L('หน้าทุน', 'BE')}</span>` : '';
+  if (net !== null && net !== undefined) parts.push(`<b style="color:${be ? 'var(--gold)' : net>=0?clrProfit():clrLoss()}">${fmtUsd(net)}</b>${tag}`);
+  else if (be) parts.push(tag);
   if (row.emotion) parts.push(EMO_MAP[row.emotion] || '');
   if (row.tags && row.tags.length) parts.push(row.tags.map(escHtml).join(', '));
   if (row.note) { if (parts.length > 1) parts[parts.length-1] += ' 📝'; else parts.push('📝'); }
