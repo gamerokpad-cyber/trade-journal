@@ -704,6 +704,10 @@ body {
 .np-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 12px 0; }
 .np-chip { min-height: 36px; padding: 7px 15px; border-radius: 20px; border: 1px solid var(--gold); background: var(--bg); font-size: 12px; box-shadow: 0 0 8px -2px var(--gold); }
 .np-chip[aria-pressed="true"] { background: var(--gold-pale); color: var(--navy) !important; font-weight: 700; box-shadow: 0 0 0 1px var(--gold), 0 0 12px var(--gold); }
+.np-drag { display: flex; align-items: center; gap: 2px; padding-right: 4px; font-family: 'DM Mono', 'Noto Sans Thai', monospace; color: var(--ink); cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.np-drag.dragging { transform: scale(1.15); background: var(--gold-pale); color: var(--navy); cursor: grabbing; box-shadow: 0 0 0 2px var(--gold), 0 0 14px var(--gold); }
+.np .np-x { border: 0; background: transparent; font-size: 16px; line-height: 1; padding: 4px 8px; }
+.np-hint { text-align: center; font-size: 11px; color: var(--ink-faint); margin: -4px 0 8px; }
 .np-chip.burst { animation: npOut .34s cubic-bezier(.2,.9,.3,1.5) backwards; }
 @keyframes npOut { from { transform: translate(var(--x), var(--y)) scale(.2); opacity: 0; } }
 .np-inp { width: 100%; min-width: 0; margin-bottom: 8px; background: var(--bg); color: var(--ink); border: 1px dashed var(--gold); border-radius: 6px; padding: 8px 10px; font-family: 'DM Mono', monospace; font-size: 13px; outline: none; }
@@ -3396,6 +3400,38 @@ function npEl(tag, cls, text) {
   if (tag === 'button') e.type = 'button';
   return e;
 }
+// Edit mode: hold a word, then drag it to where you want it
+function npDraggable(chip, chips, done) {
+  let timer = 0, x = 0, y = 0, dragging = false;
+  const move = e => {
+    if (!dragging) { if (Math.hypot(e.clientX - x, e.clientY - y) > 8) stop(); return; }
+    e.preventDefault();
+    const over = document.elementFromPoint(e.clientX, e.clientY);
+    const other = over && over.closest('.np-drag');
+    if (!other || other === chip || other.parentElement !== chips) return;
+    const all = [...chips.children];
+    chips.insertBefore(chip, all.indexOf(other) > all.indexOf(chip) ? other.nextSibling : other);
+  };
+  const stop = () => {
+    clearTimeout(timer);
+    window.removeEventListener('pointermove', move);
+    window.removeEventListener('pointerup', stop);
+    window.removeEventListener('pointercancel', stop);
+    if (!dragging) return;
+    dragging = false; chip.classList.remove('dragging'); done();
+  };
+  chip.addEventListener('pointerdown', e => {
+    if (e.button || e.target.closest('.np-x')) return;
+    x = e.clientX; y = e.clientY;
+    timer = setTimeout(() => { dragging = true; chip.classList.add('dragging'); haptic('light'); }, 250);
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', stop);
+    window.addEventListener('pointercancel', stop);
+  });
+  // once a word is picked up, the finger moves the word and not the page
+  chip.addEventListener('touchmove', e => { if (dragging) e.preventDefault(); }, {passive: false});
+  chip.addEventListener('contextmenu', e => e.preventDefault());
+}
 function renderPicker(i, burst) {
   const box = document.getElementById(`np-${i}`), row = tradeRows[i];
   if (!box || !row) return;
@@ -3440,10 +3476,21 @@ function renderPicker(i, burst) {
     // a removed word that this trade still uses stays visible so it can be unselected
     const list = words[g.k].concat(picked().filter(w => !words[g.k].includes(w)));
     list.forEach((w, c) => {
-      const chip = npEl('button', 'np-chip', nwText(w, en) + (npEdit ? '  ×' : ''));
-      if (!npEdit) chip.setAttribute('aria-pressed', picked().includes(w));
+      const chip = npEl(npEdit ? 'div' : 'button', 'np-chip' + (npEdit ? ' np-drag' : ''), nwText(w, en));
+      let del = null;
+      if (npEdit) {
+        chip.dataset.w = w;
+        del = npEl('button', 'np-x', '×');
+        del.setAttribute('aria-label', L('ลบ', 'Remove') + ' ' + nwText(w, en));
+        chip.appendChild(del);
+        npDraggable(chip, chips, () => {
+          const order = [...chips.children].map(c => c.dataset.w).filter(v => words[g.k].includes(v));
+          words[g.k] = order;
+          saveNoteWords(words);
+        });
+      } else chip.setAttribute('aria-pressed', picked().includes(w));
       if (burst) { chip.classList.add('burst'); chip.style.animationDelay = (c * 0.035) + 's'; }
-      chip.onclick = () => {
+      (del || chip).onclick = () => {
         if (npEdit) {
           words[g.k] = words[g.k].filter(x => x !== w);
           if (row.nc && row.nc[g.k]) { row.nc[g.k] = row.nc[g.k].filter(x => x !== w); ncTidy(row); }
@@ -3462,6 +3509,7 @@ function renderPicker(i, burst) {
     });
     box.appendChild(chips);
     if (npEdit) {
+      box.appendChild(npEl('div', 'np-hint', L('กดค้างที่คำแล้วลากเพื่อย้าย', 'Hold a word and drag to move it')));
       const line = npEl('div', 'np-addline'), inp = npEl('input', 'np-inp'), add = npEl('button', 'np-add', L('เพิ่ม', 'Add'));
       inp.placeholder = L('คำใหม่', 'New word'); inp.maxLength = 30;
       const go = () => {
