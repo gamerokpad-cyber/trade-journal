@@ -4031,41 +4031,43 @@ renderCalendar();
 });
 
 // ── SWIPE ──
-// On the calendar grid: change month. Elsewhere on the calendar tab: left → Analysis.
-// Anywhere on the Analysis tab: right → Calendar.
+// On the calendar grid: change month. Anywhere else on the page (header and blank space
+// included), either direction: switch between Calendar and Analysis.
 (function() {
   const GRID = '#day-headers-container, .nav-inline, #calendar, #week-summary';
   let startX = 0, startY = 0, startTime = 0;
 
-  function onStart(e) {
-    startX = e.touches[0].clientX;
-    startY = e.touches[0].clientY;
-    // two fingers (zoom) or typing in a field is not a swipe
-    startTime = e.touches.length > 1 || e.target.closest('input, select, textarea') ? 0 : Date.now();
+  // popups, the bottom menu and the floating button are not part of the page
+  function onPage(el) {
+    return el === document.body || el === document.documentElement || el.matches('.wrap') ||
+      !!el.closest('#app-header, .tab-panel');
   }
 
-  function onEnd(e) {
+  document.addEventListener('touchstart', function(e) {
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    const strip = e.target.closest('.journal-strip');
+    // two fingers (zoom), typing in a field, or scrolling a long journal list is not a swipe
+    const skip = e.touches.length > 1 || !onPage(e.target) || e.target.closest('input, select, textarea') ||
+      (strip && strip.scrollWidth > strip.clientWidth);
+    startTime = skip ? 0 : Date.now();
+  }, { passive: true });
+
+  document.addEventListener('touchend', function(e) {
     const dx = e.changedTouches[0].clientX - startX;
     const dy = e.changedTouches[0].clientY - startY;
     // Must be fast enough (<350ms), mostly horizontal, and long enough (>50px)
     if (Date.now() - startTime > 350) return;
     if (Math.abs(dx) < 50) return;
     if (Math.abs(dy) > Math.abs(dx) * 0.8) return; // too vertical
-    if (this.id === 'tab-analysis') {
-      if (dx > 0) switchTabNav('calendar');
-    } else if (e.target.closest(GRID)) {
+    const onCalendar = document.getElementById('tab-calendar').classList.contains('active');
+    if (onCalendar && e.target.closest(GRID)) {
       haptic('light');
       changeMonth(dx < 0 ? 1 : -1);
-    } else if (dx < 0) {
-      switchTabNav('analysis');
+    } else {
+      switchTabNav(onCalendar ? 'analysis' : 'calendar');
     }
-  }
-
-  ['tab-calendar', 'tab-analysis'].forEach(id => {
-    const tab = document.getElementById(id);
-    tab.addEventListener('touchstart', onStart, { passive: true });
-    tab.addEventListener('touchend', onEnd, { passive: true });
-  });
+  }, { passive: true });
 })();
 
 // ── SERVICE WORKER (offline use) ──
