@@ -52,7 +52,7 @@
 <!-- Preconnect fonts -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Bebas+Neue&family=Noto+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Bebas+Neue&family=Noto+Sans+Thai:wght@400;600&family=IBM+Plex+Sans+Thai:wght@400;600&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
 <style>
 /* ── CSS VARIABLES: Warm Ivory × Deep Navy × Champagne Gold ── */
 :root {
@@ -258,7 +258,6 @@ body.dark .stat-card.pf-neutral { background: rgba(200,169,110,0.08); border-col
 body.dark .stat-label { color: rgba(255,255,255,0.3); letter-spacing: 2.5px; }
 body.dark .stat-value { color: #f0ead8; }
 body.dark .analysis-card { background: rgba(255,255,255,0.03); border-color: rgba(255,255,255,0.07); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
-body.dark .trade-row.main-trade { border-color: var(--gold); background: var(--gold-pale); }
 body.dark .analysis-title { color: var(--ink); }
 body.dark .capital-bar { background: linear-gradient(135deg, rgba(26,26,46,0.9) 0%, rgba(18,18,28,0.95) 100%); backdrop-filter: blur(20px); border: 1px solid rgba(200,169,110,0.15); box-shadow: 0 0 40px rgba(200,169,110,0.05), inset 0 1px 0 rgba(255,255,255,0.05); }
 body.dark .dd-stat { background: rgba(255,255,255,0.03); border-color: rgba(255,255,255,0.07); }
@@ -614,19 +613,6 @@ body {
   content: ''; display: block; width: 36px; height: 4px;
   background: var(--ink-ghost); border-radius: 2px; margin: 0 auto 16px;
 }
-/* Modal header */
-.modal-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 4px; }
-.modal-title { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 2px; color: var(--navy); }
-.modal-delete-icon {
-  background: transparent; border: 1px solid var(--ink-ghost); border-radius: 7px;
-  color: var(--ink-faint); cursor: pointer; padding: 6px 8px;
-  display: flex; align-items: center; justify-content: center;
-  transition: all 0.15s; min-width: 36px; min-height: 36px;
-}
-.modal-delete-icon svg { width: 16px; height: 16px; }
-.modal-delete-icon:hover { border-color: var(--loss-bd); color: var(--loss); background: var(--loss-bg); }
-.modal-delete-icon:active { transform: scale(0.93); }
-.modal-line { width: 40px; height: 1px; background: var(--ink-ghost); margin-bottom: 18px; }
 .field { margin-bottom: 14px; }
 .field label { font-size: 11px; color: var(--ink-faint); letter-spacing: 1.5px; display: block; margin-bottom: 6px; }
 .field input, .field textarea, .field select {
@@ -648,161 +634,111 @@ body {
 .tag-btn:hover { border-color: var(--gold); color: var(--gold); }
 .tag-btn.active { border-color: var(--gold); color: var(--navy); background: var(--gold-pale); font-weight: 600; }
 
-/* Emotions */
-.emotions-grid { display: flex; gap: 8px; flex-wrap: wrap; }
-.emo-btn {
-  background: var(--bg); border: 1.5px solid var(--ink-ghost); border-radius: 10px;
-  padding: 8px 10px; cursor: pointer; font-size: 18px; transition: all 0.15s;
-  display: flex; flex-direction: column; align-items: center; gap: 3px;
-  min-width: 52px;
-}
-.emo-btn span { font-size: 9px; color: var(--ink-faint); font-family: 'DM Mono', monospace; letter-spacing: 0.5px; }
-.emo-btn:hover { border-color: var(--gold); transform: scale(1.04); }
-.emo-btn.active { border-color: var(--gold); background: var(--gold-pale); }
-.emo-btn.active span { color: var(--navy); font-weight: 600; }
-
-
 /* Modal scrollable body */
 .modal-body { flex: 1; overflow-y: auto; padding: 0 0 8px; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 
-/* Actions — sticky footer */
-.modal-actions {
-  display: flex; justify-content: space-between; align-items: center;
-  padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
-  border-top: 1px solid var(--ink-ghost);
-  background: var(--bg-card);
-  position: sticky; bottom: 0;
-  margin: 0 -20px;
+/* ── TRADE FORM ── */
+.modal { --tf-font: 'IBM Plex Sans Thai', 'Noto Sans Thai', 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif; max-width: 480px; font-family: var(--tf-font); font-size: 15px; line-height: 1.4; color: var(--ink); letter-spacing: 0; }
+.modal button, .modal input, .modal textarea { font-family: inherit; letter-spacing: 0; }
+.modal button { cursor: pointer; color: var(--ink); -webkit-tap-highlight-color: transparent; }
+.modal button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.modal-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.modal-title { font-size: 20px; font-weight: 600; color: var(--navy); }
+.tf-icons { display: flex; flex-shrink: 0; margin-right: -10px; }
+.tf-icon { display: flex; align-items: center; justify-content: center; min-width: 44px; height: 44px; padding: 0 10px; background: transparent; border: 0; border-radius: 12px; font-size: 14px; font-weight: 600; transition: background .15s; }
+.modal .tf-icon { color: var(--ink-mid); }
+.tf-icon svg { width: 20px; height: 20px; }
+.modal .tf-icon.on { background: var(--navy); color: var(--bg-card); padding: 0 16px; margin-right: 6px; }
+.trades-section { margin-bottom: 14px; }
+.trade-row + .trade-row { margin-top: 8px; }
+.trade-row:not(.closed) + .trade-row, .trade-row + .trade-row:not(.closed) { margin-top: 20px; }
+.trade-row.closed { background: var(--bg); border: 1px solid transparent; border-radius: 12px; }
+.trade-row.closed.is-be { border-color: var(--gold); }
+.row-summary { display: flex; width: 100%; gap: 10px; align-items: center; min-height: 48px; padding: 10px 14px; background: none; border: 0; text-align: left; font-size: 14px; }
+.trade-row-header { display: flex; align-items: center; justify-content: space-between; }
+.trade-row-header button { min-width: 44px; min-height: 44px; padding: 0; background: none; border: 0; text-align: left; }
+.trade-row-header .trade-row-remove { text-align: right; font-size: 13px; }
+.modal .trade-row-remove { color: var(--loss); }
+.be-tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; margin-left: 4px; border-radius: 10px; border: 1px solid var(--gold); background: var(--gold-pale); color: var(--ink); }
+.tf-hero { display: flex; align-items: baseline; justify-content: center; gap: 4px; padding: 8px 0 14px; font-size: 44px; font-weight: 600; line-height: 1.2; color: var(--ink); cursor: text; }
+.tf-hero.win { color: var(--profit); }
+.tf-hero.loss { color: var(--loss); }
+.tf-hero input { min-width: 0; max-width: 75%; padding: 0; background: transparent; border: 0; outline: none; color: inherit; font-size: inherit; font-weight: inherit; line-height: inherit; }
+.tf-hero input::placeholder { color: var(--ink-faint); opacity: .55; }
+.tf-hero:focus-within { box-shadow: inset 0 -2px 0 var(--ink-ghost); }
+.tf-cap { text-align: center; font-size: 13px; color: var(--ink-mid); margin: -6px 0 12px; }
+.modal input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+.modal input[type=number]::-webkit-inner-spin-button, .modal input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.tf-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; background: var(--bg); border-radius: 14px; }
+.tf-seg button { min-height: 44px; background: transparent; border: 1px solid transparent; border-radius: 10px; font-size: 15px; transition: background .15s; }
+.modal .tf-seg button { color: var(--ink-mid); }
+.modal .tf-seg button[aria-pressed="true"] { background: var(--bg-card); border-color: var(--ink-ghost); color: var(--ink); font-weight: 600; }
+.modal .tf-seg button.win[aria-pressed="true"] { background: var(--profit-bg); border-color: var(--profit-bd); color: var(--profit); }
+.modal .tf-seg button.loss[aria-pressed="true"] { background: var(--loss-bg); border-color: var(--loss-bd); color: var(--loss); }
+.tf-label { margin: 22px 0 8px; font-size: 13px; font-weight: 400; color: var(--ink-mid); }
+.tf-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tf-chip { min-height: 42px; padding: 8px 14px; background: var(--bg); border: 0; border-radius: 12px; font-size: 14px; max-width: 100%; overflow-wrap: anywhere; transition: background .15s; }
+.tf-chip:active { transform: scale(.97); }
+.modal .tf-chip[aria-pressed="true"] { background: var(--navy); color: var(--bg-card); font-weight: 600; }
+.tf-emo { font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif; font-size: 18px; line-height: 1; margin-right: 7px; vertical-align: -2px; }
+.tf-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 22px; }
+.tf-line .tf-label { margin: 0; }
+.tf-step { display: flex; align-items: center; background: var(--bg); border-radius: 12px; }
+.tf-step button { width: 46px; height: 44px; background: none; border: 0; font-size: 20px; line-height: 1; }
+.tf-step label { display: flex; align-items: center; gap: 5px; font-weight: 600; }
+.tf-step input { width: 40px; height: 44px; padding: 0; background: none; border: 0; outline: none; color: var(--ink); font-size: 16px; font-weight: 600; }
+.tf-step:focus-within { box-shadow: 0 0 0 1px var(--gold); }
+.tf-inp { width: 100%; min-height: 44px; padding: 9px 13px; background: var(--bg); border: 1px solid transparent; border-radius: 12px; outline: none; color: var(--ink); font-size: 16px; }
+.tf-inp:focus { border-color: var(--gold); }
+.tf-inp::placeholder { color: var(--ink-faint); font-size: 14px; }
+.trade-note { display: block; margin-top: 12px; resize: vertical; }
+.tf-two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+.tf-net { display: flex; justify-content: space-between; margin-top: 10px; font-size: 14px; color: var(--ink-mid); }
+.tf-net b { font-weight: 600; font-size: 16px; }
+.add-trade-btn { width: 100%; min-height: 44px; margin-top: 12px; background: transparent; border: 0; border-radius: 12px; font-size: 14px; font-weight: 600; }
+.modal .add-trade-btn { color: var(--navy-soft); }
+.modal-actions { display: flex; gap: 8px; margin: 0 -20px; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--ink-ghost); background: var(--bg-card); position: sticky; bottom: 0; z-index: 2; }
+.tf-cancel, .tf-save { min-height: 48px; border: 0; border-radius: 12px; font-size: 15px; }
+.tf-cancel { padding: 0 20px; background: transparent; }
+.modal .tf-cancel { color: var(--ink-mid); }
+.tf-save { flex: 1; background: var(--navy); font-weight: 600; }
+.modal .tf-save { color: var(--bg-card); }
+.tf-save:active { opacity: .85; }
+.edit-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.edit-chip { display: inline-flex; align-items: center; min-height: 42px; padding-left: 14px; background: var(--bg); border-radius: 12px; font-size: 14px; }
+.edit-chip button { min-width: 38px; min-height: 42px; border: 0; background: transparent; font-size: 18px; line-height: 1; }
+.modal .edit-chip button { color: var(--loss); }
+.edit-inp { width: 140px; min-height: 42px; padding: 6px 12px; background: transparent; border: 1px dashed var(--ink-faint); border-radius: 12px; outline: none; color: var(--ink); font-size: 16px; }
+.edit-inp::placeholder { font-size: 14px; color: var(--ink-faint); }
+.edit-inp:focus { border-color: var(--gold); }
+.edit-plus { min-width: 42px; min-height: 42px; border: 0; border-radius: 12px; background: var(--gold-pale); font-size: 18px; }
+@media (hover: hover) {
+  .tf-icon:not(.on):hover, .tf-cancel:hover, .add-trade-btn:hover { background: var(--bg); }
+  .tf-chip:not([aria-pressed="true"]):hover { background: var(--bg-deep); }
 }
-.btn { padding: 12px 20px; border-radius: 10px; border: none; cursor: pointer; font-family: 'DM Mono', monospace; font-size: 12px; transition: all 0.15s; min-height: 46px; letter-spacing: 1px; -webkit-tap-highlight-color: transparent; }
-.btn:active { transform: scale(0.96); opacity: 0.85; }
-.btn-gold { background: var(--gold); color: var(--navy); font-weight: 700; letter-spacing: 1.5px; }
-.btn-gold:active { background: var(--gold-lt); }
-.btn-ghost { background: transparent; border: 1px solid var(--ink-ghost); color: var(--ink-mid); }
-.btn-ghost:active { background: var(--bg-deep); }
-.btn-group { display: flex; gap: 8px; }
-
-/* Trade rows */
-.trades-section { margin-bottom: 14px; position: relative; z-index: 1; }
-#trade-rows { padding-right: 4px; }
-.trade-note {
-  width: 100%; resize: vertical; background: var(--bg); color: var(--ink);
-  border: 1px solid var(--ink-ghost); border-radius: 6px; padding: 9px 12px;
-  font-family: 'DM Mono', monospace; font-size: 13px; outline: none;
-}
-.trade-note:focus { border-color: var(--gold); }
 /* Note picker */
-.np { margin-bottom: 8px; }
-.np-top { display: flex; justify-content: flex-end; }
-.np button { font-family: 'DM Mono', 'Noto Sans Thai', monospace; cursor: pointer; color: var(--ink); }
-.np-edit { border: 1px solid var(--ink-ghost); background: transparent; border-radius: 6px; font-size: 11px; padding: 3px 10px; }
-.np .np-edit.on { border-color: var(--gold); color: var(--gold); }
-.np-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 40px; padding: 8px 2px; background: transparent; border: 0; border-bottom: 1px solid var(--ink-ghost); font-size: 13px; text-align: left; transition: opacity .2s; }
-.np.has-open .np-row:not(.open) { opacity: .4; }
-.np-val { text-align: right; min-width: 0; overflow-wrap: anywhere; color: var(--gold); font-weight: 700; }
+.np-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 8px 0; background: transparent; border: 0; border-top: 1px solid var(--ink-ghost); font-size: 15px; text-align: left; transition: opacity .2s; }
+.np.has-open .np-row:not(.open) { opacity: .45; }
+.np-val { text-align: right; min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
 .np-val.empty { color: var(--ink-faint); font-weight: 400; }
-.np-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 12px 0; }
-.np-chip { min-height: 36px; padding: 7px 15px; border-radius: 20px; border: 1px solid var(--gold); background: var(--bg); font-size: 12px; box-shadow: 0 0 8px -2px var(--gold); }
-.np-chip[aria-pressed="true"] { background: var(--gold-pale); color: var(--navy) !important; font-weight: 700; box-shadow: 0 0 0 1px var(--gold), 0 0 12px var(--gold); }
-.np-drag { display: flex; align-items: center; gap: 2px; padding-right: 4px; font-family: 'DM Mono', 'Noto Sans Thai', monospace; color: var(--ink); cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.np-drag.dragging { transform: scale(1.15); background: var(--gold-pale); color: var(--navy); cursor: grabbing; box-shadow: 0 0 0 2px var(--gold), 0 0 14px var(--gold); }
-.np .np-x { border: 0; background: transparent; font-size: 16px; line-height: 1; padding: 4px 8px; }
-.np-hint { text-align: center; font-size: 11px; color: var(--ink-faint); margin: -4px 0 8px; }
+.np-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0 14px; }
+.np-drag { display: flex; align-items: center; padding: 0 0 0 14px; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.np-drag.dragging { transform: scale(1.1); background: var(--gold-pale); cursor: grabbing; box-shadow: 0 0 0 2px var(--gold); }
+.np-x { min-width: 38px; min-height: 42px; border: 0; background: transparent; font-size: 18px; line-height: 1; }
+.modal .np-x { color: var(--loss); }
+.np-hint { font-size: 13px; color: var(--ink-mid); margin: -4px 0 10px; }
 .np-chip.burst { animation: npOut .34s cubic-bezier(.2,.9,.3,1.5) backwards; }
 @keyframes npOut { from { transform: translate(var(--x), var(--y)) scale(.2); opacity: 0; } }
-.np-inp { width: 100%; min-width: 0; margin-bottom: 8px; background: var(--bg); color: var(--ink); border: 1px dashed var(--gold); border-radius: 6px; padding: 8px 10px; font-family: 'DM Mono', monospace; font-size: 13px; outline: none; }
-.np-addline { display: flex; gap: 8px; }
-.np-nameline { display: flex; align-items: center; gap: 8px; font-size: 13px; }
-.np-nameline .np-inp { flex: 1; }
-.np-nameline > span { margin-bottom: 8px; }
-.np-nameline .np-add { align-self: stretch; }
-.np-addline .np-inp { flex: 1; }
-.np-add { margin-bottom: 8px; padding: 0 16px; border: 1px solid var(--gold); border-radius: 6px; background: var(--gold-pale); color: var(--navy) !important; font-size: 12px; }
+.np .tf-inp { flex: 1; min-width: 0; margin-bottom: 12px; }
+.np-addline, .np-nameline { display: flex; gap: 8px; }
+.np-nameline .tf-inp { margin-bottom: 8px; }
+.np-add { min-width: 44px; height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--gold-pale); font-size: 14px; }
 @media (prefers-reduced-motion: reduce) { .np-chip.burst { animation: none; } }
-#trade-rows::-webkit-scrollbar { width: 4px; }
-#trade-rows::-webkit-scrollbar-track { background: transparent; }
-#trade-rows::-webkit-scrollbar-thumb { background: var(--ink-ghost); border-radius: 4px; }
-.trade-row {
-  background: var(--bg); border: 1px solid var(--ink-ghost); border-radius: 8px;
-  padding: 10px 12px; margin-bottom: 8px; position: relative;
-}
-.trade-row.main-trade { border-color: var(--gold); background: var(--gold-pale); }
-.trade-row-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-.trade-row-num { font-size: 10px; color: var(--ink-faint); letter-spacing: 1px; }
-.trade-row.main-trade .trade-row-num { color: var(--gold); font-weight: 700; }
-.trade-row-remove {
-  background: transparent; border: none; color: var(--loss-bd); cursor: pointer;
-  font-size: 16px; line-height: 1; padding: 0 2px; transition: color 0.15s;
-}
-.trade-row-remove:hover { color: var(--loss); }
-/* Premium pair pill grid */
-.pair-grid {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 6px;
-}
-.pair-pill {
-  background: var(--bg); border: 1px solid var(--ink-ghost); border-radius: 8px;
-  padding: 9px 6px; text-align: center; cursor: pointer;
-  font-family: 'DM Mono', monospace; transition: all 0.15s;
-  -webkit-tap-highlight-color: transparent; position: relative; overflow: hidden;
-}
-.pair-pill-name { font-size: 11px; font-weight: 500; color: var(--ink-mid); letter-spacing: 0.5px; display: block; }
-.pair-pill-sub { font-size: 8px; color: var(--ink-ghost); letter-spacing: 1px; display: block; margin-top: 1px; }
-.pair-pill:active { transform: scale(0.94); }
-.pair-pill.selected {
-  background: var(--navy); border-color: var(--navy);
-}
-.pair-pill.selected .pair-pill-name { color: var(--gold-lt); }
-.pair-pill.selected .pair-pill-sub { color: rgba(255,255,255,0.3); }
-.pair-pill.custom-pill {
-  border-style: dashed; border-color: var(--ink-ghost);
-  background: transparent;
-}
-.pair-pill.custom-pill .pair-pill-name { color: var(--ink-faint); }
-.pair-pill.custom-pill.selected { border-style: solid; background: var(--navy); border-color: var(--navy); }
-.pair-pill.custom-pill.selected .pair-pill-name { color: var(--gold-lt); }
-.custom-pair-inp {
-  background: var(--bg); border: 1px solid var(--gold); border-radius: 7px;
-  color: var(--ink); padding: 8px 12px; font-family: 'DM Mono', monospace;
-  font-size: 12px; width: 100%; outline: none; margin-top: 2px; transition: border-color 0.15s;
-  letter-spacing: 1px;
-}
-.custom-pair-inp:focus { border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-pale); }
-
-.trade-row-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.trade-row-fields .trf-label { font-size: 9px; color: var(--ink-faint); letter-spacing: 1px; margin-bottom: 4px; }
-.trade-row-fields select, .trade-row-fields input[type=number] {
-  background: var(--bg-card); border: 1px solid var(--ink-ghost); border-radius: 5px;
-  color: var(--ink); padding: 7px 10px; font-family: 'DM Mono', monospace;
-  font-size: 12px; width: 100%; outline: none; transition: border-color 0.15s;
-  -webkit-appearance: none;
-}
-.trade-row-fields select:focus, .trade-row-fields input:focus { border-color: var(--gold); }
-.trade-row-fields input[type=number].win { color: var(--profit); border-color: var(--profit-bd); }
-.trade-row-fields input[type=number].loss { color: var(--loss); border-color: var(--loss-bd); }
-.wl-toggle { display: flex; gap: 5px; margin-bottom: 5px; }
-.wl-btn {
-  flex: 1; padding: 8px 0; border-radius: 7px; border: 1px solid var(--ink-ghost);
-  background: var(--bg-card); color: var(--ink-faint); font-family: 'DM Mono', monospace;
-  font-size: 11px; cursor: pointer; letter-spacing: 1px; transition: all 0.15s; text-align: center;
-}
-.wl-btn.win-active { border-color: var(--profit-bd); background: var(--profit-bg); color: var(--profit); font-weight: 600; }
-.wl-btn.loss-active { border-color: var(--loss-bd); background: var(--loss-bg); color: var(--loss); font-weight: 600; }
-.wl-btn.be-active { border-color: var(--gold); background: var(--gold-pale); color: var(--ink); font-weight: 600; }
-.trade-row.is-be { border-color: var(--gold); }
-.be-tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; margin-left: 4px; border-radius: 10px; border: 1px solid var(--gold); background: var(--gold-pale); color: var(--ink); }
-@media (max-width: 480px) {
-  .trade-row-fields.result-row { grid-template-columns: 1fr; }
-  .result-row .wl-btn { padding: 11px 0; }
-}
-
-.add-trade-btn {
-  width: 100%; padding: 9px; background: transparent; border: 1px dashed var(--ink-ghost);
-  border-radius: 7px; color: var(--ink-faint); font-family: 'DM Mono', monospace; font-size: 12px;
-  cursor: pointer; letter-spacing: 1px; transition: all 0.15s; margin-top: 4px; margin-bottom: 14px;
-  position: relative; z-index: 2;
-}
-.add-trade-btn:hover { border-color: var(--navy); color: var(--navy); }
-
+.edit-add { display: flex; gap: 8px; max-width: 100%; }
+.edit-add .edit-inp { min-width: 0; }
+.modal { scrollbar-width: thin; scrollbar-color: var(--ink-ghost) transparent; }
+.modal::before { flex-shrink: 0; }
+@media (max-width: 400px) { .modal-title { font-size: 18px; } .modal .tf-icon.on { padding: 0 12px; margin-right: 0; } }
 
 /* ── ANALYSIS TAB ── */
 .analysis-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
@@ -834,9 +770,6 @@ body {
 .stat-sub{font-size:10.5px !important}
 .day-tag{font-size:10.5px !important}
 .day-trade-count{font-size:10.5px !important}
-.emo-btn span{font-size:10.5px !important}
-.pair-pill-sub{font-size:10px !important}
-.trade-row-fields .trf-label{font-size:10.5px !important}
 #theme-menu .tm-title{color:var(--ink-mid)}
 .nav-tab{color:var(--ink-mid)}
 .logo-sub{color:var(--ink-mid)}
@@ -850,11 +783,6 @@ body {
 .day-pairs{color:var(--ink-mid)}
 .field label{color:var(--ink-mid)}
 .tag-btn{color:var(--ink-mid)}
-.emo-btn span{color:var(--ink-mid)}
-.trade-row-num{color:var(--ink-mid)}
-.trade-row-fields .trf-label{color:var(--ink-mid)}
-.wl-btn{color:var(--ink-mid)}
-.add-trade-btn{color:var(--ink-mid)}
 .analysis-title small{color:var(--ink-mid)}
 .cal-cap-label{color:rgba(232,200,140,.95) !important}
 .cal-cap-sublabel{color:rgba(252,190,190,.85) !important}
@@ -890,12 +818,6 @@ body {
 .lang-th .hint{font-size:12.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
 .lang-th .field label{font-size:12.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
 .lang-th .tag-btn{font-size:12px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .emo-btn span{font-size:11.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .trade-row-num{font-size:12px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .pair-pill-name{font-size:12.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .pair-pill-sub{font-size:11px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .trade-row-fields .trf-label{font-size:11.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .wl-btn{font-size:12.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
 .lang-th .lang-th .dd-stat-label{font-size:12.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
 .lang-th .bar-label{font-size:11.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
 .lang-th .bar-val{font-size:11.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
@@ -917,9 +839,6 @@ body {
 .lang-th .comm-rate-label{font-size:11.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
 .lang-th .comm-rate-unit{font-size:12px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
 .lang-th .comm-rate-badge{font-size:11.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .comm-net-row{font-size:12.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .comm-net-label{font-size:11.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .comm-tag{font-size:11.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
 .lang-th .day-pnl{font-size:12.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
 .lang-th .period-btn{font-size:11.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
 .lang-th .fb-login-sub{font-size:12px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
@@ -929,7 +848,6 @@ body {
 .lang-th .fb-user-avatar{font-size:12px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
 .lang-th #fb-sync-status{font-size:11px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
 .lang-th .fb-signout-btn{font-size:11px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .edit-chip{font-size:12.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
 .lang-th .week-title small{font-size:12.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
 .lang-th .week-name small{font-size:12.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
 .lang-th .week-cnt{font-size:12.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
@@ -948,11 +866,6 @@ body {
 :where(.lang-th) .day-pairs{color:var(--ink-mid)}
 :where(.lang-th) .field label{color:var(--ink-mid)}
 :where(.lang-th) .tag-btn{color:var(--ink-mid)}
-:where(.lang-th) .emo-btn span{color:var(--ink-mid)}
-:where(.lang-th) .trade-row-num{color:var(--ink-mid)}
-:where(.lang-th) .trade-row-fields .trf-label{color:var(--ink-mid)}
-:where(.lang-th) .wl-btn{color:var(--ink-mid)}
-:where(.lang-th) .add-trade-btn{color:var(--ink-mid)}
 :where(.lang-th) .analysis-title small{color:var(--ink-mid)}
 :where(.lang-th) .pair-count{color:var(--ink-mid)}
 :where(.lang-th) .emo-name{color:var(--ink-mid)}
@@ -960,8 +873,6 @@ body {
 :where(.lang-th) .period-btn{color:var(--ink-mid)}
 :where(.lang-th) .comm-rate-label{color:var(--ink-mid)}
 :where(.lang-th) .comm-rate-badge{color:var(--ink-mid)}
-:where(.lang-th) .comm-net-label{color:var(--ink-mid)}
-:where(.lang-th) .comm-tag{color:var(--ink-mid)}
 :where(.lang-th) .fb-login-sub{color:var(--ink-mid)}
 :where(.lang-th) .fb-login-desc{color:var(--ink-mid)}
 :where(.lang-th) /* ── SYNC STATUS BAR ── */ #fb-sync-bar{color:var(--ink-mid)}
@@ -1225,18 +1136,6 @@ body.cal-th .logo-sub,body.cal-th .trader-label{font-size:12px !important;letter
 }
 
 /* ── COMMISSION BREAKDOWN in trade modal ── */
-.comm-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-.comm-net-row {
-  display: flex; justify-content: space-between; align-items: center;
-  margin-top: 6px; padding: 6px 10px;
-  background: var(--bg-deep); border-radius: 6px;
-  border: 1px solid var(--ink-ghost);
-  font-size: 11px; letter-spacing: 1px;
-}
-.comm-net-label { color: var(--ink-faint); font-size: 9px; letter-spacing: 2px; }
-.comm-net-val { font-family: 'Bebas Neue', sans-serif; font-size: 15px; letter-spacing: 1px; }
-.comm-tag { font-size: 9px; color: var(--ink-faint); letter-spacing: 1px; margin-top: 2px; }
-
 /* ── CALENDAR TOOLS BAR ── */
 .cal-tools-bar {
   display: flex; justify-content: space-between; align-items: center;
@@ -1306,10 +1205,6 @@ body.cal-th .logo-sub,body.cal-th .trader-label{font-size:12px !important;letter
   .day-cell:hover { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold-pale), var(--shadow-md); }
   .nav-btn:hover { border-color: var(--ink-mid); color: var(--ink); }
   .btn-export:hover { border-color: var(--gold); color: var(--navy); }
-  .btn-gold:hover { background: var(--gold-lt); }
-  .btn-ghost:hover { border-color: var(--ink-mid); }
-  .pair-pill:hover { border-color: var(--gold); }
-  .pair-pill:hover .pair-pill-name { color: var(--navy); }
 }
 
 /* ── FIREBASE LOGIN OVERLAY ── */
@@ -1428,13 +1323,7 @@ body.cal-th .logo-sub,body.cal-th .trader-label{font-size:12px !important;letter
   transform: translateY(-6px);
 }
 #tab-calendar { padding-bottom: 76px; } /* room so the + button never covers the last row */
-.edit-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.edit-chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--ink-ghost); border-radius: 20px; padding: 5px 6px 5px 12px; font-family: 'DM Mono', monospace; font-size: 11px; color: var(--ink); }
-.edit-chip button { border: none; background: transparent; color: var(--loss); font-size: 15px; line-height: 1; cursor: pointer; padding: 0 6px; }
-.edit-inp { border: 1px dashed var(--gold); border-radius: 20px; background: transparent; color: var(--ink); font-family: 'DM Mono', monospace; font-size: 12px; padding: 6px 12px; width: 130px; outline: none; }
-.edit-plus { border: 1px solid var(--gold); border-radius: 20px; background: var(--gold-pale); color: var(--navy); font-size: 13px; padding: 4px 14px; cursor: pointer; }
 .fab-add { position: fixed; right: 16px; bottom: calc(78px + env(safe-area-inset-bottom)); z-index: 60; width: 56px; height: 56px; border-radius: 50%; border: none; background: var(--gold); color: #1A2235; font-size: 30px; line-height: 1; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,0.3); }
-.row-summary { display: flex; width: 100%; gap: 8px; align-items: center; background: none; border: none; cursor: pointer; text-align: left; color: var(--ink); font-family: 'DM Mono', monospace; font-size: 12px; padding: 2px 0; }
 #week-summary, .log-item { font-family: 'DM Mono', 'Noto Sans Thai', monospace; }
 #week-summary { margin: 14px 0; border: 1px solid var(--ink-ghost); border-radius: 14px; background: var(--bg-card); padding: 16px 16px 8px; box-shadow: var(--shadow); font-family: 'Noto Sans Thai','DM Mono',sans-serif; }
 .week-title { font-size: 15px; font-weight: 600; color: var(--ink); margin-bottom: 10px; display:flex; justify-content:space-between; align-items:baseline; }
@@ -1806,28 +1695,26 @@ body.cal-th .logo-sub,body.cal-th .trader-label{font-size:12px !important;letter
 <div class="overlay" id="overlay" onclick="closeModalOutside(event)">
   <div class="modal" onclick="event.stopPropagation()">
 
-    <!-- Modal header with delete -->
     <div class="modal-header">
       <div class="modal-title" id="modal-title"></div>
-      <button class="modal-delete-icon" onclick="deleteTrade()" title="Delete">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/>
-        </svg>
-      </button>
+      <div class="tf-icons">
+        <button type="button" class="tf-icon" id="tf-edit" onclick="toggleFormEdit()"></button>
+        <button type="button" class="tf-icon" onclick="deleteTrade()" title="Delete" aria-label="Delete">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/>
+          </svg>
+        </button>
+      </div>
     </div>
-    <div class="modal-line"></div>
 
     <div class="trades-section">
-      <div class="trades-label">TRADES</div>
       <div id="trade-rows"></div>
-      <button type="button" class="add-trade-btn" onclick="addTradeRow()">+ ADD TRADE</button>
+      <button type="button" class="add-trade-btn" onclick="addTradeRow()">+ Add trade</button>
     </div>
 
     <div class="modal-actions">
-      <div class="btn-group" style="width:100%;justify-content:flex-end">
-        <button type="button" class="btn btn-ghost" onclick="requestClose()">CANCEL</button>
-        <button type="button" class="btn btn-gold" onclick="saveTrade()">SAVE</button>
-      </div>
+      <button type="button" class="tf-cancel" onclick="requestClose()">Cancel</button>
+      <button type="button" class="tf-save" onclick="saveTrade()">Save</button>
     </div>
   </div>
 </div>
@@ -1955,7 +1842,6 @@ function getTechniques() {
   try { const s = localStorage.getItem(TECHNIQUE_KEY); return s ? JSON.parse(s) : [...DEFAULT_TECHNIQUES]; } catch { return [...DEFAULT_TECHNIQUES]; }
 }
 function saveTechniques(arr) { localStorage.setItem(TECHNIQUE_KEY, JSON.stringify(arr)); markMeta('techniques'); cloudSave(); }
-let techEditMode = false;
 function addTechnique(name) {
   const t = name.trim(); if (!t) return;
   const arr = getTechniques(); if (arr.includes(t)) return;
@@ -1964,11 +1850,6 @@ function addTechnique(name) {
 function addTechniqueFromInput() {
   const inp = document.querySelector('.tech-add-inp');
   if (inp) addTechnique(inp.value);
-}
-function toggleTechEditMode() {
-  if (techEditMode) addTechniqueFromInput(); // keep text typed but not yet added
-  techEditMode = !techEditMode; renderTradeRows();
-  if (techEditMode) setTimeout(()=>{ document.querySelector('.tech-add-inp')?.focus(); },50);
 }
 function deleteTechnique(name) {
   const arr = getTechniques().filter(t => t !== name);
@@ -3158,106 +3039,107 @@ const PRESET_PAIRS = [
   {val:"__custom__", label:"OTHER", sub:"Custom"},
 ];
 
+// One button edits every list in the form: pairs, techniques, emotions and note words
+let formEdit = false, holdRender = false;
+function toggleFormEdit() {
+  if (formEdit) { // keep text typed but not yet added; a redraw in between would clear the other boxes
+    holdRender = true;
+    addPair(); addTechniqueFromInput(); addEmotion();
+    holdRender = false;
+  }
+  formEdit = !formEdit;
+  renderTradeRows();
+}
+function paintEditButton() {
+  const b = document.getElementById('tf-edit');
+  b.classList.toggle('on', formEdit);
+  b.setAttribute('aria-pressed', formEdit);
+  b.title = L('แก้ตัวเลือก', 'Edit choices');
+  b.setAttribute('aria-label', b.title);
+  b.innerHTML = formEdit ? L('เสร็จ', 'Done') : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>`;
+}
+const chipBtn = (label, on, call) => `<button type="button" class="tf-chip" aria-pressed="${!!on}" onclick="${call}">${label}</button>`;
+// The sign is shown beside the number, so a win or loss shows the amount alone
+const pnlShown = row => row.pnl === null || row.pnl === undefined ? '' : (row.wl === 'win' || row.wl === 'loss') ? Math.abs(row.pnl) : row.pnl;
+function paintPnl(i) {
+  const row = tradeRows[i], inp = document.getElementById(`pnl-${i}`);
+  if (!inp) return;
+  const hero = inp.parentElement;
+  hero.className = 'tf-hero ' + (row.wl || '');
+  hero.firstElementChild.textContent = row.wl === 'win' ? '+$' : row.wl === 'loss' ? '−$' : '$';
+  inp.style.width = (inp.value.length || 4) * 0.62 + 'em';
+  hero.parentElement.querySelectorAll('.tf-seg button').forEach(b => b.setAttribute('aria-pressed', b.classList.contains(row.wl || 'none')));
+}
+function stepRr(i, d) {
+  const now = tradeRows[i].rr;
+  let v = now ? Math.round((now + d) * 100) / 100 : d > 0 ? 1 : null;
+  if (v !== null && v <= 0) v = null;
+  tradeRows[i].rr = v;
+  document.getElementById(`rr-${i}`).value = v ?? '';
+}
+
 function renderTradeRows() {
+  if (holdRender) return;
   const container = document.getElementById("trade-rows");
   container.innerHTML = "";
+  paintEditButton();
+  const many = tradeRows.length > 1;
   tradeRows.forEach((row, i) => {
-    if (tradeRows.length > 1 && !openRows.has(row)) {
-      const c = document.createElement("div");
-      c.className = row.wl === "be" ? "trade-row is-be" : "trade-row";
-      c.innerHTML = `<button type="button" class="row-summary" onclick="toggleRow(${i})"><span class="trade-row-num">TRADE ${i+1}</span><span style="flex:1">${rowSummary(row)}</span><span>▾</span></button>`;
-      container.appendChild(c);
+    const num = L(`ไม้ที่ ${i+1}`, `Trade ${i+1}`);
+    const div = document.createElement("div");
+    if (many && !openRows.has(row)) {
+      div.className = "trade-row closed" + (row.wl === "be" ? " is-be" : "");
+      div.innerHTML = `<button type="button" class="row-summary" aria-expanded="false" onclick="toggleRow(${i})"><span class="trade-row-num">${num}</span><span style="flex:1">${rowSummary(row)}</span><span>▾</span></button>`;
+      container.appendChild(div);
       return;
     }
-    const isCustom = row.isCustomMode || (row.pair && !getPairs().map(p=>p.val).includes(row.pair));
-    const selVal = isCustom ? "__custom__" : (row.pair||"");
-    const pnlClass = row.wl==="win" ? "win" : row.wl==="loss" ? "loss" : "";
-    const div = document.createElement("div");
-    if(div) div.className = "trade-row";
-
-    // Build pair pills HTML
-    const pillsHTML = presetPairs().map(p => {
-      const isSelected = (p.val==="__custom__" && isCustom) || (p.val!=="__custom__" && p.val===row.pair);
-      return `<button class="pair-pill${p.val==="__custom__"?" custom-pill":""}${isSelected?" selected":""}" onclick="onPairPill(${i},'${p.val}')" type="button">
-        <span class="pair-pill-name">${p.label}</span>
-        <span class="pair-pill-sub">${p.sub === 'Custom' ? pairKind(p.val) : p.sub}</span>
-      </button>`;
-    }).join("");
+    div.className = "trade-row";
+    const isCustom = row.isCustomMode || (row.pair && !getPairs().some(p => p.val === row.pair));
+    const hasComm = commRate > 0 && (row.pair||'').toUpperCase() !== 'XAUUSD';
+    const wl = (k, label) => `<button type="button" class="${k}" onclick="setWL(${i},'${k}')">${label}</button>`;
 
     div.innerHTML = `
-      <div class="trade-row-header">
-        <span class="trade-row-num" style="cursor:pointer;padding:4px 0" onclick="toggleRow(${i})">TRADE ${i+1}${tradeRows.length>1?" ▴":""}</span>
-        <button type="button" class="trade-row-remove" onclick="removeTradeRow(${i})" title="Remove trade">✕</button>
-      </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><div class="trf-label">PAIR</div>${editButton(pairEditMode, 'togglePairEdit')}</div>
-      ${pairEditMode ? pairEditor() : `<div class="pair-grid">${pillsHTML}</div>`}
-      ${isCustom || selVal==="__custom__" ? `<input class="custom-pair-inp" id="pair-custom-${i}" value="${isCustom?escHtml(row.pair):""}" placeholder="เช่น USDCAD, NASDAQ…" oninput="onCustomPair(${i})"/>` : `<div id="pair-custom-wrap-${i}"></div>`}
-      <div class="trade-row-fields result-row" style="margin-top:10px">
-        <div>
-          <div class="trf-label">RESULT</div>
-          <div class="wl-toggle">
-            <button class="wl-btn ${row.wl==="win"?"win-active":""}" onclick="setWL(${i},'win')">WIN</button>
-            <button class="wl-btn ${row.wl==="loss"?"loss-active":""}" onclick="setWL(${i},'loss')">LOSS</button>
-            <button class="wl-btn ${row.wl==="be"?"be-active":""}" onclick="setWL(${i},'be')">BE</button>
-          </div>
-        </div>
-        <div>
-          <div class="trf-label">GROSS P&L ($)</div>
-          <input type="number" class="${pnlClass}" id="pnl-${i}" placeholder="0.00" value="${row.pnl??""}" oninput="onPnlInput(${i})"/>
-        </div>
-      </div>
-      <div style="margin-top:10px">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
-          <div class="trf-label">TECHNIQUE</div>
-          <button type="button" onclick="toggleTechEditMode()" style="border:none;background:transparent;color:${techEditMode?'var(--gold)':'var(--ink-faint)'};font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1px;cursor:pointer;padding:2px 6px;border-radius:4px;border:1px solid ${techEditMode?'var(--gold)':'var(--ink-ghost)'}">${techEditMode?'✓ เสร็จ':'✏️ แก้ไข'}</button>
-        </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-          ${getTechniques().map(tag => { const sel=(row.tags||[]).includes(tag); return techEditMode
-            ? `<div style="display:flex;align-items:center;border-radius:20px;border:1px solid var(--ink-ghost);background:transparent;overflow:hidden"><span style="padding:5px 8px 5px 12px;color:var(--ink-faint);font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px">${escHtml(tag)}</span><button type="button" onclick="deleteTechnique(${jsArg(tag)})" style="padding:2px 8px 2px 2px;border:none;background:transparent;color:var(--ink-ghost);font-size:12px;cursor:pointer;line-height:1" title="ลบ">×</button></div>`
-            : `<button type="button" onclick="toggleTradeTag(${i},${jsArg(tag)})" style="padding:5px 14px;border-radius:20px;border:1px solid ${sel?'var(--gold)':'var(--ink-ghost)'};background:${sel?'var(--gold-pale)':'transparent'};color:${sel?'var(--navy)':'var(--ink-faint)'};font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;cursor:pointer;font-weight:${sel?'700':'400'}">${escHtml(tag)}</button>`
-          }).join('')}
-          ${techEditMode ? `<input class="tech-add-inp" type="text" placeholder="+ เพิ่ม…" onkeydown="if(event.key==='Enter'){addTechnique(this.value);this.value='';event.preventDefault();}" style="border:1px dashed var(--gold);border-radius:20px;background:transparent;color:var(--ink);font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;padding:5px 12px;width:90px;outline:none"/><button type="button" onclick="addTechniqueFromInput()" title="เพิ่มเทคนิค" style="border:1px solid var(--gold);border-radius:20px;background:var(--gold-pale);color:var(--navy);font-family:'DM Mono',monospace;font-size:12px;padding:4px 12px;cursor:pointer">+</button>` : ''}
+      ${many ? `<div class="trade-row-header">
+        <button type="button" class="trade-row-num" aria-expanded="true" onclick="toggleRow(${i})">${num} <span>▴</span></button>
+        <button type="button" class="trade-row-remove" onclick="removeTradeRow(${i})">${L('ลบไม้นี้', 'Remove')}</button>
+      </div>` : ''}
+      <label class="tf-hero"><span></span><input type="number" step="any" id="pnl-${i}" placeholder="0.00" aria-label="${L('กำไร/ขาดทุน ($)', 'Profit or loss ($)')}" value="${pnlShown(row)}" oninput="onPnlInput(${i})"/></label>
+      ${hasComm ? `<div class="tf-cap">${L('ก่อนหักค่าคอม', 'Before commission')}</div>` : ''}
+      <div class="tf-seg">${wl('win', L('ชนะ', 'Win'))}${wl('loss', L('แพ้', 'Loss'))}${wl('be', L('หน้าทุน', 'BE'))}</div>
+
+      <div class="tf-label">${L('คู่เงิน', 'Pair')}</div>
+      ${formEdit ? pairEditor() : `<div class="tf-chips">${getPairs().map(p => chipBtn(escHtml(p.label), !isCustom && p.val === row.pair, `onPairPill(${i},${jsArg(p.val)})`)).join('')}</div>`}
+      ${isCustom ? `<input class="tf-inp" style="margin-top:8px" id="pair-custom-${i}" value="${escHtml(row.pair)}" placeholder="เช่น USDCAD, NASDAQ…" oninput="onCustomPair(${i})"/>` : ''}
+
+      <div class="tf-label">${L('เทคนิค', 'Technique')}</div>
+      ${formEdit ? techniqueEditor() : `<div class="tf-chips">${getTechniques().map(tag => chipBtn(escHtml(tag), (row.tags||[]).includes(tag), `toggleTradeTag(${i},${jsArg(tag)})`)).join('')}</div>`}
+
+      <div class="tf-line">
+        <div class="tf-label">Risk : Reward</div>
+        <div class="tf-step">
+          <button type="button" onclick="stepRr(${i},-0.5)" aria-label="${L('ลด RR', 'Lower RR')}">−</button>
+          <label>1 : <input type="number" id="rr-${i}" aria-label="RR" placeholder="—" step="any" min="0" value="${row.rr??""}" oninput="onRrInput(${i})"/></label>
+          <button type="button" onclick="stepRr(${i},0.5)" aria-label="${L('เพิ่ม RR', 'Raise RR')}">+</button>
         </div>
       </div>
-      <div class="trade-row-fields" style="margin-top:8px">
-        <div>
-          <div class="trf-label">RR <span style="opacity:0.4;font-size:8px">optional</span></div>
-          <div style="display:flex;align-items:center;border:1px solid var(--ink-ghost);border-radius:6px;background:var(--bg);overflow:hidden">
-            <span style="padding:8px 8px 8px 10px;font-family:'DM Mono',monospace;font-size:12px;color:var(--ink-faint);white-space:nowrap">1 :</span>
-            <input type="number" id="rr-${i}" placeholder="—" step="0.1" min="0" value="${row.rr??""}" oninput="onRrInput(${i})" style="font-family:'DM Mono',monospace;font-size:12px;width:100%;border:none;padding:8px 10px 8px 4px;background:transparent;color:var(--ink);outline:none;"/>
-          </div>
-        </div>
+      ${hasComm ? `
+      <div class="tf-two">
+        <label><div class="tf-label">${L('ขนาดล็อต', 'Lot size')}</div>
+          <input class="tf-inp" type="number" id="lot-${i}" placeholder="0.00" step="0.01" min="0" value="${row.lot??""}" oninput="onLotInput(${i})"/></label>
+        <label><div class="tf-label">${L('ค่าคอม ($)', 'Commission ($)')}</div>
+          <input class="tf-inp" type="number" id="comm-${i}" placeholder="0.00" step="0.01" min="0" value="${row.commission??""}" oninput="onCommInput(${i})"/></label>
       </div>
-      ${(commRate > 0 && !(['XAUUSD'].includes((row.pair||'').toUpperCase()))) ? `
-      <div class="comm-fields">
-        <div>
-          <div class="trf-label">LOT SIZE</div>
-          <input type="number" id="lot-${i}" placeholder="0.00" step="0.01" min="0" value="${row.lot??""}" oninput="onLotInput(${i})" style="font-family:'DM Mono',monospace;font-size:12px;width:100%;border:1px solid var(--ink-ghost);border-radius:6px;padding:8px 10px;background:var(--bg);color:var(--ink);outline:none;"/>
-        </div>
-        <div>
-          <div class="trf-label">COMMISSION ($)</div>
-          <input type="number" id="comm-${i}" placeholder="0.00" step="0.01" min="0" value="${row.commission??""}" oninput="onCommInput(${i})" style="font-family:'DM Mono',monospace;font-size:12px;width:100%;border:1px solid var(--gold-pale);border-radius:6px;padding:8px 10px;background:var(--bg);color:var(--ink-mid);outline:none;"/>
-        </div>
-      </div>
-      <div class="comm-net-row">
-        <span class="comm-net-label">NET P&L</span>
-        <span class="comm-net-val" id="net-${i}" style="color:${(row.netPnl??row.pnl??0)>=0?clrProfit():clrLoss()}">${
-          (()=>{const n=row.netPnl??row.pnl??null;return n===null?"—":((n<0?"-":"+")+"$"+Math.abs(n).toFixed(2));})()
-        }</span>
-      </div>
-      <div class="comm-tag" style="text-align:right">= Gross − Commission</div>
-      ` : ""}
-      <div style="margin-top:10px">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><div class="trf-label">EMOTION</div>${editButton(emoEditMode, 'toggleEmoEdit')}</div>
-        ${emotionButtons(i, row)}
-      </div>
-      <div style="margin-top:10px">
-        <div class="trf-label" style="margin-bottom:6px">NOTES</div>
-        <div class="np" id="np-${i}"></div>
-        <textarea class="trade-note" id="note-${i}" rows="2" placeholder="Strategy, lessons, what went wrong..." oninput="onNoteInput(${i})">${escHtml(row.note)}</textarea>
-      </div>
-      </div>`;
+      <div class="tf-net"><span>${L('กำไรสุทธิ', 'Net P&amp;L')}</span><b id="net-${i}"></b></div>` : ""}
+
+      <div class="tf-label">${L('อารมณ์', 'Emotion')}</div>
+      ${emotionButtons(i, row)}
+
+      <div class="tf-label">${L('เหตุผลที่เข้าไม้', 'Entry reasons')}</div>
+      <div class="np" id="np-${i}"></div>
+      <textarea class="tf-inp trade-note" id="note-${i}" rows="2" placeholder="Strategy, lessons, what went wrong..." oninput="onNoteInput(${i})">${escHtml(row.note)}</textarea>`;
     container.appendChild(div);
+    paintPnl(i);
+    if (hasComm) { row.netPnl = calcNetPnl(row); updateNetDisplay(i); }
     renderPicker(i);
   });
 }
@@ -3319,32 +3201,18 @@ function setWL(i, wl) {
   renderTradeRows();
 }
 function onPnlInput(i) {
-  const inp=document.getElementById(`pnl-${i}`);
-  const raw=inp.value;
-  const v=Number(raw);
-  if (raw!=="") {
-    // If user has already chosen a W/L direction, apply that direction to the number
-    if (tradeRows[i].wl==="loss" && v>0) {
-      tradeRows[i].pnl = -v;
-    } else if (tradeRows[i].wl==="win" && v<0) {
-      tradeRows[i].pnl = Math.abs(v);
-    } else {
-      tradeRows[i].pnl = v;
-    }
-    // Auto-set W/L only if user has NOT already chosen one
-    if (!tradeRows[i].wl) {
-      if (v>0){tradeRows[i].wl="win";tradeRows[i].netPnl=calcNetPnl(tradeRows[i]);renderTradeRows();return;}
-      else if(v<0){tradeRows[i].wl="loss";tradeRows[i].netPnl=calcNetPnl(tradeRows[i]);renderTradeRows();return;}
-    }
-  } else {
-    tradeRows[i].pnl = null;
+  const inp = document.getElementById(`pnl-${i}`), row = tradeRows[i];
+  if (inp.value === "") row.pnl = null;
+  else {
+    const v = Number(inp.value);
+    // No result picked yet: the sign of the number picks it
+    if (!row.wl && v) row.wl = v > 0 ? "win" : "loss";
+    row.pnl = row.wl === "loss" ? -Math.abs(v) : row.wl === "win" ? Math.abs(v) : v;
+    if (v < 0 && row.wl !== "be") inp.value = Math.abs(v); // the sign is shown beside the number
   }
-  tradeRows[i].netPnl = calcNetPnl(tradeRows[i]);
+  row.netPnl = calcNetPnl(row);
   updateNetDisplay(i);
-  if(document.getElementById(`pnl-${i}`)) {
-    const displayV = tradeRows[i].pnl;
-    if(inp) inp.style.color=raw===""?clrInk():displayV>=0?clrProfit():clrLoss();
-  }
+  paintPnl(i);
 }
 
 // ── NOTE PICKER: tap words instead of typing the reason for a trade ──
@@ -3359,7 +3227,7 @@ const NW_GROUPS = [
 // Built-in words are stored in Thai and shown in English when needed; added words stay as typed
 const NW_EN = {'ไม่ดู':'Skipped','ไส้ยาว':'Long wick','เบรก':'Break','กวาด LQ':'LQ sweep','ย่อ':'Pullback','ไซด์เวย์':'Sideways','แนวรับ':'Support','แนวต้าน':'Resistance','นอกโซน':'No zone','ไม่มี':'None','กลับตัว':'Reversal'};
 const nwText = (w, en) => (en && Object.prototype.hasOwnProperty.call(NW_EN, w)) ? NW_EN[w] : w;
-let npOpen = null, npEdit = false;
+let npOpen = null;
 function getNoteWords() {
   let s = {};
   try { s = JSON.parse(localStorage.getItem(NW_KEY)) || {}; } catch {}
@@ -3438,21 +3306,17 @@ function renderPicker(i, burst) {
   const en = LANGS.cal === 'en', words = getNoteWords();
   box.textContent = '';
   const openKey = npOpen && npOpen.row === row ? npOpen.k : null;
-  box.className = 'np' + (openKey && !npEdit ? ' has-open' : '');
-  const top = npEl('div', 'np-top');
-  const ed = npEl('button', 'np-edit' + (npEdit ? ' on' : ''), npEdit ? L('✓ เสร็จ', '✓ Done') : L('✏️ แก้คำ', '✏️ Edit words'));
-  ed.onclick = () => { npEdit = !npEdit; renderPicker(i); };
-  top.appendChild(ed); box.appendChild(top);
+  box.className = 'np' + (openKey && !formEdit ? ' has-open' : '');
   NW_GROUPS.forEach((g, n) => {
     const open = openKey === g.k;
     const head = npEl('button', 'np-row' + (open ? ' open' : ''));
     const val = npEl('span', 'np-val');
-    const showVal = () => { const v = ncValues(row, g, en); val.textContent = v || L('เลือก +', 'Select +'); val.classList.toggle('empty', !v); };
+    const showVal = () => { const v = ncValues(row, g, en); val.textContent = v || L('เลือก', 'Select'); val.classList.toggle('empty', !v); };
     head.setAttribute('aria-expanded', open);
     head.onclick = () => { npOpen = open ? null : {row, k: g.k}; renderPicker(i, !open); };
-    if (npEdit) {
+    if (formEdit) {
       // edit mode: the heading is a text box, and the arrow opens its words
-      const line = npEl('div', 'np-nameline'), name = npEl('input', 'np-inp');
+      const line = npEl('div', 'np-nameline'), name = npEl('input', 'tf-inp');
       name.value = npName(g, en, words.names); name.maxLength = 30;
       name.placeholder = en ? g.en : g.th;
       name.setAttribute('aria-label', L('ชื่อหัวข้อ', 'Heading name') + ' ' + (n + 1));
@@ -3464,10 +3328,10 @@ function renderPicker(i, burst) {
       head.className = 'np-add np-open' + (open ? ' open' : '');
       head.textContent = open ? '▴' : '▾';
       head.setAttribute('aria-label', L('คำในข้อ', 'Words in') + ' ' + npName(g, en, words.names));
-      line.appendChild(npEl('span', '', `${n + 1}.`)); line.appendChild(name); line.appendChild(head);
+      line.appendChild(name); line.appendChild(head);
       box.appendChild(line);
     } else {
-      head.appendChild(npEl('span', '', `${n + 1}. ${npName(g, en, words.names)}`)); head.appendChild(val); showVal();
+      head.appendChild(npEl('span', '', npName(g, en, words.names))); head.appendChild(val); showVal();
       box.appendChild(head);
     }
     if (!open) return;
@@ -3476,9 +3340,9 @@ function renderPicker(i, burst) {
     // a removed word that this trade still uses stays visible so it can be unselected
     const list = words[g.k].concat(picked().filter(w => !words[g.k].includes(w)));
     list.forEach((w, c) => {
-      const chip = npEl(npEdit ? 'div' : 'button', 'np-chip' + (npEdit ? ' np-drag' : ''), nwText(w, en));
+      const chip = npEl(formEdit ? 'div' : 'button', 'tf-chip np-chip' + (formEdit ? ' np-drag' : ''), nwText(w, en));
       let del = null;
-      if (npEdit) {
+      if (formEdit) {
         chip.dataset.w = w;
         del = npEl('button', 'np-x', '×');
         del.setAttribute('aria-label', L('ลบ', 'Remove') + ' ' + nwText(w, en));
@@ -3491,7 +3355,7 @@ function renderPicker(i, burst) {
       } else chip.setAttribute('aria-pressed', picked().includes(w));
       if (burst) { chip.classList.add('burst'); chip.style.animationDelay = (c * 0.035) + 's'; }
       (del || chip).onclick = () => {
-        if (npEdit) {
+        if (formEdit) {
           words[g.k] = words[g.k].filter(x => x !== w);
           if (row.nc && row.nc[g.k]) { row.nc[g.k] = row.nc[g.k].filter(x => x !== w); ncTidy(row); }
           saveNoteWords(words); renderPicker(i); return;
@@ -3508,9 +3372,9 @@ function renderPicker(i, burst) {
       chips.appendChild(chip);
     });
     box.appendChild(chips);
-    if (npEdit) {
+    if (formEdit) {
       box.appendChild(npEl('div', 'np-hint', L('กดค้างที่คำแล้วลากเพื่อย้าย', 'Hold a word and drag to move it')));
-      const line = npEl('div', 'np-addline'), inp = npEl('input', 'np-inp'), add = npEl('button', 'np-add', L('เพิ่ม', 'Add'));
+      const line = npEl('div', 'np-addline'), inp = npEl('input', 'tf-inp'), add = npEl('button', 'np-add', L('เพิ่ม', 'Add'));
       inp.placeholder = L('คำใหม่', 'New word'); inp.maxLength = 30;
       const go = () => {
         const v = inp.value.trim();
@@ -3523,7 +3387,7 @@ function renderPicker(i, burst) {
       inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } };
       line.appendChild(inp); line.appendChild(add); box.appendChild(line);
     } else if (g.own) {
-      const inp = npEl('input', 'np-inp');
+      const inp = npEl('input', 'tf-inp');
       inp.placeholder = L('หรือพิมพ์เอง', 'Or type here');
       inp.value = (row.nc && row.nc.own && row.nc.own[g.k]) || '';
       inp.oninput = () => {
@@ -3551,9 +3415,7 @@ function renderPicker(i, burst) {
 
 function openModal(d, key) {
   haptic('light');
-  techEditMode = false;
-  pairEditMode = false; emoEditMode = false;
-  npOpen = null; npEdit = false;
+  formEdit = false; npOpen = null;
   selectedKey = key;
   const t = trades[key]||{};
   { const _mt = document.getElementById("modal-title"); if(_mt) _mt.textContent = `${MONTHS[curMonth]} ${d}, ${curYear}`; }
@@ -3925,7 +3787,6 @@ function snapCalendar() {
 // ── EDITABLE PAIRS AND EMOTIONS ──
 const PAIRS_KEY = 'tradelog-pairs';
 const EMOTIONS_KEY = 'tradelog-emotions';
-let pairEditMode = false, emoEditMode = false;
 const cleanText = s => String(s || '').replace(/[<>&"'\\]/g, '').trim();
 function readList(key, fallback) {
   try { const a = JSON.parse(localStorage.getItem(key)); if (Array.isArray(a)) return a; } catch {}
@@ -3937,18 +3798,6 @@ function storeList(key, list, field) {
 }
 
 function getPairs() { return readList(PAIRS_KEY, PRESET_PAIRS.slice(0, -1)); }
-function presetPairs() { return getPairs(); } // new pairs are added with the edit button
-// Label for pairs the user added, guessed from the name
-function pairKind(v) {
-  const s = v.replace(/[^A-Z0-9]/g, '');
-  if (/^(BTC|ETH|SOL|XRP|BNB|DOGE|ADA|AVAX|LINK|LTC|DOT|TRX|SHIB|PEPE|SUI|TON)|(USDT|USDC)$/.test(s)) return 'Crypto';
-  if (/^(XAU|GOLD)/.test(s)) return 'Gold';
-  if (/^(XAG|SILVER)/.test(s)) return 'Silver';
-  if (/OIL|^(WTI|BRENT)/.test(s)) return 'Oil';
-  if (/^(NAS|US30|US500|USTEC|SPX|NDX|DJ|GER|DE40|UK100|JP225|HK50)/.test(s)) return 'Index';
-  if (/^(USD|EUR|GBP|JPY|AUD|NZD|CAD|CHF|SGD|THB|CNH){2}$/.test(s)) return 'Forex';
-  return 'Custom';
-}
 function addPair() {
   const inp = document.querySelector('.pair-add-inp');
   const val = cleanText(inp && inp.value).toUpperCase();
@@ -3961,12 +3810,6 @@ function deletePair(val) {
   storeList(PAIRS_KEY, getPairs().filter(p => p.val !== val), 'pairs');
   renderTradeRows();
 }
-function togglePairEdit() {
-  if (pairEditMode) addPair(); // keep text typed but not yet added
-  pairEditMode = !pairEditMode;
-  renderTradeRows();
-}
-
 // Deleted emotions are only hidden, so days already recorded with them still show.
 function getEmotions() {
   return readList(EMOTIONS_KEY, Object.keys(EMO_LABELS).filter(id => !id.startsWith('e_'))
@@ -3994,30 +3837,28 @@ function deleteEmotion(id) {
   storeList(EMOTIONS_KEY, list, 'emotions');
   renderTradeRows();
 }
-function toggleEmoEdit() {
-  if (emoEditMode) addEmotion();
-  emoEditMode = !emoEditMode;
-  renderTradeRows();
-}
-
-function editButton(on, fn) {
-  return `<button type="button" onclick="${fn}()" style="background:transparent;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1px;cursor:pointer;padding:2px 6px;border-radius:4px;color:${on?'var(--gold)':'var(--ink-faint)'};border:1px solid ${on?'var(--gold)':'var(--ink-ghost)'}">${on?'✓ เสร็จ':'✏️ แก้ไข'}</button>`;
-}
 const onEnter = fn => `onkeydown="if(event.key==='Enter'){event.preventDefault();${fn}();}"`;
+const editChip = (label, call) => `<span class="edit-chip">${label}<button type="button" onclick="${call}" title="ลบ" aria-label="ลบ">×</button></span>`;
 function pairEditor() {
-  return `<div class="edit-chips">${getPairs().map(p => `<span class="edit-chip">${escHtml(p.label)}<button type="button" onclick="deletePair(${jsArg(p.val)})" title="ลบ">×</button></span>`).join('')}
-    <input class="pair-add-inp edit-inp" placeholder="+ คู่เงิน…" maxlength="12" ${onEnter('addPair')}/>
-    <button type="button" class="edit-plus" onclick="addPair()">+</button></div>`;
+  return `<div class="edit-chips">${getPairs().map(p => editChip(escHtml(p.label), `deletePair(${jsArg(p.val)})`)).join('')}
+    <span class="edit-add"><input class="pair-add-inp edit-inp" placeholder="+ คู่เงิน…" maxlength="12" ${onEnter('addPair')}/>
+    <button type="button" class="edit-plus" onclick="addPair()">+</button></span></div>`;
 }
+function techniqueEditor() {
+  return `<div class="edit-chips">${getTechniques().map(tag => editChip(escHtml(tag), `deleteTechnique(${jsArg(tag)})`)).join('')}
+    <span class="edit-add"><input class="tech-add-inp edit-inp" placeholder="+ เพิ่ม…" ${onEnter('addTechniqueFromInput')}/>
+    <button type="button" class="edit-plus" onclick="addTechniqueFromInput()">+</button></span></div>`;
+}
+const emoIcon = e => `<span class="tf-emo">${escHtml(e.icon)}</span>`;
 function emotionButtons(i, row) {
-  if (emoEditMode) {
-    return `<div class="edit-chips">${getEmotions().filter(e => !e.hidden).map(e => `<span class="edit-chip">${escHtml(e.icon)} ${escHtml(e.name)}<button type="button" onclick="deleteEmotion(${jsArg(e.id)})" title="ลบ">×</button></span>`).join('')}
-      <input class="emo-add-icon edit-inp" placeholder="🙂" maxlength="4" style="width:54px"/>
+  if (formEdit) {
+    return `<div class="edit-chips">${getEmotions().filter(e => !e.hidden).map(e => editChip(emoIcon(e) + escHtml(e.name), `deleteEmotion(${jsArg(e.id)})`)).join('')}
+      <span class="edit-add"><input class="emo-add-icon edit-inp" placeholder="🙂" maxlength="4" style="width:58px"/>
       <input class="emo-add-name edit-inp" placeholder="+ ชื่ออารมณ์…" maxlength="14" ${onEnter('addEmotion')}/>
-      <button type="button" class="edit-plus" onclick="addEmotion()">+</button></div>`;
+      <button type="button" class="edit-plus" onclick="addEmotion()">+</button></span></div>`;
   }
   const list = getEmotions().filter(e => !e.hidden || e.id === row.emotion);
-  return `<div class="emotions-grid">${list.map(e => `<button type="button" class="emo-btn${row.emotion===e.id?' active':''}" onclick="setRowEmo(${i},${jsArg(e.id)})">${escHtml(e.icon)}<span>${escHtml(e.name)}</span></button>`).join('')}</div>`;
+  return `<div class="tf-chips">${list.map(e => chipBtn(emoIcon(e) + escHtml(e.name), row.emotion === e.id, `setRowEmo(${i},${jsArg(e.id)})`)).join('')}</div>`;
 }
 applyEmotions();
 
@@ -4502,9 +4343,9 @@ const UI_PAIRS = [
   ['CALENDAR','ปฏิทิน'], ['ANALYSIS','วิเคราะห์'], ['Log today','จดของวันนี้'],
   ['MONTH P&L','กำไรเดือนนี้'], ['TRADE DAYS','วันที่เทรด'], ['WIN RATE','ชนะกี่ %'], ['W / L','ชนะ / แพ้'], ['PROFIT FACTOR','กำไร ÷ ขาดทุน (PF)'],
   ['AVG WIN','กำไรเฉลี่ยต่อไม้ชนะ'], ['AVG LOSS','ขาดทุนเฉลี่ยต่อไม้แพ้'],
-  ['TRADES','รายการเทรด'], ['+ ADD TRADE','+ เพิ่มไม้'], ['PAIR','คู่เงิน'], ['WIN / LOSS','ชนะ / แพ้'], ['RESULT','ผลลัพธ์'], ['BE','หน้าทุน'], ['WIN','ชนะ'], ['LOSS','แพ้'],
-  ['GROSS P&L ($)','กำไร/ขาดทุน ก่อนหักค่าคอม ($)'], ['TECHNIQUE','เทคนิค'], ['optional','ไม่บังคับ'], ['EMOTION','อารมณ์'], ['NOTES','บันทึก'],
-  ['Strategy, lessons, what went wrong...','กลยุทธ์ บทเรียน สิ่งที่พลาด...'], ['SAVE','บันทึก'], ['LOT SIZE','ขนาดล็อต'], ['NET P&L','กำไรสุทธิ'],
+  ['TRADES','รายการเทรด'], ['+ Add trade','+ เพิ่มไม้'], ['PAIR','คู่เงิน'], ['WIN / LOSS','ชนะ / แพ้'], ['RESULT','ผลลัพธ์'], ['BE','หน้าทุน'], ['WIN','ชนะ'], ['LOSS','แพ้'],
+  ['GROSS P&L ($)','กำไร/ขาดทุน ก่อนหักค่าคอม ($)'], ['TECHNIQUE','เทคนิค'], ['optional','ไม่บังคับ'], ['EMOTION','อารมณ์'],
+  ['Strategy, lessons, what went wrong...','กลยุทธ์ บทเรียน สิ่งที่พลาด...'], ['Save','บันทึก',['SAVE']], ['LOT SIZE','ขนาดล็อต'], ['NET P&L','กำไรสุทธิ'],
   ['= Gross − Commission','= ก่อนหักค่าคอม − ค่าคอมมิชชัน'], ['✏️ Edit','✏️ แก้ไข'], ['✓ Done','✓ เสร็จ'], ['No pair selected','ยังไม่เลือกคู่'],
   ['+ Add…','+ เพิ่ม…'], ['+ Pair…','+ คู่เงิน…'], ['+ Emotion name…','+ ชื่ออารมณ์…'], ['e.g. USDCAD, NASDAQ…','เช่น USDCAD, NASDAQ…'],
   ['No entries match the filter','ยังไม่มีบันทึกที่ตรงกับตัวกรอง'], ['Weekly summary','สรุปรายสัปดาห์'], ['Month total','รวมเดือนนี้'],
