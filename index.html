@@ -673,7 +673,7 @@ body {
 .tf-icon { display: flex; align-items: center; justify-content: center; min-width: 44px; height: 44px; padding: 0 10px; background: transparent; border: 0; border-radius: 12px; font-size: 14px; font-weight: 600; transition: background .15s; }
 .modal .tf-icon { color: var(--ink-mid); }
 .tf-icon svg { width: 20px; height: 20px; }
-.modal .tf-icon.on { background: var(--navy); color: var(--bg-card); padding: 0 16px; margin-right: 6px; }
+.modal .tf-icon.on { background: var(--navy); color: var(--bg-card); }
 .trades-section { margin-bottom: 14px; }
 .trade-row + .trade-row { margin-top: 8px; }
 .trade-row:not(.closed) + .trade-row, .trade-row + .trade-row:not(.closed) { margin-top: 20px; }
@@ -729,6 +729,9 @@ body {
 .tf-save { flex: 1; background: var(--navy); font-weight: 600; }
 .modal .tf-save { color: var(--bg-card); }
 .tf-save:active { opacity: .85; }
+/* while editing the choices, Done takes the place of Cancel / Save, always within reach */
+.modal-actions .tf-done, .modal-actions.editing .tf-cancel, .modal-actions.editing .tf-save { display: none; }
+.modal-actions.editing .tf-done { display: block; }
 .edit-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .edit-chip { display: inline-flex; align-items: center; min-height: 42px; padding-left: 14px; background: var(--bg); border-radius: 12px; font-size: 14px; }
 .edit-chip button { min-width: 38px; min-height: 42px; border: 0; background: transparent; font-size: 18px; line-height: 1; }
@@ -772,7 +775,7 @@ body {
 .edit-add .edit-inp { min-width: 0; }
 .modal { scrollbar-width: thin; scrollbar-color: var(--ink-ghost) transparent; }
 .modal::before { flex-shrink: 0; }
-@media (max-width: 400px) { .modal-title { font-size: 18px; } .modal .tf-icon.on { padding: 0 12px; margin-right: 0; } }
+@media (max-width: 400px) { .modal-title { font-size: 18px; } }
 
 /* ── ANALYSIS TAB ── */
 .analysis-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
@@ -1761,6 +1764,7 @@ function tjAuthKnown(signedIn) {
     <div class="modal-actions">
       <button type="button" class="tf-cancel" onclick="requestClose()">Cancel</button>
       <button type="button" class="tf-save" onclick="saveTrade()">Save</button>
+      <button type="button" class="tf-save tf-done" id="tf-done" onclick="toggleFormEdit()"></button>
     </div>
   </div>
 </div>
@@ -3105,7 +3109,10 @@ function paintEditButton() {
   b.setAttribute('aria-pressed', formEdit);
   b.title = L('แก้ตัวเลือก', 'Edit choices');
   b.setAttribute('aria-label', b.title);
-  b.innerHTML = formEdit ? L('เสร็จ', 'Done') : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>`;
+  b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>`;
+  const done = document.getElementById('tf-done');
+  done.textContent = L('เสร็จ', 'Done');
+  done.parentElement.classList.toggle('editing', formEdit);
 }
 const chipBtn = (label, on, call) => `<button type="button" class="tf-chip" aria-pressed="${!!on}" onclick="${call}">${label}</button>`;
 // The sign is shown beside the number, so a win or loss shows the amount alone
