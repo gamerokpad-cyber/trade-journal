@@ -743,7 +743,9 @@ body {
 }
 /* Note picker */
 .np-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 8px 0; background: transparent; border: 0; border-top: 1px solid var(--ink-ghost); font-size: 15px; text-align: left; transition: opacity .2s; }
-.np.has-open .np-row:not(.open) { opacity: .45; }
+/* while picking, the other headings stay clear and look tappable */
+.np.has-open > .np-row { border: 1px solid var(--ink-ghost); border-radius: 12px; padding: 8px 12px; margin-top: 6px; }
+.np > .np-row .np-val::after { content: ' ›'; font-weight: 400; }
 .np-val { text-align: right; min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
 .np-val.empty { color: var(--ink-faint); font-weight: 400; }
 .np-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0 14px; }
