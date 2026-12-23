@@ -993,6 +993,13 @@ body.cal-th .logo-sub,body.cal-th .trader-label{font-size:12px !important;letter
 
 /* Tag Win Rate */
 .tag-wr-rows { display: flex; flex-direction: column; gap: 10px; }
+.be-box { border: 1px solid var(--gold); background: var(--gold-pale); border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; color: var(--ink); font-size: 12px; }
+.be-head, .be-row { display: flex; align-items: baseline; gap: 10px; }
+.be-head { justify-content: space-between; font-weight: 600; }
+.be-row { margin-top: 7px; }
+.be-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.be-count { color: var(--ink-mid); white-space: nowrap; }
+.be-row b, .be-head b { white-space: nowrap; }
 .tag-wr-row { display: flex; align-items: center; gap: 10px; }
 .tag-wr-name { font-size: 10px; color: var(--ink-mid); letter-spacing: 0.5px; width: 96px; overflow-wrap: anywhere; line-height: 1.35; flex-shrink: 0; font-weight: 500; }
 .tag-wr-bar-bg { flex: 1; background: var(--bg-deep); border-radius: 3px; height: 6px; overflow: hidden; position: relative; }
@@ -2384,7 +2391,7 @@ function updateStats() {
   if (!document.getElementById("stat-pnl")) return; // ยังไม่ได้ login หรือ DOM ยังไม่พร้อม
   const mk = `${curYear}-${String(curMonth+1).padStart(2,"0")}`;
   const dayEntries = Object.entries(trades).filter(([k])=>k.startsWith(mk)).map(([,v])=>v);
-  let wins=0, losses=0, be=0, totalPnl=0, tradeDays=0;
+  let wins=0, losses=0, be=0, bePnl=0, totalPnl=0, tradeDays=0;
   let grossWin=0, grossLoss=0, winSum=0, lossSum=0;
   dayEntries.forEach(v => {
     const list = v.tradeList || (v.pnl!==null&&v.pnl!==undefined&&v.pnl!==""?[{pnl:Number(v.pnl)}]:[]);
@@ -2396,7 +2403,7 @@ function updateStats() {
         totalPnl += effectivePnl;
         const isWin = effectivePnl > 0 || (effectivePnl === 0 && r.wl === "win");
         const isLoss = effectivePnl < 0 || (effectivePnl === 0 && r.wl === "loss");
-        if (r.wl === "be") { be++; }
+        if (r.wl === "be") { be++; bePnl+=effectivePnl; }
         else if (isWin) { wins++; grossWin+=effectivePnl; winSum+=effectivePnl; }
         else if (isLoss) { losses++; grossLoss+=Math.abs(effectivePnl); lossSum+=effectivePnl; }
       }
@@ -2411,7 +2418,7 @@ function updateStats() {
   const wrEl = document.getElementById("stat-wr");
   animateCounter(wrEl, wr!==null?wr+"%":"—");
   { const _tc7 = document.getElementById("stat-days"); if(_tc7) _tc7.textContent = tradeDays||"—"; }
-  { const _swl = document.getElementById("stat-wl"); if(_swl) _swl.innerHTML = totalTrades+be>0?`${wins} / ${losses}`+(be?`<div style="font-size:12px;color:var(--ink-mid)">BE ${be} (${Math.round(be/(totalTrades+be)*100)}%)</div>`:""):"—"; }
+  { const _swl = document.getElementById("stat-wl"); if(_swl) _swl.innerHTML = totalTrades+be>0?`${wins} / ${losses}`+(be?`<div style="font-size:12px;color:var(--ink-mid)">BE ${be} (${Math.round(be/(totalTrades+be)*100)}%)</div><div style="font-size:12px;color:${bePnl<0?clrLoss():clrProfit()}">${fmtUsd(bePnl)}</div>`:""):"—"; }
   const pfEl = document.getElementById("stat-pf");
   const pfCard = document.getElementById("pf-card");
   const pfSub = document.getElementById("stat-pf-sub");
@@ -2720,7 +2727,7 @@ const I18N = {
     rr_avg:"RR เฉลี่ย", rr_avgwin:"RR เฉลี่ย (ไม้ชนะ)", rr_wr:"ชนะกี่ %", rr_best:"RR ดีที่สุด",
     rrfrom:"นับจาก {n} ไม้ที่กรอก RR", rrbd:"แยกตาม RR",
     dd_dd:"ขาดทุนสะสมสูงสุด", dd_ws:"ชนะติดต่อกันมากสุด", dd_ls:"แพ้ติดต่อกันมากสุด",
-    log_q:"ค้นหาในบันทึก…", log_res_all:"ทุกผลลัพธ์", log_win:"ไม้ที่ชนะ", log_loss:"ไม้ที่แพ้", log_be:"ไม้หน้าทุน", log_be_tag:"หน้าทุน", log_per_all:"ทุกช่วงเวลา", log_per30:"30 วันล่าสุด", log_per90:"90 วันล่าสุด", log_found:"พบ {n} รายการ", log_more:"แสดงเพิ่ม", log_left:"เหลืออีก {n}", log_none:"ไม่พบบันทึกที่ตรงกับตัวกรอง", log_trades:"{n} ไม้",
+    log_q:"ค้นหาในบันทึก…", log_res_all:"ทุกผลลัพธ์", log_win:"ไม้ที่ชนะ", log_loss:"ไม้ที่แพ้", log_be:"ไม้หน้าทุน", log_be_tag:"หน้าทุน", be_title:"ไม้หน้าทุน", be_of:"{n} จาก {m} ไม้", be_notag:"ไม่ระบุเทคนิค", log_per_all:"ทุกช่วงเวลา", log_per30:"30 วันล่าสุด", log_per90:"90 วันล่าสุด", log_found:"พบ {n} รายการ", log_more:"แสดงเพิ่ม", log_left:"เหลืออีก {n}", log_none:"ไม่พบบันทึกที่ตรงกับตัวกรอง", log_trades:"{n} ไม้",
     dd_byday:"นับเป็นวัน:", dd_now:"ตอนนี้", dd_now_loss:"แพ้ติด {n} {u}", dd_now_win:"ชนะติด {n} {u}", dd_now_none:"ยังไม่มีสตรีค", dd_warn:"แพ้ติด {n} {u} ลองพักและทบทวนก่อนเข้าไม้ต่อไป",
     days:"วัน", day1:"วัน", trade1:"ไม้", based:"คำนวณจาก {n} วันเทรด" + "", fewdays:"ข้อมูลน้อย ตัวเลขยังไม่น่าเชื่อถือ"
   },
@@ -2744,7 +2751,7 @@ const I18N = {
     rr_avg:"AVG RR", rr_avgwin:"AVG RR (WIN)", rr_wr:"WIN RATE", rr_best:"BEST RR",
     rrfrom:"From {n} trades with RR entered", rrbd:"RR BREAKDOWN",
     dd_dd:"MAX DRAWDOWN", dd_ws:"MAX WIN STREAK", dd_ls:"MAX LOSS STREAK",
-    log_q:"Search notes…", log_res_all:"All results", log_win:"Winners", log_loss:"Losers", log_be:"Breakeven", log_be_tag:"BE", log_per_all:"All time", log_per30:"Last 30 days", log_per90:"Last 90 days", log_found:"{n} entries found", log_more:"Show more", log_left:"{n} left", log_none:"No entries match the filters", log_trades:"{n} trades",
+    log_q:"Search notes…", log_res_all:"All results", log_win:"Winners", log_loss:"Losers", log_be:"Breakeven", log_be_tag:"BE", be_title:"Breakeven trades", be_of:"{n} of {m}", be_notag:"No technique", log_per_all:"All time", log_per30:"Last 30 days", log_per90:"Last 90 days", log_found:"{n} entries found", log_more:"Show more", log_left:"{n} left", log_none:"No entries match the filters", log_trades:"{n} trades",
     dd_byday:"By day:", dd_now:"RIGHT NOW", dd_now_loss:"Losing streak: {n} {u}", dd_now_win:"Winning streak: {n} {u}", dd_now_none:"No active streak", dd_warn:"{n} {u} lost in a row. Consider a break and a review before the next trade.",
     days:"DAYS", day1:"DAY", trade1:"trade", based:"Based on {n} trading days", fewdays:"Few days of data, numbers not reliable yet"
   }
@@ -2955,8 +2962,9 @@ function renderTagWinRate(entries) {
   const tags = Object.entries(tagMap)
     .filter(([,d]) => d.total > 0)
     .sort(([,a],[,b]) => b.total - a.total);
-  if (!tags.length) { el.innerHTML = `<div class="no-data">${t('nostrat')}</div>`; return; }
-  el.innerHTML = `<div class="tag-wr-rows">${tags.map(([tag, d]) => {
+  const beBox = breakevenBox(entries);
+  if (!tags.length) { el.innerHTML = beBox + `<div class="no-data">${t('nostrat')}</div>`; return; }
+  el.innerHTML = beBox + `<div class="tag-wr-rows">${tags.map(([tag, d]) => {
     const total = d.wins + d.losses;
     const wr = total > 0 ? Math.round(d.wins / total * 100) : null;
     const wrDisplay = wr !== null ? wr + "%" : "—";
@@ -2975,6 +2983,37 @@ function renderTagWinRate(entries) {
       <div class="tag-wr-meta" style="color:${pnlColor};text-align:right">${fmtUsd(Math.round(d.pnl))}</div>
     </div>`;
   }).join("")}</div>`;
+}
+
+// Which techniques end at breakeven, and how much money those trades made or lost.
+// Counts untagged trades too, unlike the win-rate list below it.
+function breakevenBox(entries) {
+  const map = {};
+  let count = 0, money = 0;
+  entries.forEach(([,v]) => {
+    (v.tradeList || []).forEach(r => {
+      const tags = (r.tags && r.tags.length) ? r.tags : (v.tags || []);
+      const key = [...new Set(tags)].sort().join(" + ");
+      const d = map[key] || (map[key] = {be: 0, total: 0, pnl: 0});
+      d.total++;
+      if (r.wl !== "be") return;
+      const pnl = Number(r.netPnl ?? r.pnl) || 0;
+      d.be++; d.pnl += pnl; count++; money += pnl;
+    });
+  });
+  if (!count) return "";
+  const cash = n => `<b style="color:${n < 0 ? clrLoss() : clrProfit()}">${fmtUsd(n)}</b>`;
+  const rows = Object.entries(map).filter(([,d]) => d.be)
+    .sort(([,a],[,b]) => b.be - a.be || b.be / b.total - a.be / a.total)
+    .map(([key, d]) => `<div class="be-row">
+      <span class="be-name">${escHtml(key || t('be_notag'))}</span>
+      <span class="be-count">${t('be_of').replace('{n}', d.be).replace('{m}', d.total)} (${Math.round(d.be / d.total * 100)}%)</span>
+      ${cash(d.pnl)}
+    </div>`).join("");
+  return `<div class="be-box">
+    <div class="be-head"><span>${t('be_title')} · ${count} ${tn(count,'trades','trade1')}</span>${cash(money)}</div>
+    ${rows}
+  </div>`;
 }
 
 function renderRrSummary(entries) {
