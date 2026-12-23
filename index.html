@@ -786,7 +786,7 @@ body {
 .a-sec { display:flex; align-items:center; gap:12px; margin: 30px 0 14px; }
 .a-sec b { font-family:'Bebas Neue','Noto Sans Thai',sans-serif; font-weight:400; font-size:30px; letter-spacing:2px; color: var(--gold); }
 .a-sec i { flex:1; height:1px; background: linear-gradient(90deg,var(--gold),transparent); opacity:.4; }
-.lang-th .stat-label, .lang-th .dd-stat-label, .lang-th .tag-wr-meta, .lang-th .pair-count, .lang-th .analysis-title small { letter-spacing: 0; font-family:'Noto Sans Thai','DM Mono',sans-serif; }
+.lang-th .stat-label, .lang-th .dd-stat-label, .lang-th .tag-wr-keys, .lang-th .pair-count, .lang-th .analysis-title small { letter-spacing: 0; font-family:'Noto Sans Thai','DM Mono',sans-serif; }
 .lang-th .stat-label { font-size: 12px; } .lang-th .dd-stat-label { font-size: 11px; }
 .lang-sw { margin-left:auto; display:flex; gap:0; }
 .lang-sw button { background: var(--bg-card); border:1px solid var(--ink-ghost); color: var(--ink-faint); padding:5px 10px; cursor:pointer; font-family:'DM Mono',monospace; font-size:10px; letter-spacing:1px; }
@@ -874,8 +874,6 @@ body {
 .lang-th .pair-count{font-size:11.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
 .lang-th .emo-name{font-size:11.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
 .lang-th .emo-wr{font-size:12px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .tag-wr-name{font-size:12px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
-.lang-th .tag-wr-meta{font-size:11.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
 .lang-th .max-loss-label{font-size:12px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
 .lang-th /* Calendar strip 4-col */ .cal-cap-sublabel{font-size:11px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
 .lang-th .hp-title{font-size:11.5px !important;letter-spacing:0 !important;font-family:'Noto Sans Thai','DM Mono',sans-serif !important;line-height:1.35}
@@ -928,7 +926,6 @@ body {
 :where(.lang-th) .analysis-title small{color:var(--ink-mid)}
 :where(.lang-th) .pair-count{color:var(--ink-mid)}
 :where(.lang-th) .emo-name{color:var(--ink-mid)}
-:where(.lang-th) .tag-wr-meta{color:var(--ink-mid)}
 :where(.lang-th) .dd-stat-label{color:var(--ink-mid)}
 :where(.lang-th) .period-btn{color:var(--ink-mid)}
 :where(.lang-th) .comm-rate-label{color:var(--ink-mid)}
@@ -992,20 +989,20 @@ body.cal-th .logo-sub,body.cal-th .trader-label{font-size:12px !important;letter
 .emo-wr { font-size: 10px; color: var(--ink-mid); width: 40px; text-align: right; flex-shrink: 0; }
 
 /* Tag Win Rate */
-.tag-wr-rows { display: flex; flex-direction: column; gap: 10px; }
-.be-box { border: 1px solid var(--gold); background: var(--gold-pale); border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; color: var(--ink); font-size: 12px; }
-.be-head, .be-row { display: flex; align-items: baseline; gap: 10px; }
-.be-head { justify-content: space-between; font-weight: 600; }
-.be-row { margin-top: 7px; }
-.be-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.be-count { color: var(--ink-mid); white-space: nowrap; }
-.be-row b, .be-head b { white-space: nowrap; }
-.tag-wr-row { display: flex; align-items: center; gap: 10px; }
-.tag-wr-name { font-size: 10px; color: var(--ink-mid); letter-spacing: 0.5px; width: 96px; overflow-wrap: anywhere; line-height: 1.35; flex-shrink: 0; font-weight: 500; }
-.tag-wr-bar-bg { flex: 1; background: var(--bg-deep); border-radius: 3px; height: 6px; overflow: hidden; position: relative; }
-.tag-wr-bar-fill { height: 100%; border-radius: 3px; transition: width 0.4s; }
-.tag-wr-pct { font-family: 'Bebas Neue', sans-serif; font-size: 16px; letter-spacing: 1px; width: 44px; text-align: right; flex-shrink: 0; }
-.tag-wr-meta { font-size: 9px; color: var(--ink-faint); width: 52px; text-align: right; flex-shrink: 0; letter-spacing: 0.5px; }
+.tag-wr-rows { display: flex; flex-direction: column; }
+.tag-wr-row { padding: 14px 0; border-top: 1px solid var(--ink-ghost); }
+.tag-wr-row:first-child { border-top: 0; padding-top: 4px; }
+.tag-wr-row:last-child { padding-bottom: 0; }
+.tag-wr-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.tag-wr-head > div { min-width: 0; overflow-wrap: anywhere; }
+.tag-wr-name { font-size: 14px; font-weight: 600; color: var(--ink); }
+.tag-wr-count { font-size: 12px; color: var(--ink-mid); white-space: nowrap; }
+.tag-wr-money { font-size: 17px; white-space: nowrap; }
+.tag-wr-bar { display: flex; gap: 2px; height: 10px; margin: 8px 0; border-radius: 4px; overflow: hidden; background: var(--bg-deep); }
+.tag-wr-keys { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: 12px; color: var(--ink-mid); }
+.tag-wr-keys > span { white-space: nowrap; }
+.tag-wr-keys i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; }
+.tag-wr-pct { margin-left: auto; font-size: 13px; font-weight: 600; color: var(--ink); }
 
 /* Max daily loss bar (analysis) */
 .max-loss-bar {
@@ -2715,7 +2712,7 @@ const I18N = {
     t_curve:"กำไรสะสม", s_curve:"เส้นขึ้น = กำลังกำไร เส้นลง = กำลังขาดทุน",
     t_pair:"คู่เงินไหนทำเงิน", s_pair:"แท่งยาว = กำไร/ขาดทุนมาก · ตัวเลขขวา = ชนะกี่ %",
     t_emo:"อารมณ์ไหนทำให้ชนะ", s_emo:"ดูว่าอารมณ์ไหนควรเทรด อารมณ์ไหนควรหยุด",
-    t_tag:"เทคนิคไหนได้ผล", s_tag:"เทคนิคที่ใช้บ่อยสุดอยู่บนสุด · W = ชนะ L = แพ้",
+    t_tag:"เทคนิคไหนได้ผล", s_tag:"เทคนิคที่ใช้บ่อยสุดอยู่บนสุด",
     t_rr:"RR คุ้มเสี่ยงแค่ไหน", s_rr:"RR 1:3 = เสี่ยง 1 ส่วน หวังได้ 3 ส่วน",
     t_dd:"ขาดทุนหนักสุด และสตรีค", s_dd:"เก็บไว้เตือนตัวเอง",
     t_log:"บันทึกย้อนหลัง", s_log:"กรองดูตามอารมณ์หรือคู่เงิน",
@@ -2727,7 +2724,7 @@ const I18N = {
     rr_avg:"RR เฉลี่ย", rr_avgwin:"RR เฉลี่ย (ไม้ชนะ)", rr_wr:"ชนะกี่ %", rr_best:"RR ดีที่สุด",
     rrfrom:"นับจาก {n} ไม้ที่กรอก RR", rrbd:"แยกตาม RR",
     dd_dd:"ขาดทุนสะสมสูงสุด", dd_ws:"ชนะติดต่อกันมากสุด", dd_ls:"แพ้ติดต่อกันมากสุด",
-    log_q:"ค้นหาในบันทึก…", log_res_all:"ทุกผลลัพธ์", log_win:"ไม้ที่ชนะ", log_loss:"ไม้ที่แพ้", log_be:"ไม้หน้าทุน", log_be_tag:"หน้าทุน", be_title:"ไม้หน้าทุน", be_of:"{n} จาก {m} ไม้", be_notag:"ไม่ระบุเทคนิค", log_per_all:"ทุกช่วงเวลา", log_per30:"30 วันล่าสุด", log_per90:"90 วันล่าสุด", log_found:"พบ {n} รายการ", log_more:"แสดงเพิ่ม", log_left:"เหลืออีก {n}", log_none:"ไม่พบบันทึกที่ตรงกับตัวกรอง", log_trades:"{n} ไม้",
+    log_q:"ค้นหาในบันทึก…", log_res_all:"ทุกผลลัพธ์", log_win:"ไม้ที่ชนะ", log_loss:"ไม้ที่แพ้", log_be:"ไม้หน้าทุน", log_be_tag:"หน้าทุน", tg_win:"ชนะ", tg_loss:"แพ้", tg_rate:"ชนะ {n}%", tg_few:"ยังน้อยไป สรุปไม่ได้", be_notag:"ไม่ระบุเทคนิค", log_per_all:"ทุกช่วงเวลา", log_per30:"30 วันล่าสุด", log_per90:"90 วันล่าสุด", log_found:"พบ {n} รายการ", log_more:"แสดงเพิ่ม", log_left:"เหลืออีก {n}", log_none:"ไม่พบบันทึกที่ตรงกับตัวกรอง", log_trades:"{n} ไม้",
     dd_byday:"นับเป็นวัน:", dd_now:"ตอนนี้", dd_now_loss:"แพ้ติด {n} {u}", dd_now_win:"ชนะติด {n} {u}", dd_now_none:"ยังไม่มีสตรีค", dd_warn:"แพ้ติด {n} {u} ลองพักและทบทวนก่อนเข้าไม้ต่อไป",
     days:"วัน", day1:"วัน", trade1:"ไม้", based:"คำนวณจาก {n} วันเทรด" + "", fewdays:"ข้อมูลน้อย ตัวเลขยังไม่น่าเชื่อถือ"
   },
@@ -2739,7 +2736,7 @@ const I18N = {
     t_curve:"CUMULATIVE P&L", s_curve:"Line up = making money, line down = losing",
     t_pair:"P&L BY PAIR", s_pair:"Longer bar = bigger P&L · right = win rate",
     t_emo:"EMOTION → WIN RATE", s_emo:"Which moods to trade in, which to skip",
-    t_tag:"WIN RATE BY STRATEGY", s_tag:"Most used on top · W = wins, L = losses",
+    t_tag:"WIN RATE BY STRATEGY", s_tag:"Most used on top",
     t_rr:"RR SUMMARY", s_rr:"RR 1:3 = risk 1 to make 3",
     t_dd:"DRAWDOWN & STREAKS", s_dd:"Keep these in mind",
     t_log:"TRADE LOG", s_log:"Filter by emotion or pair",
@@ -2751,7 +2748,7 @@ const I18N = {
     rr_avg:"AVG RR", rr_avgwin:"AVG RR (WIN)", rr_wr:"WIN RATE", rr_best:"BEST RR",
     rrfrom:"From {n} trades with RR entered", rrbd:"RR BREAKDOWN",
     dd_dd:"MAX DRAWDOWN", dd_ws:"MAX WIN STREAK", dd_ls:"MAX LOSS STREAK",
-    log_q:"Search notes…", log_res_all:"All results", log_win:"Winners", log_loss:"Losers", log_be:"Breakeven", log_be_tag:"BE", be_title:"Breakeven trades", be_of:"{n} of {m}", be_notag:"No technique", log_per_all:"All time", log_per30:"Last 30 days", log_per90:"Last 90 days", log_found:"{n} entries found", log_more:"Show more", log_left:"{n} left", log_none:"No entries match the filters", log_trades:"{n} trades",
+    log_q:"Search notes…", log_res_all:"All results", log_win:"Winners", log_loss:"Losers", log_be:"Breakeven", log_be_tag:"BE", tg_win:"Wins", tg_loss:"Losses", tg_rate:"Win rate {n}%", tg_few:"Too few to judge", be_notag:"No technique", log_per_all:"All time", log_per30:"Last 30 days", log_per90:"Last 90 days", log_found:"{n} entries found", log_more:"Show more", log_left:"{n} left", log_none:"No entries match the filters", log_trades:"{n} trades",
     dd_byday:"By day:", dd_now:"RIGHT NOW", dd_now_loss:"Losing streak: {n} {u}", dd_now_win:"Winning streak: {n} {u}", dd_now_none:"No active streak", dd_warn:"{n} {u} lost in a row. Consider a break and a review before the next trade.",
     days:"DAYS", day1:"DAY", trade1:"trade", based:"Based on {n} trading days", fewdays:"Few days of data, numbers not reliable yet"
   }
@@ -2941,11 +2938,11 @@ function renderTagWinRate(entries) {
         const comboKey = [...new Set(tradeTags)].sort().join(" + ");
         const effectivePnl = (r.netPnl !== null && r.netPnl !== undefined) ? r.netPnl : (r.pnl !== null && r.pnl !== undefined ? r.pnl : null);
         [comboKey].forEach(tag => {
-          if (!tagMap[tag]) tagMap[tag] = {wins: 0, losses: 0, be: 0, pnl: 0, total: 0};
+          if (!tagMap[tag]) tagMap[tag] = {wins: 0, losses: 0, be: 0, bePnl: 0, pnl: 0, total: 0};
           tagMap[tag].total++;
           if (effectivePnl !== null) {
             tagMap[tag].pnl += effectivePnl;
-            if (r.wl === "be") tagMap[tag].be++;
+            if (r.wl === "be") { tagMap[tag].be++; tagMap[tag].bePnl += effectivePnl; }
             else if (effectivePnl > 0 || (effectivePnl === 0 && r.wl === "win")) tagMap[tag].wins++;
             else if (effectivePnl < 0 || (effectivePnl === 0 && r.wl === "loss")) tagMap[tag].losses++;
           }
@@ -2954,7 +2951,7 @@ function renderTagWinRate(entries) {
     } else {
       // No trade list but has tags (tag-only day)
       allTags.forEach(tag => {
-        if (!tagMap[tag]) tagMap[tag] = {wins: 0, losses: 0, be: 0, pnl: 0, total: 0};
+        if (!tagMap[tag]) tagMap[tag] = {wins: 0, losses: 0, be: 0, bePnl: 0, pnl: 0, total: 0};
         tagMap[tag].total++;
       });
     }
@@ -2962,58 +2959,27 @@ function renderTagWinRate(entries) {
   const tags = Object.entries(tagMap)
     .filter(([,d]) => d.total > 0)
     .sort(([,a],[,b]) => b.total - a.total);
-  const beBox = breakevenBox(entries);
-  if (!tags.length) { el.innerHTML = beBox + `<div class="no-data">${t('nostrat')}</div>`; return; }
-  el.innerHTML = beBox + `<div class="tag-wr-rows">${tags.map(([tag, d]) => {
-    const total = d.wins + d.losses;
-    const wr = total > 0 ? Math.round(d.wins / total * 100) : null;
-    const wrDisplay = wr !== null ? wr + "%" : "—";
-    const color = wr === null ? clrInk() : wr >= 60 ? clrProfit() : wr >= 45 ? clrGold() : clrLoss();
-    const isDark = document.body.classList.contains('dark');
-    const colorBg = wr === null ? "transparent" : wr >= 60 ? (isDark?"rgba(74,222,128,0.15)":"rgba(45,106,79,0.22)") : wr >= 45 ? (isDark?"rgba(200,169,110,0.15)":"rgba(184,151,90,0.22)") : (isDark?"rgba(248,113,113,0.15)":"rgba(155,35,53,0.16)");
-    const pnlColor = d.pnl >= 0 ? clrProfit() : clrLoss();
-    const wlStr = total + d.be > 0 ? `${d.wins}W ${d.losses}L` + (d.be ? ` ${d.be}BE` : "") : `${d.total} ${tn(d.total,'trades','trade1')}`;
+  if (!tags.length) { el.innerHTML = `<div class="no-data">${t('nostrat')}</div>`; return; }
+  el.innerHTML = `<div class="tag-wr-rows">${tags.map(([tag, d]) => {
+    const decided = d.wins + d.losses;
+    const seg = (n, c) => n ? `<i style="flex:${n};background:${c}"></i>` : '';
+    const key = (n, c, label, extra) => n ? `<span><i style="background:${c}"></i>${label} ${n}${extra || ''}</span>` : '';
+    const beCash = ` <b style="color:${d.bePnl < 0 ? clrLoss() : clrProfit()}">${fmtUsd(d.bePnl)}</b>`;
     return `<div class="tag-wr-row">
-      <div class="tag-wr-name">${escHtml(tag)}<div style="font-size:10px;color:var(--ink-mid)">${t('avg')} ${fmt(d.pnl/d.total)}</div></div>
-      <div class="tag-wr-bar-bg">
-        <div class="tag-wr-bar-fill" style="width:${wr||0}%;background:${colorBg};border-right:2px solid ${color}80"></div>
+      <div class="tag-wr-head">
+        <div><span class="tag-wr-name">${escHtml(tag || t('be_notag'))}</span> <span class="tag-wr-count">${d.total} ${tn(d.total,'trades','trade1')}</span></div>
+        <b class="tag-wr-money" style="color:${d.pnl >= 0 ? clrProfit() : clrLoss()}">${fmtUsd(Math.round(d.pnl))}</b>
       </div>
-      <div class="tag-wr-pct" style="color:${color}">${wrDisplay}</div>
-      <div class="tag-wr-meta">${wlStr}</div>
-      <div class="tag-wr-meta" style="color:${pnlColor};text-align:right">${fmtUsd(Math.round(d.pnl))}</div>
+      <div class="tag-wr-bar">${seg(d.wins, clrProfit())}${seg(d.losses, clrLoss())}${seg(d.be, 'var(--gold)')}</div>
+      <div class="tag-wr-keys">
+        ${key(d.wins, clrProfit(), t('tg_win'))}
+        ${key(d.losses, clrLoss(), t('tg_loss'))}
+        ${key(d.be, 'var(--gold)', t('log_be_tag'), beCash)}
+        ${decided && decided < 5 ? `<span>${t('tg_few')}</span>` : ''}
+        ${decided ? `<span class="tag-wr-pct">${t('tg_rate').replace('{n}', Math.round(d.wins / decided * 100))}</span>` : ''}
+      </div>
     </div>`;
   }).join("")}</div>`;
-}
-
-// Which techniques end at breakeven, and how much money those trades made or lost.
-// Counts untagged trades too, unlike the win-rate list below it.
-function breakevenBox(entries) {
-  const map = {};
-  let count = 0, money = 0;
-  entries.forEach(([,v]) => {
-    (v.tradeList || []).forEach(r => {
-      const tags = (r.tags && r.tags.length) ? r.tags : (v.tags || []);
-      const key = [...new Set(tags)].sort().join(" + ");
-      const d = map[key] || (map[key] = {be: 0, total: 0, pnl: 0});
-      d.total++;
-      if (r.wl !== "be") return;
-      const pnl = Number(r.netPnl ?? r.pnl) || 0;
-      d.be++; d.pnl += pnl; count++; money += pnl;
-    });
-  });
-  if (!count) return "";
-  const cash = n => `<b style="color:${n < 0 ? clrLoss() : clrProfit()}">${fmtUsd(n)}</b>`;
-  const rows = Object.entries(map).filter(([,d]) => d.be)
-    .sort(([,a],[,b]) => b.be - a.be || b.be / b.total - a.be / a.total)
-    .map(([key, d]) => `<div class="be-row">
-      <span class="be-name">${escHtml(key || t('be_notag'))}</span>
-      <span class="be-count">${t('be_of').replace('{n}', d.be).replace('{m}', d.total)} (${Math.round(d.be / d.total * 100)}%)</span>
-      ${cash(d.pnl)}
-    </div>`).join("");
-  return `<div class="be-box">
-    <div class="be-head"><span>${t('be_title')} · ${count} ${tn(count,'trades','trade1')}</span>${cash(money)}</div>
-    ${rows}
-  </div>`;
 }
 
 function renderRrSummary(entries) {
