@@ -759,6 +759,11 @@ body {
 }
 .wl-btn.win-active { border-color: var(--profit-bd); background: var(--profit-bg); color: var(--profit); font-weight: 600; }
 .wl-btn.loss-active { border-color: var(--loss-bd); background: var(--loss-bg); color: var(--loss); font-weight: 600; }
+.wl-btn.be-active { border-color: var(--gold); background: var(--gold-pale); color: var(--ink); font-weight: 600; }
+@media (max-width: 480px) {
+  .trade-row-fields.result-row { grid-template-columns: 1fr; }
+  .result-row .wl-btn { padding: 11px 0; }
+}
 
 .add-trade-btn {
   width: 100%; padding: 9px; background: transparent; border: 1px dashed var(--ink-ghost);
@@ -1729,7 +1734,7 @@ body.cal-th .logo-sub,body.cal-th .trader-label{font-size:12px !important;letter
           <input type="search" id="log-q" class="log-q" oninput="logSearch()" autocomplete="off">
           <select id="log-emo" onchange="logReset()"><option value="" data-i18n="all_emo">ทุกอารมณ์</option></select>
           <select id="log-pair" onchange="logReset()"><option value="" data-i18n="all_pair">ทุกคู่</option></select>
-          <select id="log-res" onchange="logReset()"><option value="" data-i18n="log_res_all"></option><option value="win" data-i18n="log_win"></option><option value="loss" data-i18n="log_loss"></option></select>
+          <select id="log-res" onchange="logReset()"><option value="" data-i18n="log_res_all"></option><option value="win" data-i18n="log_win"></option><option value="loss" data-i18n="log_loss"></option><option value="be" data-i18n="log_be"></option></select>
         </div>
         <div class="log-sum" id="log-sum"></div>
         <div id="log-list"></div>
@@ -2379,7 +2384,7 @@ function updateStats() {
   if (!document.getElementById("stat-pnl")) return; // ยังไม่ได้ login หรือ DOM ยังไม่พร้อม
   const mk = `${curYear}-${String(curMonth+1).padStart(2,"0")}`;
   const dayEntries = Object.entries(trades).filter(([k])=>k.startsWith(mk)).map(([,v])=>v);
-  let wins=0, losses=0, totalPnl=0, tradeDays=0;
+  let wins=0, losses=0, be=0, totalPnl=0, tradeDays=0;
   let grossWin=0, grossLoss=0, winSum=0, lossSum=0;
   dayEntries.forEach(v => {
     const list = v.tradeList || (v.pnl!==null&&v.pnl!==undefined&&v.pnl!==""?[{pnl:Number(v.pnl)}]:[]);
@@ -2391,7 +2396,8 @@ function updateStats() {
         totalPnl += effectivePnl;
         const isWin = effectivePnl > 0 || (effectivePnl === 0 && r.wl === "win");
         const isLoss = effectivePnl < 0 || (effectivePnl === 0 && r.wl === "loss");
-        if (isWin) { wins++; grossWin+=effectivePnl; winSum+=effectivePnl; }
+        if (r.wl === "be") { be++; }
+        else if (isWin) { wins++; grossWin+=effectivePnl; winSum+=effectivePnl; }
         else if (isLoss) { losses++; grossLoss+=Math.abs(effectivePnl); lossSum+=effectivePnl; }
       }
     });
@@ -2405,7 +2411,7 @@ function updateStats() {
   const wrEl = document.getElementById("stat-wr");
   animateCounter(wrEl, wr!==null?wr+"%":"—");
   { const _tc7 = document.getElementById("stat-days"); if(_tc7) _tc7.textContent = tradeDays||"—"; }
-  { const _swl = document.getElementById("stat-wl"); if(_swl) _swl.textContent = totalTrades>0?`${wins} / ${losses}`:"—"; }
+  { const _swl = document.getElementById("stat-wl"); if(_swl) _swl.innerHTML = totalTrades+be>0?`${wins} / ${losses}`+(be?`<div style="font-size:12px;color:var(--ink-mid)">BE ${be} (${Math.round(be/(totalTrades+be)*100)}%)</div>`:""):"—"; }
   const pfEl = document.getElementById("stat-pf");
   const pfCard = document.getElementById("pf-card");
   const pfSub = document.getElementById("stat-pf-sub");
@@ -2714,7 +2720,7 @@ const I18N = {
     rr_avg:"RR เฉลี่ย", rr_avgwin:"RR เฉลี่ย (ไม้ชนะ)", rr_wr:"ชนะกี่ %", rr_best:"RR ดีที่สุด",
     rrfrom:"นับจาก {n} ไม้ที่กรอก RR", rrbd:"แยกตาม RR",
     dd_dd:"ขาดทุนสะสมสูงสุด", dd_ws:"ชนะติดต่อกันมากสุด", dd_ls:"แพ้ติดต่อกันมากสุด",
-    log_q:"ค้นหาในบันทึก…", log_res_all:"ทุกผลลัพธ์", log_win:"ไม้ที่ชนะ", log_loss:"ไม้ที่แพ้", log_per_all:"ทุกช่วงเวลา", log_per30:"30 วันล่าสุด", log_per90:"90 วันล่าสุด", log_found:"พบ {n} รายการ", log_more:"แสดงเพิ่ม", log_left:"เหลืออีก {n}", log_none:"ไม่พบบันทึกที่ตรงกับตัวกรอง", log_trades:"{n} ไม้",
+    log_q:"ค้นหาในบันทึก…", log_res_all:"ทุกผลลัพธ์", log_win:"ไม้ที่ชนะ", log_loss:"ไม้ที่แพ้", log_be:"ไม้หน้าทุน", log_be_tag:"หน้าทุน", log_per_all:"ทุกช่วงเวลา", log_per30:"30 วันล่าสุด", log_per90:"90 วันล่าสุด", log_found:"พบ {n} รายการ", log_more:"แสดงเพิ่ม", log_left:"เหลืออีก {n}", log_none:"ไม่พบบันทึกที่ตรงกับตัวกรอง", log_trades:"{n} ไม้",
     dd_byday:"นับเป็นวัน:", dd_now:"ตอนนี้", dd_now_loss:"แพ้ติด {n} {u}", dd_now_win:"ชนะติด {n} {u}", dd_now_none:"ยังไม่มีสตรีค", dd_warn:"แพ้ติด {n} {u} ลองพักและทบทวนก่อนเข้าไม้ต่อไป",
     days:"วัน", day1:"วัน", trade1:"ไม้", based:"คำนวณจาก {n} วันเทรด" + "", fewdays:"ข้อมูลน้อย ตัวเลขยังไม่น่าเชื่อถือ"
   },
@@ -2738,7 +2744,7 @@ const I18N = {
     rr_avg:"AVG RR", rr_avgwin:"AVG RR (WIN)", rr_wr:"WIN RATE", rr_best:"BEST RR",
     rrfrom:"From {n} trades with RR entered", rrbd:"RR BREAKDOWN",
     dd_dd:"MAX DRAWDOWN", dd_ws:"MAX WIN STREAK", dd_ls:"MAX LOSS STREAK",
-    log_q:"Search notes…", log_res_all:"All results", log_win:"Winners", log_loss:"Losers", log_per_all:"All time", log_per30:"Last 30 days", log_per90:"Last 90 days", log_found:"{n} entries found", log_more:"Show more", log_left:"{n} left", log_none:"No entries match the filters", log_trades:"{n} trades",
+    log_q:"Search notes…", log_res_all:"All results", log_win:"Winners", log_loss:"Losers", log_be:"Breakeven", log_be_tag:"BE", log_per_all:"All time", log_per30:"Last 30 days", log_per90:"Last 90 days", log_found:"{n} entries found", log_more:"Show more", log_left:"{n} left", log_none:"No entries match the filters", log_trades:"{n} trades",
     dd_byday:"By day:", dd_now:"RIGHT NOW", dd_now_loss:"Losing streak: {n} {u}", dd_now_win:"Winning streak: {n} {u}", dd_now_none:"No active streak", dd_warn:"{n} {u} lost in a row. Consider a break and a review before the next trade.",
     days:"DAYS", day1:"DAY", trade1:"trade", based:"Based on {n} trading days", fewdays:"Few days of data, numbers not reliable yet"
   }
@@ -2852,11 +2858,12 @@ function renderPairBreakdown(entries) {
     const list = v.tradeList||[];
     list.forEach(r=>{
       if (!r.pair) return;
-      if (!pairMap[r.pair]) pairMap[r.pair]={pnl:0,count:0,wins:0};
+      if (!pairMap[r.pair]) pairMap[r.pair]={pnl:0,count:0,wins:0,be:0};
       const effectivePnl = (r.netPnl !== null && r.netPnl !== undefined) ? r.netPnl : (r.pnl||0);
       pairMap[r.pair].pnl += effectivePnl;
       pairMap[r.pair].count++;
-      if (effectivePnl > 0) pairMap[r.pair].wins++;
+      if (r.wl === "be") pairMap[r.pair].be++;
+      else if (effectivePnl > 0) pairMap[r.pair].wins++;
     });
   });
   const pairs = Object.entries(pairMap).sort(([,a],[,b])=>Math.abs(b.pnl)-Math.abs(a.pnl));
@@ -2866,12 +2873,12 @@ function renderPairBreakdown(entries) {
     const pct = Math.abs(d.pnl)/maxAbs*100;
     const color = d.pnl>=0?clrProfit():clrLoss();
     const colorBg = d.pnl>=0?"rgba(45,106,79,0.2)":"rgba(155,35,53,0.15)";
-    const wr = d.count>0?Math.round(d.wins/d.count*100):0;
+    const wr = d.count>d.be?Math.round(d.wins/(d.count-d.be)*100):null;
     return `<div class="pair-row">
       <div class="pair-name">${escHtml(pair)}</div>
       <div class="pair-bar-bg"><div class="pair-bar-fill" style="width:${pct}%;background:${colorBg};border-right:2px solid ${color}60"></div></div>
       <div class="pair-pnl" style="color:${color}">${fmtUsd(d.pnl)}</div>
-      <div class="pair-count">${t('wrs')} ${wr}%</div>
+      <div class="pair-count">${t('wrs')} ${wr===null?"—":wr+"%"}</div>
     </div>`;
   }).join("")}</div>`;
 }
@@ -2879,16 +2886,17 @@ function renderPairBreakdown(entries) {
 function renderEmotionAnalysis(entries) {
   const el = document.getElementById("emotion-analysis");
   const emoMap = {};
-  const add = (emo, pnl) => {
+  const add = (emo, pnl, wl) => {
     if (!emo) return;
-    if (!emoMap[emo]) emoMap[emo]={wins:0,total:0,pnl:0};
+    if (!emoMap[emo]) emoMap[emo]={wins:0,total:0,pnl:0,be:0};
     emoMap[emo].total++;
-    if (pnl>0) emoMap[emo].wins++;
+    if (wl === "be") emoMap[emo].be++;
+    else if (pnl>0) emoMap[emo].wins++;
     emoMap[emo].pnl += pnl;
   };
   entries.forEach(([,v])=>{
     // Per trade; older days without per-trade data count once per day
-    if (hasRowJournal(v.tradeList)) v.tradeList.forEach(r => add(r.emotion, r.netPnl ?? r.pnl ?? 0));
+    if (hasRowJournal(v.tradeList)) v.tradeList.forEach(r => add(r.emotion, r.netPnl ?? r.pnl ?? 0, r.wl));
     else add(v.emotion, getDayPnl(v));
   });
   const eKeys = Object.keys(emoMap);
@@ -2896,15 +2904,15 @@ function renderEmotionAnalysis(entries) {
   const order = Object.keys(emoMap).filter(e=>EMO_MAP[e]);
   el.innerHTML = `<div class="emo-rows">${order.map(emo=>{
     const d = emoMap[emo];
-    const wr = Math.round(d.wins/d.total*100);
-    const color = wr>=60?clrProfit():wr>=40?clrGold():clrLoss();
+    const wr = d.total>d.be ? Math.round(d.wins/(d.total-d.be)*100) : null;
+    const color = wr===null?clrInk():wr>=60?clrProfit():wr>=40?clrGold():clrLoss();
     return `<div class="emo-row">
       <div class="emo-icon">${EMO_MAP[emo]}</div>
       <div class="emo-stat">
         <div class="emo-name"><span style="white-space:nowrap">${escHtml((EMO_LABELS[emo]||emo).toUpperCase())} · ${d.total} ${tn(d.total,'trades','trade1')} ·</span> <span style="white-space:nowrap"><b style="color:${d.pnl>=0?clrProfit():clrLoss()}">${fmtUsd(d.pnl)}</b> (${t('avg')} ${fmtUsd(d.pnl/d.total)})</span></div>
-        <div class="emo-bar-bg"><div class="emo-bar-fill" style="width:${wr}%;background:${color}50;border-right:2px solid ${color}"></div></div>
+        <div class="emo-bar-bg"><div class="emo-bar-fill" style="width:${wr||0}%;background:${color}50;border-right:2px solid ${color}"></div></div>
       </div>
-      <div class="emo-wr" style="color:${color}">${wr}%</div>
+      <div class="emo-wr" style="color:${color}">${wr===null?"—":wr+"%"}</div>
     </div>`;
   }).join("")}</div>`;
 }
@@ -2926,11 +2934,12 @@ function renderTagWinRate(entries) {
         const comboKey = [...new Set(tradeTags)].sort().join(" + ");
         const effectivePnl = (r.netPnl !== null && r.netPnl !== undefined) ? r.netPnl : (r.pnl !== null && r.pnl !== undefined ? r.pnl : null);
         [comboKey].forEach(tag => {
-          if (!tagMap[tag]) tagMap[tag] = {wins: 0, losses: 0, pnl: 0, total: 0};
+          if (!tagMap[tag]) tagMap[tag] = {wins: 0, losses: 0, be: 0, pnl: 0, total: 0};
           tagMap[tag].total++;
           if (effectivePnl !== null) {
             tagMap[tag].pnl += effectivePnl;
-            if (effectivePnl > 0 || (effectivePnl === 0 && r.wl === "win")) tagMap[tag].wins++;
+            if (r.wl === "be") tagMap[tag].be++;
+            else if (effectivePnl > 0 || (effectivePnl === 0 && r.wl === "win")) tagMap[tag].wins++;
             else if (effectivePnl < 0 || (effectivePnl === 0 && r.wl === "loss")) tagMap[tag].losses++;
           }
         });
@@ -2938,7 +2947,7 @@ function renderTagWinRate(entries) {
     } else {
       // No trade list but has tags (tag-only day)
       allTags.forEach(tag => {
-        if (!tagMap[tag]) tagMap[tag] = {wins: 0, losses: 0, pnl: 0, total: 0};
+        if (!tagMap[tag]) tagMap[tag] = {wins: 0, losses: 0, be: 0, pnl: 0, total: 0};
         tagMap[tag].total++;
       });
     }
@@ -2955,7 +2964,7 @@ function renderTagWinRate(entries) {
     const isDark = document.body.classList.contains('dark');
     const colorBg = wr === null ? "transparent" : wr >= 60 ? (isDark?"rgba(74,222,128,0.15)":"rgba(45,106,79,0.22)") : wr >= 45 ? (isDark?"rgba(200,169,110,0.15)":"rgba(184,151,90,0.22)") : (isDark?"rgba(248,113,113,0.15)":"rgba(155,35,53,0.16)");
     const pnlColor = d.pnl >= 0 ? clrProfit() : clrLoss();
-    const wlStr = total > 0 ? `${d.wins}W ${d.losses}L` : `${d.total} ${tn(d.total,'trades','trade1')}`;
+    const wlStr = total + d.be > 0 ? `${d.wins}W ${d.losses}L` + (d.be ? ` ${d.be}BE` : "") : `${d.total} ${tn(d.total,'trades','trade1')}`;
     return `<div class="tag-wr-row">
       <div class="tag-wr-name">${escHtml(tag)}<div style="font-size:10px;color:var(--ink-mid)">${t('avg')} ${fmt(d.pnl/d.total)}</div></div>
       <div class="tag-wr-bar-bg">
@@ -2974,7 +2983,7 @@ function renderRrSummary(entries) {
   const rrTrades = [];
   entries.forEach(([,v]) => {
     (v.tradeList||[]).forEach(r => {
-      if (r.rr === null || r.rr === undefined || r.rr === "") return;
+      if (r.wl === "be" || r.rr === null || r.rr === undefined || r.rr === "") return;
       const rr = Number(r.rr);
       if (isNaN(rr) || rr <= 0) return;
       const pnl = (r.netPnl !== null && r.netPnl !== undefined) ? r.netPnl : (r.pnl ?? null);
@@ -3045,11 +3054,13 @@ function renderDrawdown(entries) {
     if (cum > peak) peak = cum;
     const dd = peak - cum;
     if (dd > maxDD) { maxDD = dd; ddPeak = peak; }
-    if (p > 0) { dWin++; dLoss=0; if(dWin>maxDWin) maxDWin=dWin; }
+    const allBe = !!(v.tradeList && v.tradeList.length) && v.tradeList.every(r => r.wl === "be");
+    if (allBe) { /* keep the day streak */ }
+    else if (p > 0) { dWin++; dLoss=0; if(dWin>maxDWin) maxDWin=dWin; }
     else if (p < 0) { dLoss++; dWin=0; if(dLoss>maxDLoss) maxDLoss=dLoss; }
     else { dWin=0; dLoss=0; }
     const rows = (v.tradeList && v.tradeList.length)
-      ? v.tradeList.map(r => (r.netPnl !== null && r.netPnl !== undefined) ? r.netPnl : r.pnl).filter(x => x !== null && x !== undefined && x !== "").map(Number)
+      ? v.tradeList.filter(r => r.wl !== "be").map(r => (r.netPnl !== null && r.netPnl !== undefined) ? r.netPnl : r.pnl).filter(x => x !== null && x !== undefined && x !== "").map(Number)
       : [p];
     rows.forEach(x => {
       if (x > 0) { tWin++; tLoss=0; if(tWin>maxTWin) maxTWin=tWin; }
@@ -3137,12 +3148,13 @@ function renderTradeRows() {
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><div class="trf-label">PAIR</div>${editButton(pairEditMode, 'togglePairEdit')}</div>
       ${pairEditMode ? pairEditor() : `<div class="pair-grid">${pillsHTML}</div>`}
       ${isCustom || selVal==="__custom__" ? `<input class="custom-pair-inp" id="pair-custom-${i}" value="${isCustom?escHtml(row.pair):""}" placeholder="เช่น USDCAD, NASDAQ…" oninput="onCustomPair(${i})"/>` : `<div id="pair-custom-wrap-${i}"></div>`}
-      <div class="trade-row-fields" style="margin-top:10px">
+      <div class="trade-row-fields result-row" style="margin-top:10px">
         <div>
-          <div class="trf-label">WIN / LOSS</div>
+          <div class="trf-label">RESULT</div>
           <div class="wl-toggle">
             <button class="wl-btn ${row.wl==="win"?"win-active":""}" onclick="setWL(${i},'win')">WIN</button>
             <button class="wl-btn ${row.wl==="loss"?"loss-active":""}" onclick="setWL(${i},'loss')">LOSS</button>
+            <button class="wl-btn ${row.wl==="be"?"be-active":""}" onclick="setWL(${i},'be')">BE</button>
           </div>
         </div>
         <div>
@@ -3247,12 +3259,16 @@ function removeTradeRow(i) {
 }
 function onCustomPair(i) { const ci=document.getElementById(`pair-custom-${i}`); if(ci)tradeRows[i].pair=ci.value; }
 function setWL(i, wl) {
+  const wasBe = tradeRows[i].wl==="be";
   if (tradeRows[i].wl===wl) tradeRows[i].wl=""; else tradeRows[i].wl=wl;
   const pnlInp=document.getElementById(`pnl-${i}`);
-  if (pnlInp&&pnlInp.value!=="") {
+  if (wasBe && pnlInp && pnlInp.value!=="" && Number(pnlInp.value)===0) {
+    tradeRows[i].pnl = null; // the 0 was filled in by the BE button
+  } else if (pnlInp&&pnlInp.value!=="") {
     const abs=Math.abs(Number(pnlInp.value));
     tradeRows[i].pnl = tradeRows[i].wl==="loss"?-abs:tradeRows[i].wl==="win"?abs:Number(pnlInp.value);
   }
+  if (tradeRows[i].wl==="be" && (tradeRows[i].pnl===null || tradeRows[i].pnl===undefined)) tradeRows[i].pnl = 0;
   tradeRows[i].netPnl = calcNetPnl(tradeRows[i]);
   renderTradeRows();
 }
@@ -3349,7 +3365,7 @@ function onNoteInput(i) {
 function saveTrade() {
   tradeRows.forEach((row,i)=>{
     const ci=document.getElementById(`pair-custom-${i}`); if(ci&&ci.value.trim())row.pair=ci.value.trim();
-    const pi=document.getElementById(`pnl-${i}`); if(pi){ if(pi.value===""){row.pnl=null;}else{const abs=Math.abs(Number(pi.value));row.pnl=row.wl==="loss"?-abs:row.wl==="win"?abs:Number(pi.value);} }
+    const pi=document.getElementById(`pnl-${i}`); if(pi){ if(pi.value===""){row.pnl=row.wl==="be"?0:null;}else{const abs=Math.abs(Number(pi.value));row.pnl=row.wl==="loss"?-abs:row.wl==="win"?abs:Number(pi.value);} }
     const li=document.getElementById(`lot-${i}`); if(li)row.lot=li.value===""?null:Number(li.value);
     const cmi=document.getElementById(`comm-${i}`); if(cmi)row.commission=cmi.value===""?null:Number(cmi.value);
     row.netPnl = calcNetPnl(row);
@@ -3498,7 +3514,7 @@ function renderWeekSummary() {
   const weeks = [];
   const dim = new Date(curYear, curMonth+1, 0).getDate();
   for (let d = 1; d <= dim; d++) {
-    if (d === 1 || new Date(curYear, curMonth, d).getDay() === 1) weeks.push({from:d, to:d, pnl:0, count:0, wins:0, losses:0});
+    if (d === 1 || new Date(curYear, curMonth, d).getDay() === 1) weeks.push({from:d, to:d, pnl:0, count:0, wins:0, losses:0, be:0});
     const w = weeks[weeks.length-1]; w.to = d;
     const t = trades[dayKey(curYear, curMonth, d)];
     if (!t) continue;
@@ -3509,7 +3525,8 @@ function renderWeekSummary() {
       if (r.pnl === null || r.pnl === undefined) return;
       const net = (r.netPnl !== null && r.netPnl !== undefined) ? r.netPnl : r.pnl;
       w.count++;
-      if (net > 0 || (net === 0 && r.wl === "win")) w.wins++;
+      if (r.wl === "be") w.be++;
+      else if (net > 0 || (net === 0 && r.wl === "win")) w.wins++;
       else if (net < 0 || (net === 0 && r.wl === "loss")) w.losses++;
     });
   }
@@ -3522,7 +3539,7 @@ function renderWeekSummary() {
     if (!w.count) return `<div class="week-row empty">${name}<div class="week-mid"><div class="week-bar"></div></div><span></span><div class="week-pnl" style="color:var(--ink-faint)">—</div></div>`;
     const bar = decided ? `<div class="week-bar">${w.wins?`<i class="w" style="flex:${w.wins}"></i>`:''}${w.losses?`<i class="l" style="flex:${w.losses}"></i>`:''}</div>` : `<div class="week-bar"></div>`;
     return `<div class="week-row">${name}
-      <div class="week-mid">${bar}<div class="week-cnt">${w.count} ไม้ · ชนะ ${w.wins} แพ้ ${w.losses}</div></div>
+      <div class="week-mid">${bar}<div class="week-cnt">${w.count} ไม้ · ชนะ ${w.wins} แพ้ ${w.losses}${w.be ? ` · หน้าทุน ${w.be}` : ''}</div></div>
       <span class="week-wr" style="color:${wrColor};background:color-mix(in srgb, ${wrColor} 14%, transparent)">${wr === null ? '—' : wr + '%'}</span>
       <div class="week-pnl" style="color:${w.pnl >= 0 ? clrProfit() : clrLoss()}">${fmtUsd(w.pnl)}</div>
     </div>`;
@@ -3563,7 +3580,7 @@ function renderJournalLog(entries) {
   const netOf = r => Number(r.netPnl ?? r.pnl) || 0;
   const shown = items.filter(({key, r}) =>
     (!emo || r.emotion === emo) && (!chosen || r.pair === chosen) &&
-    (!res || (res === 'win' ? netOf(r) >= 0 : netOf(r) < 0)) &&
+    (!res || (res === 'be' ? r.wl === 'be' : r.wl !== 'be' && (res === 'win' ? netOf(r) >= 0 : netOf(r) < 0))) &&
     (!q || [r.note, r.pair, (r.tags || []).join(' ')].join(' ').toLowerCase().includes(q)));
   const sum = document.getElementById('log-sum');
   if (!shown.length) { sum.textContent = ''; list.innerHTML = `<div class="no-data">${t('log_none')}</div>`; return; }
@@ -3579,7 +3596,7 @@ function renderJournalLog(entries) {
     }
     const net = r.netPnl ?? r.pnl;
     html += `<button type="button" class="log-item" onclick="openDay('${key}')">
-      <div class="log-head"><span>${escHtml(r.pair || '—')} ${r.emotion ? EMO_MAP[r.emotion] + ' ' + EMO_LABELS[r.emotion] : ''}</span>
+      <div class="log-head"><span>${escHtml(r.pair || '—')} ${r.emotion ? EMO_MAP[r.emotion] + ' ' + EMO_LABELS[r.emotion] : ''}${r.wl === 'be' ? ' · ' + t('log_be_tag') : ''}</span>
         <b style="color:${Number(net) >= 0 ? clrProfit() : clrLoss()}">${net === null || net === undefined ? '' : fmtUsd(net)}</b></div>
       ${r.tags && r.tags.length ? `<div class="log-tags">${escHtml(r.tags.join(', '))}</div>` : ''}
       ${r.note ? `<div class="log-note">${escHtml(r.note)}</div>` : ''}
@@ -4230,7 +4247,7 @@ const UI_PAIRS = [
   ['CALENDAR','ปฏิทิน'], ['ANALYSIS','วิเคราะห์'], ['Log today','จดของวันนี้'],
   ['MONTH P&L','กำไรเดือนนี้'], ['TRADE DAYS','วันที่เทรด'], ['WIN RATE','ชนะกี่ %'], ['W / L','ชนะ / แพ้'], ['PROFIT FACTOR','กำไร ÷ ขาดทุน (PF)'],
   ['AVG WIN','กำไรเฉลี่ยต่อไม้ชนะ'], ['AVG LOSS','ขาดทุนเฉลี่ยต่อไม้แพ้'],
-  ['TRADES','รายการเทรด'], ['+ ADD TRADE','+ เพิ่มไม้'], ['PAIR','คู่เงิน'], ['WIN / LOSS','ชนะ / แพ้'], ['WIN','ชนะ'], ['LOSS','แพ้'],
+  ['TRADES','รายการเทรด'], ['+ ADD TRADE','+ เพิ่มไม้'], ['PAIR','คู่เงิน'], ['WIN / LOSS','ชนะ / แพ้'], ['RESULT','ผลลัพธ์'], ['BE','หน้าทุน'], ['WIN','ชนะ'], ['LOSS','แพ้'],
   ['GROSS P&L ($)','กำไร/ขาดทุน ก่อนหักค่าคอม ($)'], ['TECHNIQUE','เทคนิค'], ['optional','ไม่บังคับ'], ['EMOTION','อารมณ์'], ['NOTES','บันทึก'],
   ['Strategy, lessons, what went wrong...','กลยุทธ์ บทเรียน สิ่งที่พลาด...'], ['SAVE','บันทึก'], ['LOT SIZE','ขนาดล็อต'], ['NET P&L','กำไรสุทธิ'],
   ['= Gross − Commission','= ก่อนหักค่าคอม − ค่าคอมมิชชัน'], ['✏️ Edit','✏️ แก้ไข'], ['✓ Done','✓ เสร็จ'], ['No pair selected','ยังไม่เลือกคู่'],
@@ -4252,6 +4269,8 @@ const UI_PATS = [
   [/^(\d+) trades?$/, m => `${m[1]} ไม้`, /^(\d+) ไม้$/, m => `${m[1]} ${m[1]==1?'trade':'trades'}`],
   [/^(\d+) pairs?$/, m => `${m[1]} คู่`, /^(\d+) คู่$/, m => `${m[1]} ${m[1]==1?'pair':'pairs'}`],
   [/^(\d+) trades? · (\d+)W (\d+)L$/, m => `${m[1]} ไม้ · ชนะ ${m[2]} แพ้ ${m[3]}`, /^(\d+) ไม้ · ชนะ (\d+) แพ้ (\d+)$/, m => `${m[1]} ${m[1]==1?'trade':'trades'} · ${m[2]}W ${m[3]}L`],
+  [/^BE (\d+) \((\d+)%\)$/, m => `หน้าทุน ${m[1]} (${m[2]}%)`, /^หน้าทุน (\d+) \((\d+)%\)$/, m => `BE ${m[1]} (${m[2]}%)`],
+  [/^(\d+) trades? · (\d+)W (\d+)L · (\d+) BE$/, m => `${m[1]} ไม้ · ชนะ ${m[2]} แพ้ ${m[3]} · หน้าทุน ${m[4]}`, /^(\d+) ไม้ · ชนะ (\d+) แพ้ (\d+) · หน้าทุน (\d+)$/, m => `${m[1]} ${m[1]==1?'trade':'trades'} · ${m[2]}W ${m[3]}L · ${m[4]} BE`],
   [/^Week (\d+)$/, m => `สัปดาห์ ${m[1]}`, /^สัปดาห์ (\d+)$/, m => `Week ${m[1]}`],
   [/^TODAY · (.+)$/, m => `วันนี้ · ${m[1]}`, /^วันนี้ · (.+)$/, m => `TODAY · ${m[1]}`],
   [/^([-+]?[\d.]+)% of capital$/, m => `${m[1]}% ของทุน`, /^([-+]?[\d.]+)% ของทุน$/, m => `${m[1]}% of capital`],
