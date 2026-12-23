@@ -617,6 +617,20 @@ body {
   content: ''; display: block; width: 36px; height: 4px;
   background: var(--ink-ghost); border-radius: 2px; margin: 0 auto 16px;
 }
+/* ── UNSAVED WARNING ── */
+#discard-box { position: fixed; inset: 0; z-index: 300; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(10,14,24,0.55); }
+.discard-card { width: 100%; max-width: 320px; background: var(--bg-card); color: var(--ink); border: 1px solid var(--ink-ghost); border-radius: 18px; padding: 20px 18px 16px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+.discard-title { font-size: 18px; font-weight: 600; }
+.discard-list { margin: 12px 0 16px; }
+.discard-row { display: flex; justify-content: space-between; gap: 12px; background: var(--bg); border-radius: 10px; padding: 10px 12px; margin-top: 6px; font-size: 14px; }
+.discard-row span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.discard-row b { font-weight: 600; white-space: nowrap; }
+.discard-more { font-size: 13px; color: var(--ink-mid); margin-top: 6px; }
+.discard-actions { display: flex; gap: 8px; }
+.discard-actions button { min-height: 46px; border-radius: 12px; font-size: 15px; cursor: pointer; }
+.discard-drop { flex: 1; background: transparent; border: 1px solid var(--ink-ghost); color: var(--loss); }
+.discard-keep { flex: 2; background: var(--navy); border: 0; color: var(--bg-card); font-weight: 600; }
+
 .field { margin-bottom: 14px; }
 .field label { font-size: 11px; color: var(--ink-faint); letter-spacing: 1.5px; display: block; margin-bottom: 6px; }
 .field input, .field textarea, .field select {
@@ -3602,13 +3616,54 @@ function rememberLast(rows) {
 
 // ── WARN BEFORE LOSING UNSAVED INPUT ──
 let modalSnapshot = "";
-function snapshotRows() { return JSON.stringify(tradeRows, (k, v) => k === 'isCustomMode' || k === 'netPnl' ? undefined : v); }
+// A row the user never filled in (e.g. the blank one added by the + button) is not unsaved work
+function isBlankRow(r) {
+  return r.pnl === null && !r.wl && !r.emotion && !r.note && !r.nc && !r.rr && !r.lot &&
+    (prefilled.has(r) || (!r.pair && !(r.tags || []).length));
+}
+function snapshotRows() { return JSON.stringify(tradeRows.filter(r => !isBlankRow(r)), (k, v) => k === 'isCustomMode' || k === 'netPnl' ? undefined : v); }
 function isModalDirty() {
   return document.getElementById("overlay").classList.contains("show") && snapshotRows() !== modalSnapshot;
 }
 function requestClose() {
-  if (isModalDirty() && !confirm(L('ยังไม่ได้กด SAVE\nปิดแล้วสิ่งที่จดไว้จะหาย ปิดเลยไหม?', 'You have not pressed SAVE yet.\nIf you close now, what you entered will be lost. Close anyway?'))) return;
-  closeModal();
+  if (isModalDirty()) askDiscard(); else closeModal();
+}
+// Rows that would be lost: new or changed since the form was opened
+function unsavedRows() {
+  const strip = (k, v) => k === 'isCustomMode' || k === 'netPnl' ? undefined : v;
+  const before = JSON.parse(modalSnapshot || "[]").map(r => JSON.stringify(r));
+  return tradeRows.filter(r => !isBlankRow(r) && !before.includes(JSON.stringify(r, strip)));
+}
+function askDiscard() {
+  if (document.getElementById('discard-box')) return;
+  const rows = unsavedRows();
+  const item = r => {
+    const name = [r.pair, ...(r.tags || [])].filter(Boolean).join(' · ') || L('ไม้ ', 'Trade ') + (tradeRows.indexOf(r) + 1);
+    const has = r.pnl !== null && r.pnl !== undefined;
+    const money = has ? (r.pnl < 0 ? '-$' : '+$') + fmtMoney(Math.abs(r.pnl)) : '—';
+    const color = !has || r.wl === 'be' ? 'var(--ink-mid)' : r.pnl < 0 ? clrLoss() : clrProfit();
+    return `<div class="discard-row"><span>${escHtml(name)}</span><b style="color:${color}">${money}</b></div>`;
+  };
+  const list = rows.length
+    ? rows.slice(0, 3).map(item).join('') + (rows.length > 3 ? `<div class="discard-more">${L(`และอีก ${rows.length - 3} ไม้`, `and ${rows.length - 3} more`)}</div>` : '')
+    : `<div class="discard-more">${L('ถ้าปิดตอนนี้ สิ่งที่แก้ไว้จะหาย', 'If you close now, your changes will be lost.')}</div>`;
+  const box = document.createElement('div');
+  box.id = 'discard-box';
+  box.innerHTML = `<div class="discard-card" role="alertdialog" aria-modal="true" aria-labelledby="discard-title">
+    <div class="discard-title" id="discard-title">${L('ยังไม่ได้เซฟ', 'Not saved yet')}</div>
+    <div class="discard-list">${list}</div>
+    <div class="discard-actions">
+      <button type="button" class="discard-drop">${L('ทิ้ง', 'Discard')}</button>
+      <button type="button" class="discard-keep">${L('จดต่อ', 'Keep editing')}</button>
+    </div>
+  </div>`;
+  const shut = () => box.remove();
+  box.onclick = e => { if (e.target === box) shut(); };
+  box.onkeydown = e => { if (e.key === 'Escape') shut(); };
+  box.querySelector('.discard-keep').onclick = shut;
+  box.querySelector('.discard-drop').onclick = () => { shut(); closeModal(); };
+  document.body.appendChild(box);
+  box.querySelector('.discard-keep').focus();
 }
 window.addEventListener('beforeunload', e => { if (isModalDirty()) { e.preventDefault(); e.returnValue = ''; } });
 
