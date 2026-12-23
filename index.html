@@ -708,6 +708,10 @@ body {
 @keyframes npOut { from { transform: translate(var(--x), var(--y)) scale(.2); opacity: 0; } }
 .np-inp { width: 100%; min-width: 0; margin-bottom: 8px; background: var(--bg); color: var(--ink); border: 1px dashed var(--gold); border-radius: 6px; padding: 8px 10px; font-family: 'DM Mono', monospace; font-size: 13px; outline: none; }
 .np-addline { display: flex; gap: 8px; }
+.np-nameline { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.np-nameline .np-inp { flex: 1; }
+.np-nameline > span { margin-bottom: 8px; }
+.np-nameline .np-add { align-self: stretch; }
 .np-addline .np-inp { flex: 1; }
 .np-add { margin-bottom: 8px; padding: 0 16px; border: 1px solid var(--gold); border-radius: 6px; background: var(--gold-pale); color: var(--navy) !important; font-size: 12px; }
 @media (prefers-reduced-motion: reduce) { .np-chip.burst { animation: none; } }
@@ -3357,8 +3361,11 @@ function getNoteWords() {
   try { s = JSON.parse(localStorage.getItem(NW_KEY)) || {}; } catch {}
   const out = {};
   NW_GROUPS.forEach(g => out[g.k] = Array.isArray(s[g.k]) ? s[g.k] : g.words.slice());
+  out.names = Object.assign({}, s.names);
   return out;
 }
+// A heading the user renamed shows as typed in both languages
+const npName = (g, en, names) => (names || getNoteWords().names)[g.k] || (en ? g.en : g.th);
 function saveNoteWords(o) { localStorage.setItem(NW_KEY, JSON.stringify(o)); markMeta('noteWords'); cloudSave(); }
 function ncValues(r, g, en) {
   const nc = r.nc || {};
@@ -3369,7 +3376,7 @@ function ncValues(r, g, en) {
 }
 // The picked words plus the free note, as one text (history, search, CSV)
 function noteText(r, en) {
-  const lines = NW_GROUPS.map(g => { const v = ncValues(r, g, en); return v ? (en ? g.en : g.th) + ': ' + v : ''; }).filter(Boolean);
+  const lines = NW_GROUPS.map(g => { const v = ncValues(r, g, en); return v ? npName(g, en) + ': ' + v : ''; }).filter(Boolean);
   if (r.note) lines.push(r.note);
   return lines.join('\n');
 }
@@ -3395,7 +3402,7 @@ function renderPicker(i, burst) {
   const en = LANGS.cal === 'en', words = getNoteWords();
   box.textContent = '';
   const openKey = npOpen && npOpen.row === row ? npOpen.k : null;
-  box.className = 'np' + (openKey ? ' has-open' : '');
+  box.className = 'np' + (openKey && !npEdit ? ' has-open' : '');
   const top = npEl('div', 'np-top');
   const ed = npEl('button', 'np-edit' + (npEdit ? ' on' : ''), npEdit ? L('✓ เสร็จ', '✓ Done') : L('✏️ แก้คำ', '✏️ Edit words'));
   ed.onclick = () => { npEdit = !npEdit; renderPicker(i); };
@@ -3405,10 +3412,28 @@ function renderPicker(i, burst) {
     const head = npEl('button', 'np-row' + (open ? ' open' : ''));
     const val = npEl('span', 'np-val');
     const showVal = () => { const v = ncValues(row, g, en); val.textContent = v || L('เลือก +', 'Select +'); val.classList.toggle('empty', !v); };
-    head.appendChild(npEl('span', '', `${n + 1}. ${en ? g.en : g.th}`)); head.appendChild(val); showVal();
     head.setAttribute('aria-expanded', open);
     head.onclick = () => { npOpen = open ? null : {row, k: g.k}; renderPicker(i, !open); };
-    box.appendChild(head);
+    if (npEdit) {
+      // edit mode: the heading is a text box, and the arrow opens its words
+      const line = npEl('div', 'np-nameline'), name = npEl('input', 'np-inp');
+      name.value = npName(g, en, words.names); name.maxLength = 30;
+      name.placeholder = en ? g.en : g.th;
+      name.setAttribute('aria-label', L('ชื่อหัวข้อ', 'Heading name') + ' ' + (n + 1));
+      name.oninput = () => {
+        const v = name.value.trim();
+        if (v && v !== (en ? g.en : g.th)) words.names[g.k] = v; else delete words.names[g.k];
+        saveNoteWords(words);
+      };
+      head.className = 'np-add np-open' + (open ? ' open' : '');
+      head.textContent = open ? '▴' : '▾';
+      head.setAttribute('aria-label', L('คำในข้อ', 'Words in') + ' ' + npName(g, en, words.names));
+      line.appendChild(npEl('span', '', `${n + 1}.`)); line.appendChild(name); line.appendChild(head);
+      box.appendChild(line);
+    } else {
+      head.appendChild(npEl('span', '', `${n + 1}. ${npName(g, en, words.names)}`)); head.appendChild(val); showVal();
+      box.appendChild(head);
+    }
     if (!open) return;
     const chips = npEl('div', 'np-chips');
     const picked = () => (row.nc && row.nc[g.k]) || [];
