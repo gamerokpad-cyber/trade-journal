@@ -691,6 +691,26 @@ body {
   font-family: 'DM Mono', monospace; font-size: 13px; outline: none;
 }
 .trade-note:focus { border-color: var(--gold); }
+/* Note picker */
+.np { margin-bottom: 8px; }
+.np-top { display: flex; justify-content: flex-end; }
+.np button { font-family: 'DM Mono', 'Noto Sans Thai', monospace; cursor: pointer; color: var(--ink); }
+.np-edit { border: 1px solid var(--ink-ghost); background: transparent; border-radius: 6px; font-size: 11px; padding: 3px 10px; }
+.np .np-edit.on { border-color: var(--gold); color: var(--gold); }
+.np-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 40px; padding: 8px 2px; background: transparent; border: 0; border-bottom: 1px solid var(--ink-ghost); font-size: 13px; text-align: left; transition: opacity .2s; }
+.np.has-open .np-row:not(.open) { opacity: .4; }
+.np-val { text-align: right; min-width: 0; overflow-wrap: anywhere; color: var(--gold); font-weight: 700; }
+.np-val.empty { color: var(--ink-faint); font-weight: 400; }
+.np-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 12px 0; }
+.np-chip { min-height: 36px; padding: 7px 15px; border-radius: 20px; border: 1px solid var(--gold); background: var(--bg); font-size: 12px; box-shadow: 0 0 8px -2px var(--gold); }
+.np-chip[aria-pressed="true"] { background: var(--gold-pale); color: var(--navy) !important; font-weight: 700; box-shadow: 0 0 0 1px var(--gold), 0 0 12px var(--gold); }
+.np-chip.burst { animation: npOut .34s cubic-bezier(.2,.9,.3,1.5) backwards; }
+@keyframes npOut { from { transform: translate(var(--x), var(--y)) scale(.2); opacity: 0; } }
+.np-inp { width: 100%; min-width: 0; margin-bottom: 8px; background: var(--bg); color: var(--ink); border: 1px dashed var(--gold); border-radius: 6px; padding: 8px 10px; font-family: 'DM Mono', monospace; font-size: 13px; outline: none; }
+.np-addline { display: flex; gap: 8px; }
+.np-addline .np-inp { flex: 1; }
+.np-add { margin-bottom: 8px; padding: 0 16px; border: 1px solid var(--gold); border-radius: 6px; background: var(--gold-pale); color: var(--navy) !important; font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { .np-chip.burst { animation: none; } }
 #trade-rows::-webkit-scrollbar { width: 4px; }
 #trade-rows::-webkit-scrollbar-track { background: transparent; }
 #trade-rows::-webkit-scrollbar-thumb { background: var(--ink-ghost); border-radius: 4px; }
@@ -1428,7 +1448,7 @@ body.cal-th .logo-sub,body.cal-th .trader-label{font-size:12px !important;letter
 .log-item { display: block; width: 100%; text-align: left; background: var(--bg); color: var(--ink); border: 1px solid var(--ink-ghost); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; cursor: pointer; font-size: 12px; }
 .log-head { display: flex; justify-content: space-between; gap: 8px; }
 .log-tags { font-size: 10px; color: var(--ink-faint); margin-top: 3px; }
-.log-note { margin-top: 6px; white-space: pre-wrap; line-height: 1.6; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+.log-note { margin-top: 6px; white-space: pre-wrap; line-height: 1.6; display:-webkit-box; -webkit-line-clamp:6; -webkit-box-orient:vertical; overflow:hidden; }
 .log-filters { flex-wrap: wrap; }
 .log-filters select { flex: 1 1 calc(33% - 6px); min-width: 0; }
 .log-q { flex: 1 1 100%; background: var(--bg); color: var(--ink); border: 1px solid var(--ink-ghost); border-radius: 6px; padding: 9px 10px; font-size: 13px; font-family: inherit; }
@@ -3225,10 +3245,12 @@ function renderTradeRows() {
       </div>
       <div style="margin-top:10px">
         <div class="trf-label" style="margin-bottom:6px">NOTES</div>
+        <div class="np" id="np-${i}"></div>
         <textarea class="trade-note" id="note-${i}" rows="2" placeholder="Strategy, lessons, what went wrong..." oninput="onNoteInput(${i})">${escHtml(row.note)}</textarea>
       </div>
       </div>`;
     container.appendChild(div);
+    renderPicker(i);
   });
 }
 
@@ -3317,14 +3339,152 @@ function onPnlInput(i) {
   }
 }
 
+// ── NOTE PICKER: tap words instead of typing the reason for a trade ──
+const NW_KEY = 'tradelog-notewords';
+const NW_GROUPS = [
+  {k:'big',   th:'ทิศใหญ่',     en:'Big TF',        words:['H4','H1','M30','M15','ไม่ดู']},
+  {k:'what',  th:'เกิดอะไร',    en:'What happened', own:true, words:['PA Buy','PA Sell','Pinbar','ไส้ยาว','เบรก','กวาด LQ','ย่อ','ไซด์เวย์']},
+  {k:'zone',  th:'โซน',         en:'Zone',          own:true, words:['แนวรับ','แนวต้าน','SP','นอกโซน']},
+  {k:'entry', th:'เข้าใน TF',   en:'Entry TF',      words:['M15','M5','M1','ไม่มี']},
+  {k:'sig',   th:'สัญญาณเข้า',  en:'Signal',        own:true, words:['PA Buy','PA Sell','Pinbar','ไส้ยาว','กลับตัว','Dow','SMC']}
+];
+// Built-in words are stored in Thai and shown in English when needed; added words stay as typed
+const NW_EN = {'ไม่ดู':'Skipped','ไส้ยาว':'Long wick','เบรก':'Break','กวาด LQ':'LQ sweep','ย่อ':'Pullback','ไซด์เวย์':'Sideways','แนวรับ':'Support','แนวต้าน':'Resistance','นอกโซน':'No zone','ไม่มี':'None','กลับตัว':'Reversal'};
+const nwText = (w, en) => (en && Object.prototype.hasOwnProperty.call(NW_EN, w)) ? NW_EN[w] : w;
+let npOpen = null, npEdit = false;
+function getNoteWords() {
+  let s = {};
+  try { s = JSON.parse(localStorage.getItem(NW_KEY)) || {}; } catch {}
+  const out = {};
+  NW_GROUPS.forEach(g => out[g.k] = Array.isArray(s[g.k]) ? s[g.k] : g.words.slice());
+  return out;
+}
+function saveNoteWords(o) { localStorage.setItem(NW_KEY, JSON.stringify(o)); markMeta('noteWords'); cloudSave(); }
+function ncValues(r, g, en) {
+  const nc = r.nc || {};
+  const a = (nc[g.k] || []).map(w => nwText(w, en));
+  const own = nc.own && nc.own[g.k];
+  if (own && own.trim()) a.push(own.trim());
+  return a.join(', ');
+}
+// The picked words plus the free note, as one text (history, search, CSV)
+function noteText(r, en) {
+  const lines = NW_GROUPS.map(g => { const v = ncValues(r, g, en); return v ? (en ? g.en : g.th) + ': ' + v : ''; }).filter(Boolean);
+  if (r.note) lines.push(r.note);
+  return lines.join('\n');
+}
+function ncTidy(r) {
+  const nc = r.nc; if (!nc) return;
+  if (nc.own) {
+    Object.keys(nc.own).forEach(k => { if (!nc.own[k].trim()) delete nc.own[k]; });
+    if (!Object.keys(nc.own).length) delete nc.own;
+  }
+  Object.keys(nc).forEach(k => { if (k !== 'own' && !nc[k].length) delete nc[k]; });
+  if (!Object.keys(nc).length) delete r.nc;
+}
+function npEl(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  if (tag === 'button') e.type = 'button';
+  return e;
+}
+function renderPicker(i, burst) {
+  const box = document.getElementById(`np-${i}`), row = tradeRows[i];
+  if (!box || !row) return;
+  const en = LANGS.cal === 'en', words = getNoteWords();
+  box.textContent = '';
+  const openKey = npOpen && npOpen.row === row ? npOpen.k : null;
+  box.className = 'np' + (openKey ? ' has-open' : '');
+  const top = npEl('div', 'np-top');
+  const ed = npEl('button', 'np-edit' + (npEdit ? ' on' : ''), npEdit ? L('✓ เสร็จ', '✓ Done') : L('✏️ แก้คำ', '✏️ Edit words'));
+  ed.onclick = () => { npEdit = !npEdit; renderPicker(i); };
+  top.appendChild(ed); box.appendChild(top);
+  NW_GROUPS.forEach((g, n) => {
+    const open = openKey === g.k;
+    const head = npEl('button', 'np-row' + (open ? ' open' : ''));
+    const val = npEl('span', 'np-val');
+    const showVal = () => { const v = ncValues(row, g, en); val.textContent = v || L('เลือก +', 'Select +'); val.classList.toggle('empty', !v); };
+    head.appendChild(npEl('span', '', `${n + 1}. ${en ? g.en : g.th}`)); head.appendChild(val); showVal();
+    head.setAttribute('aria-expanded', open);
+    head.onclick = () => { npOpen = open ? null : {row, k: g.k}; renderPicker(i, !open); };
+    box.appendChild(head);
+    if (!open) return;
+    const chips = npEl('div', 'np-chips');
+    const picked = () => (row.nc && row.nc[g.k]) || [];
+    // a removed word that this trade still uses stays visible so it can be unselected
+    const list = words[g.k].concat(picked().filter(w => !words[g.k].includes(w)));
+    list.forEach((w, c) => {
+      const chip = npEl('button', 'np-chip', nwText(w, en) + (npEdit ? '  ×' : ''));
+      if (!npEdit) chip.setAttribute('aria-pressed', picked().includes(w));
+      if (burst) { chip.classList.add('burst'); chip.style.animationDelay = (c * 0.035) + 's'; }
+      chip.onclick = () => {
+        if (npEdit) {
+          words[g.k] = words[g.k].filter(x => x !== w);
+          if (row.nc && row.nc[g.k]) { row.nc[g.k] = row.nc[g.k].filter(x => x !== w); ncTidy(row); }
+          saveNoteWords(words); renderPicker(i); return;
+        }
+        prefilled.delete(row);
+        const on = !picked().includes(w);
+        row.nc = row.nc || {};
+        row.nc[g.k] = on ? picked().concat(w) : picked().filter(x => x !== w);
+        ncTidy(row);
+        chip.classList.remove('burst');
+        chip.setAttribute('aria-pressed', on);
+        showVal();
+      };
+      chips.appendChild(chip);
+    });
+    box.appendChild(chips);
+    if (npEdit) {
+      const line = npEl('div', 'np-addline'), inp = npEl('input', 'np-inp'), add = npEl('button', 'np-add', L('เพิ่ม', 'Add'));
+      inp.placeholder = L('คำใหม่', 'New word'); inp.maxLength = 30;
+      const go = () => {
+        const v = inp.value.trim();
+        if (!v) { inp.focus(); return; }
+        if (!words[g.k].includes(v)) { words[g.k].push(v); saveNoteWords(words); }
+        renderPicker(i);
+        const again = box.querySelector('.np-addline input'); if (again) again.focus();
+      };
+      add.onclick = go;
+      inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } };
+      line.appendChild(inp); line.appendChild(add); box.appendChild(line);
+    } else if (g.own) {
+      const inp = npEl('input', 'np-inp');
+      inp.placeholder = L('หรือพิมพ์เอง', 'Or type here');
+      inp.value = (row.nc && row.nc.own && row.nc.own[g.k]) || '';
+      inp.oninput = () => {
+        prefilled.delete(row);
+        row.nc = row.nc || {}; row.nc.own = row.nc.own || {};
+        row.nc.own[g.k] = inp.value;
+        ncTidy(row); showVal();
+      };
+      box.appendChild(inp);
+    }
+    // chips fly out of the row that was tapped
+    if (burst) {
+      const from = head.getBoundingClientRect();
+      chips.querySelectorAll('.np-chip').forEach(chip => {
+        chip.style.animationName = 'none';
+        const r = chip.getBoundingClientRect();
+        chip.style.setProperty('--x', (from.left + from.width / 2 - r.left - r.width / 2) + 'px');
+        chip.style.setProperty('--y', (from.top + from.height / 2 - r.top - r.height / 2) + 'px');
+        void chip.offsetWidth;
+        chip.style.animationName = '';
+      });
+    }
+  });
+}
+
 function openModal(d, key) {
   haptic('light');
   techEditMode = false;
   pairEditMode = false; emoEditMode = false;
+  npOpen = null; npEdit = false;
   selectedKey = key;
   const t = trades[key]||{};
   { const _mt = document.getElementById("modal-title"); if(_mt) _mt.textContent = `${MONTHS[curMonth]} ${d}, ${curYear}`; }
-  if (t.tradeList&&t.tradeList.length>0) tradeRows=t.tradeList.map(r=>({...r, tags: r.tags||[]}));
+  if (t.tradeList&&t.tradeList.length>0) tradeRows=t.tradeList.map(r=>({...r, tags: r.tags||[], ...(r.nc ? {nc: JSON.parse(JSON.stringify(r.nc))} : {})}));
   else if (t.pnl!==null&&t.pnl!==undefined&&t.pnl!=="") tradeRows=[{pair:t.pairs||"",pnl:Number(t.pnl),wl:Number(t.pnl)>=0?"win":"loss",tags:[]}];
   else tradeRows=[{pair:"",pnl:null,wl:"",tags:[]}];
   // Older days stored one emotion/note for the whole day: move them to the first trade
@@ -3388,10 +3548,11 @@ function saveTrade() {
     if (!row.tags) row.tags = [];
     row.emotion = row.emotion || "";
     row.note = (row.note || "").trim();
+    ncTidy(row);
     clearUntouched(row);
   });
   // Day-level copies, used by the calendar and CSV
-  const note=tradeRows.map(r=>r.note).filter(Boolean).join(" / ");
+  const note=tradeRows.map(r=>noteText(r, LANGS.cal==='en').replace(/\n/g,' · ')).filter(Boolean).join(" / ");
   const dayEmo=tradeRows.map(r=>r.emotion).find(Boolean)||"";
   const validRows=tradeRows.filter(r=>r.pnl!==null||r.pair||(r.tags&&r.tags.length>0));
   const totalPnl=validRows.reduce((s,r)=>s+(r.netPnl!==null&&r.netPnl!==undefined?r.netPnl:(r.pnl||0)),0);
@@ -3402,7 +3563,7 @@ function saveTrade() {
   if(!validRows.length&&!note&&!dayEmo&&!mergedTags.length){
     delete trades[selectedKey];
   } else {
-    trades[selectedKey]={pnl:validRows.length?totalPnl:null,pairs:allPairs,tradeList:tradeRows.filter(r=>r.pnl!==null||r.pair||r.tags.length||r.emotion||r.note||r.rr).map(r=>({...r})),note,tags:mergedTags,emotion:dayEmo};
+    trades[selectedKey]={pnl:validRows.length?totalPnl:null,pairs:allPairs,tradeList:tradeRows.filter(r=>r.pnl!==null||r.pair||r.tags.length||r.emotion||r.note||r.nc||r.rr).map(r=>({...r})),note,tags:mergedTags,emotion:dayEmo};
   }
   rememberLast(validRows);
   save(); haptic('success'); renderCalendar(); updateDailyHpBar(selectedKey); closeModal();
@@ -3476,7 +3637,7 @@ function rowSummary(row) {
   else if (be) parts.push(tag);
   if (row.emotion) parts.push(EMO_MAP[row.emotion] || '');
   if (row.tags && row.tags.length) parts.push(row.tags.map(escHtml).join(', '));
-  if (row.note) { if (parts.length > 1) parts[parts.length-1] += ' 📝'; else parts.push('📝'); }
+  if (row.note || row.nc) { if (parts.length > 1) parts[parts.length-1] += ' 📝'; else parts.push('📝'); }
   return parts.map(p => `<span style="white-space:nowrap">${p}</span>`).join(' · ');
 }
 
@@ -3491,7 +3652,7 @@ function newRow(from) {
   return row;
 }
 function clearUntouched(row) {
-  if (prefilled.has(row) && row.pnl === null && !row.wl && !row.emotion && !row.note && !row.rr && !row.lot) {
+  if (prefilled.has(row) && row.pnl === null && !row.wl && !row.emotion && !row.note && !row.nc && !row.rr && !row.lot) {
     row.pair = ""; row.tags = [];
   }
 }
@@ -3588,7 +3749,7 @@ function renderJournalLog(entries) {
   [...logEntriesCache].reverse().forEach(([key, v]) => {
     const rows = hasRowJournal(v.tradeList) ? v.tradeList
       : [{pair:v.pairs, pnl:v.pnl, tags:v.tags, emotion:v.emotion, note:v.note}];
-    rows.forEach(r => { if (r.emotion || r.note) items.push({key, r}); });
+    rows.forEach(r => { if (r.emotion || r.note || r.nc) items.push({key, r}); });
   });
   const pairs = [...new Set(items.map(x => x.r.pair).filter(Boolean))].sort();
   const chosen = pairs.includes(pairSel.value) ? pairSel.value : "";
@@ -3600,7 +3761,7 @@ function renderJournalLog(entries) {
   const shown = items.filter(({key, r}) =>
     (!emo || r.emotion === emo) && (!chosen || r.pair === chosen) &&
     (!res || (res === 'be' ? r.wl === 'be' : r.wl !== 'be' && (res === 'win' ? netOf(r) >= 0 : netOf(r) < 0))) &&
-    (!q || [r.note, r.pair, (r.tags || []).join(' ')].join(' ').toLowerCase().includes(q)));
+    (!q || [noteText(r, false), noteText(r, true), r.pair, (r.tags || []).join(' ')].join(' ').toLowerCase().includes(q)));
   const sum = document.getElementById('log-sum');
   if (!shown.length) { sum.textContent = ''; list.innerHTML = `<div class="no-data">${t('log_none')}</div>`; return; }
   const total = shown.reduce((s, x) => s + netOf(x.r), 0);
@@ -3618,7 +3779,7 @@ function renderJournalLog(entries) {
       <div class="log-head"><span>${escHtml(r.pair || '—')} ${r.emotion ? EMO_MAP[r.emotion] + ' ' + EMO_LABELS[r.emotion] : ''}${r.wl === 'be' ? ' · ' + t('log_be_tag') : ''}</span>
         <b style="color:${Number(net) >= 0 ? clrProfit() : clrLoss()}">${net === null || net === undefined ? '' : fmtUsd(net)}</b></div>
       ${r.tags && r.tags.length ? `<div class="log-tags">${escHtml(r.tags.join(', '))}</div>` : ''}
-      ${r.note ? `<div class="log-note">${escHtml(r.note)}</div>` : ''}
+      ${r.note || r.nc ? `<div class="log-note">${escHtml(noteText(r, LANGS.ana === 'en'))}</div>` : ''}
     </button>`;
   });
   if (shown.length > page.length) html += `<button type="button" class="log-more" onclick="logMore()">${t('log_more')} · ${t('log_left', shown.length - page.length)}</button>`;
@@ -3793,7 +3954,7 @@ function exportCSV() {
   Object.entries(trades).sort(([a],[b])=>a.localeCompare(b)).forEach(([k,v])=>{
     const tags=(v.tags||[]).join("|"),emotion=v.emotion||"",note=(v.note||"").replace(/\n/g," "),pairs=v.pairs||"",totalPnl=v.pnl??"";
     const list=v.tradeList&&v.tradeList.length>0?v.tradeList:null;
-    if(list){list.forEach((tr,idx)=>rows.push([k,idx===0?totalPnl:"",idx===0?pairs:"",idx===0?tags:"",idx===0?emotion:"",idx===0?note:"",idx+1,tr.pair||"",tr.pnl??"",tr.commission??"",tr.lot??"",tr.netPnl??tr.pnl??"",tr.wl||"",tr.emotion||"",(tr.note||"").replace(/\n/g," "),tr.rr??"",(tr.tags||[]).join("|")]));}
+    if(list){list.forEach((tr,idx)=>rows.push([k,idx===0?totalPnl:"",idx===0?pairs:"",idx===0?tags:"",idx===0?emotion:"",idx===0?note:"",idx+1,tr.pair||"",tr.pnl??"",tr.commission??"",tr.lot??"",tr.netPnl??tr.pnl??"",tr.wl||"",tr.emotion||"",(noteText(tr)).replace(/\n/g," "),tr.rr??"",(tr.tags||[]).join("|")]));}
     else rows.push([k,totalPnl,pairs,tags,emotion,note,1,pairs,totalPnl,"","",totalPnl,totalPnl!==""?(Number(totalPnl)>=0?"win":"loss"):""]);
   });
   const csv=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",")).join("\n");
@@ -4080,6 +4241,8 @@ async function syncMeta() {
     }
     if (m.techniques && !p.meta.techniques) localStorage.setItem(TECHNIQUE_KEY, JSON.stringify(m.techniques));
     else if (!m.techniques) upload = true;
+    if (m.noteWords && !p.meta.noteWords) localStorage.setItem(NW_KEY, JSON.stringify(m.noteWords));
+    else if (!m.noteWords) upload = true;
     if (m.pairs && !p.meta.pairs) localStorage.setItem(PAIRS_KEY, JSON.stringify(m.pairs));
     else if (!m.pairs) upload = true;
     if (m.emotions && !p.meta.emotions) { localStorage.setItem(EMOTIONS_KEY, JSON.stringify(m.emotions)); applyEmotions(); }
@@ -4096,7 +4259,7 @@ async function syncMeta() {
     const sent = getPending().meta;
     await setDoc(ref, {
       journals, activeJournalId, traderName: nameEl.value,
-      showWeekend, commRate, maxLossPct, techniques: getTechniques(), pairs: getPairs(), emotions: getEmotions(), updatedAt: Date.now()
+      showWeekend, commRate, maxLossPct, techniques: getTechniques(), noteWords: getNoteWords(), pairs: getPairs(), emotions: getEmotions(), updatedAt: Date.now()
     });
     const now = getPending(); dropSent(now.meta, sent); setPending(now);
   }
