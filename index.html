@@ -3116,7 +3116,7 @@ function paintEditButton() {
 }
 const chipBtn = (label, on, call) => `<button type="button" class="tf-chip" aria-pressed="${!!on}" onclick="${call}">${label}</button>`;
 // The sign is shown beside the number, so a win or loss shows the amount alone
-const pnlShown = row => row.pnl === null || row.pnl === undefined ? '' : (row.wl === 'win' || row.wl === 'loss') ? Math.abs(row.pnl) : row.pnl;
+const pnlShown = row => row.pnl === null || row.pnl === undefined || (row.wl === 'be' && row.pnl === 0) ? '' : (row.wl === 'win' || row.wl === 'loss') ? Math.abs(row.pnl) : row.pnl;
 function paintPnl(i) {
   const row = tradeRows[i], inp = document.getElementById(`pnl-${i}`);
   if (!inp) return;
@@ -3246,8 +3246,8 @@ function setWL(i, wl) {
   const wasBe = tradeRows[i].wl==="be";
   if (tradeRows[i].wl===wl) tradeRows[i].wl=""; else tradeRows[i].wl=wl;
   const pnlInp=document.getElementById(`pnl-${i}`);
-  if (wasBe && pnlInp && pnlInp.value!=="" && Number(pnlInp.value)===0) {
-    tradeRows[i].pnl = null; // the 0 was filled in by the BE button
+  if (wasBe && pnlInp && Number(pnlInp.value)===0) {
+    tradeRows[i].pnl = null; // BE with nothing typed counts as 0; leaving BE empties it again
   } else if (pnlInp&&pnlInp.value!=="") {
     const abs=Math.abs(Number(pnlInp.value));
     tradeRows[i].pnl = tradeRows[i].wl==="loss"?-abs:tradeRows[i].wl==="win"?abs:Number(pnlInp.value);
